@@ -3,27 +3,52 @@
   const root = document.documentElement;
   const icons = {
     layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
-    terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/>',
-    keyboard: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/>',
-    route: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 8v6a4 4 0 0 0 4 4h8M7 6h8a4 4 0 0 1 4 4v6"/>',
-    wave: '<path d="M2 12c3-10 5 10 8 0s5 10 8 0 4 0 4 0"/>',
-    browser: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.01m3 0h.01m3 0h.01m-3 7 3 3 3-3"/>',
     email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
     github: '<path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.3 4.3 0 0 0-.1-3.4S17.4 3.3 15 5a11 11 0 0 0-6 0C6.6 3.3 5.6 3.6 5.6 3.6A4.3 4.3 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.4c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 19v3"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7m0-10v.01M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>',
-    spark: '<path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/>'
   };
   const svgIcon = name => name === 'x' ? '<img class="x-brand-icon" src="assets/brand/x-logo.svg" width="16" height="16" alt="" aria-hidden="true">' : `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.layers}</svg>`;
-  const safeText = (element, text) => { element.textContent = text; };
+  const stickerKeys = new Set(['kreo', 'typeahead', 'learnpath', 'http', 'traffic', 'wispr', 'browser-agent', 'database', 'tools']);
+  function createStickerArt(key, className = '') {
+    const sticker = document.createElement('span');
+    sticker.className = `sticker-art ${className}`.trim();
+    sticker.dataset.art = stickerKeys.has(key) ? key : 'tools';
+    sticker.setAttribute('aria-hidden', 'true');
+    return sticker;
+  }
+  function setStickerText(element, text, placements = []) {
+    const fragment = document.createDocumentFragment();
+    const insertions = placements.map(([phrase, sticker]) => {
+      const start = text.indexOf(phrase);
+      return { end: start < 0 ? -1 : start + phrase.length, sticker };
+    }).filter(item => item.end >= 0).sort((a, b) => a.end - b.end);
+    let cursor = 0;
+    for (const { end, sticker } of insertions) {
+      if (end < cursor) continue;
+      fragment.append(document.createTextNode(text.slice(cursor, end)));
+      const tail = document.createElement('span');
+      tail.className = 'inline-sticker-tail';
+      tail.append(createStickerArt(sticker, 'inline-sticker'));
+      cursor = end;
+      // Keep punctuation with the sticker while preserving the original copy.
+      if (/^[,.;:!?]/.test(text.slice(cursor))) {
+        tail.append(document.createTextNode(text[cursor]));
+        cursor += 1;
+      }
+      fragment.append(tail);
+    }
+    fragment.append(document.createTextNode(text.slice(cursor)));
+    element.replaceChildren(fragment);
+  }
 
   document.querySelectorAll('[data-content]').forEach(element => {
     const value = content[element.dataset.content];
-    if (typeof value === 'string') safeText(element, value);
+    if (typeof value === 'string') setStickerText(element, value, element.dataset.content === 'intro' ? content.introStickers : []);
   });
   document.title = `${content.name} / Systems, software & design`;
-  document.querySelector('#about-paragraphs').replaceChildren(...content.about.map(text => {
+  document.querySelector('#about-paragraphs').replaceChildren(...content.about.map((text, index) => {
     const paragraph = document.createElement('p');
-    paragraph.textContent = text;
+    setStickerText(paragraph, text, content.aboutStickers?.[index]);
     return paragraph;
   }));
 
@@ -134,8 +159,9 @@
   };
   function openProject(project) {
     for (const key of ['type', 'summary', 'problem', 'approach', 'decision']) {
-      document.querySelector(`#dialog-${key}`).textContent = project[key];
+      setStickerText(document.querySelector(`#dialog-${key}`), project[key], project.inlineStickers?.[key]);
     }
+    document.querySelector('#dialog-project-sticker').replaceChildren(createStickerArt(project.sticker));
     document.querySelector('#dialog-title').textContent = project.name;
     document.querySelector('#dialog-status').textContent = project.status.toUpperCase();
     document.querySelector('#dialog-preview').innerHTML = previews[project.preview] || previews.system;
@@ -163,7 +189,9 @@
     button.type = 'button';
     button.className = 'project-row';
     button.setAttribute('aria-haspopup', 'dialog');
-    button.innerHTML = `<span class="project-icon">${svgIcon(project.icon)}</span><span class="project-text"><span class="project-name"></span><span class="project-description"></span></span><span class="project-end"><span class="project-number">0${index + 1}</span><span class="project-arrow" aria-hidden="true">↗</span></span>`;
+    button.innerHTML = '<span class="project-sticker" aria-hidden="true"></span><span class="project-text"><span class="project-name"></span><span class="project-description"></span></span><span class="project-end"><span class="project-number"></span><span class="project-arrow" aria-hidden="true">↗</span></span>';
+    button.querySelector('.project-sticker').append(createStickerArt(project.sticker));
+    button.querySelector('.project-number').textContent = `0${index + 1}`;
     button.querySelector('.project-name').textContent = project.name;
     button.querySelector('.project-description').textContent = project.description;
     button.addEventListener('click', () => openProject(project));

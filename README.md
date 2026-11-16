@@ -24,7 +24,7 @@ Each project supports a title, description, discipline, tags, summary, question,
 
 ## Interaction
 
-The page stays hidden and inert until all eight sticker images have loaded and decoded. A failed image keeps the loading screen open and exposes a retry action. No artificial minimum loading delay is added.
+The page stays hidden and inert until the eight desk/cat images and the shared project sticker atlas have loaded and decoded. A failed image keeps the loading screen open and exposes a retry action. No artificial minimum loading delay is added.
 
 - Theme toggle with a sun/moon transition, saved in local storage.
 - `Command K` or `Ctrl K` opens quick navigation. Escape dismisses dialogs.
@@ -37,6 +37,8 @@ The page stays hidden and inert until all eight sticker images have loaded and d
 - A 48 px bottom blur uses a smooth gradient mask and fades away whenever the footer enters the viewport, using IntersectionObserver.
 
 ## Artwork
+
+Seven project-specific illustrations replace the project row SVGs and repeat in their detail headings. A database and terminal/wrench join them in one transparent 3 × 3 atlas (`projects-purple.png`, with a WebP delivery file). Small inline illustrations punctuate the introduction, biography, and project case studies. Placement arrays in `content.js` name the exact phrase and sticker; text is inserted as DOM text nodes, with decorative artwork hidden from assistive technology. The original copy and punctuation are preserved. The atlas is generated artwork matching the existing ivory, graphite, and lavender style; exact generation and cleanup prompts are in `assets/stickers/prompts-projects.json`. CSS displays the individual atlas cells without modifying the illustrations. ImageMagick only encoded the delivery WebP.
 
 The tablet and stylus, keyboard, Xbox controller, and coffee cup are generated raster artwork made with the built-in image generation tool. They are not SVG reconstructions. Full-resolution PNG masters and compressed WebP delivery assets live in `assets/stickers/`. The active purple edition is saved as `*-purple.png` and `*-purple.webp`; its exact built-in generation prompts are in `assets/stickers/prompts-purple.json`. Original blue masters and prompts remain for comparison. Web delivery images are resized and encoded as WebP with alpha preserved. The illustration changes were made with imagegen, not code.
 

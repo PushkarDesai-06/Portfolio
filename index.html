@@ -18,7 +18,8 @@
   <script src="sticker-motion.js" defer></script>
 </head>
 <body>
-<div class="site-loader" id="site-loader" role="status" aria-live="polite"><div class="loading-mark" aria-hidden="true">p<span>✳</span></div><p id="loading-message">Getting the workbench ready.</p><span id="loading-progress" aria-hidden="true">0 / 8</span><button id="loading-retry" type="button" hidden>Try again</button></div>
+<div class="site-loader" id="site-loader" role="status" aria-live="polite"><div class="loading-mark" aria-hidden="true">p<span>✳</span></div><p id="loading-message">Getting the workbench ready.</p><span id="loading-progress" aria-hidden="true">0 / 9</span><button id="loading-retry" type="button" hidden>Try again</button></div>
+<img class="sticker-sheet-preload" src="assets/stickers/projects-purple.webp" width="1" height="1" alt="" aria-hidden="true" loading="eager" decoding="async" hidden>
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="portfolio">
   <div class="site-frame">
@@ -93,8 +94,7 @@
     <div class="dialog-toolbar"><span class="micro-label" id="dialog-status">PROJECT DETAILS</span><button class="icon-button dialog-close" aria-label="Close project details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
     <div id="dialog-preview" class="dialog-preview"></div>
     <div class="dialog-content">
-      <span id="dialog-type" class="micro-label"></span>
-      <h2 id="dialog-title"></h2>
+      <div class="dialog-project-heading"><div><span id="dialog-type" class="micro-label"></span><h2 id="dialog-title"></h2></div><span id="dialog-project-sticker" class="dialog-project-sticker" aria-hidden="true"></span></div>
       <p id="dialog-summary"></p>
       <div id="dialog-tags" class="tags"></div>
       <p class="project-evidence" id="dialog-evidence" hidden></p>

@@ -6,6 +6,7 @@ window.portfolioContent = {
   role: 'Systems, software & a feel for design',
   headline: 'From raw sockets to thoughtful interfaces.',
   intro: 'I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.',
+  introStickers: [['backend systems', 'database'], ['developer tools', 'tools']],
   location: 'Bengaluru, India',
   email: 'pushkarjdesai@gmail.com',
   socials: [
@@ -17,6 +18,11 @@ window.portfolioContent = {
     'I’m studying computer science at Scaler School of Technology and BITS Pilani, graduating in 2028. Systems and developer tools are where I’m most at home, but I also enjoy the visual side of making software.',
     'When my keyboard had no Linux RGB support, I built a controller for it. When I wanted to understand HTTP, I implemented it over TCP sockets. I learn best by taking a problem apart and building something that works.',
     'I also taught as a MERN Stack teaching assistant at Scaler, reviewing unfamiliar codebases, conducting vivas, and helping students debug their implementations.'
+  ],
+  aboutStickers: [
+    [['developer tools', 'tools']],
+    [['keyboard', 'kreo'], ['TCP sockets', 'http']],
+    [['helping students', 'learnpath']]
   ],
   education: [
     { name: 'Scaler School of Technology', detail: 'Undergraduate Program in Computer Science', dates: '2024 – present', result: '9.34 CGR' },
@@ -40,7 +46,8 @@ window.portfolioContent = {
   ],
   projects: [
     {
-      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'Linux support for a keyboard that had none', type: 'Systems / open source', icon: 'keyboard', preview: 'hardware',
+      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'Linux support for a keyboard that had none', type: 'Systems / open source', sticker: 'kreo', preview: 'hardware',
+      inlineStickers: { summary: [['per-key RGB', 'kreo']], approach: [['usbmon packet sniffing', 'tools']] },
       tags: ['Python', 'Linux', 'USB / HID', 'Reverse engineering'], status: 'Sole author · open source',
       summary: 'A Linux CLI for per-key RGB, gradients, colour sweeps, and audio-reactive lighting on the Kreo Hive 65. Built without pip dependencies, with a udev rule scoped to the keyboard.',
       problem: 'The Kreo Hive 65 had no Linux lighting support. The task was to understand its HID reports well enough to control it from Linux.',
@@ -49,7 +56,8 @@ window.portfolioContent = {
       links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux' }]
     },
     {
-      id: 'typeahead', name: 'TypeaheadHLD', description: 'A sharded search autocomplete service', type: 'Backend / distributed systems', icon: 'layers', preview: 'search',
+      id: 'typeahead', name: 'TypeaheadHLD', description: 'A sharded search autocomplete service', type: 'Backend / distributed systems', sticker: 'typeahead', preview: 'search',
+      inlineStickers: { summary: [['Postgres', 'database'], ['Three Redis shards', 'typeahead']], decision: [['Postgres', 'database']] },
       tags: ['TypeScript', 'Bun', 'PostgreSQL', 'Redis', 'Consistent hashing'], status: 'Sole author · systems project',
       summary: 'Postgres stores durable query counts. Three Redis shards cache each prefix’s top-K results behind a MurmurHash3 consistent-hash ring with 150 virtual nodes. Cache misses fall back to Postgres and rewarm.',
       problem: 'Build a low-latency autocomplete path while keeping writes efficient and distributing hot data more evenly across cache shards.',
@@ -59,7 +67,8 @@ window.portfolioContent = {
       links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/TypeaheadHLD' }]
     },
     {
-      id: 'learnpath', name: 'LearnPath', description: 'Learning paths that adapt to understanding', type: 'Full-stack / adaptive learning', icon: 'spark', preview: 'learning',
+      id: 'learnpath', name: 'LearnPath', description: 'Learning paths that adapt to understanding', type: 'Full-stack / adaptive learning', sticker: 'learnpath', preview: 'learning',
+      inlineStickers: { summary: [['adaptive learning platform', 'learnpath']], approach: [['MongoDB data layer', 'database']] },
       tags: ['Next.js', 'TypeScript', 'MongoDB', 'REST APIs', 'JWT'], status: 'Sole author · end-to-end product',
       summary: 'An adaptive learning platform built end to end, with diagnostic assessments, a mastery model, a Socratic tutor, and deterministically reordered learning paths.',
       problem: 'A fixed course order does not reflect what a learner already understands or where they need more practice.',
@@ -68,7 +77,8 @@ window.portfolioContent = {
       links: [{ label: 'Open LearnPath', url: 'https://learnpathxyz.vercel.app' }]
     },
     {
-      id: 'http-server', name: 'HTTP, from TCP up', description: 'An HTTP/1.1 server using the standard library', type: 'Networking / concurrency', icon: 'terminal', preview: 'network',
+      id: 'http-server', name: 'HTTP, from TCP up', description: 'An HTTP/1.1 server using the standard library', type: 'Networking / concurrency', sticker: 'http', preview: 'network',
+      inlineStickers: { summary: [['TCP sockets', 'http']], approach: [['Python standard library', 'tools']] },
       tags: ['Python', 'TCP sockets', 'ThreadPoolExecutor', 'HTTP/1.1'], status: 'Sole author · systems fundamentals',
       summary: 'An HTTP/1.1 server implemented directly on TCP sockets, with a worker pool, persistent connections, a 30-second idle timeout, streamed binary responses, host-header validation, and selected 4xx/5xx responses.',
       problem: 'Understand what a web framework normally hides: connections, request parsing, concurrency, and response framing.',
@@ -77,7 +87,8 @@ window.portfolioContent = {
       links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/Multithreaded-HTTP-Server' }]
     },
     {
-      id: 'traffic-openenv', name: 'Traffic-OpenEnv', description: 'An evaluation environment for agents', type: 'Agent evaluation / co-built', icon: 'route', preview: 'evaluation',
+      id: 'traffic-openenv', name: 'Traffic-OpenEnv', description: 'An evaluation environment for agents', type: 'Agent evaluation / co-built', sticker: 'traffic', preview: 'evaluation',
+      inlineStickers: { summary: [['agent evaluation environment', 'traffic']], approach: [['typed actions', 'tools']] },
       tags: ['OpenEnv', 'Agent evaluation', 'Typed actions', 'Reward design'], status: 'Co-built with Shaikh Suja Rahaman',
       summary: 'An agent evaluation environment co-built with Shaikh Suja Rahaman. My work focused on the evaluation runner and reward/score design.',
       problem: 'Keep agent feedback useful without losing the raw reward information needed by the episode-level scoring formula.',
@@ -86,7 +97,8 @@ window.portfolioContent = {
       links: [{ label: 'View source', url: 'https://github.com/Shaikh-Suja-Rahaman/Traffic-OpenEnv' }]
     },
     {
-      id: 'wispr-web', name: 'wispr, reimagined', description: 'A landing page with a WebGL2 wave field', type: 'Frontend / creative graphics', icon: 'wave', preview: 'interaction',
+      id: 'wispr-web', name: 'wispr, reimagined', description: 'A landing page with a WebGL2 wave field', type: 'Frontend / creative graphics', sticker: 'wispr', preview: 'interaction',
+      inlineStickers: { summary: [['custom WebGL2 wave field', 'wispr']], approach: [['wave field', 'wispr']] },
       tags: ['WebGL2', 'HTML / CSS', 'Motion design', 'Landing page'], status: 'Landing-page redesign · upstream fork',
       summary: 'A landing-page redesign for sebsto/wispr, an open-source macOS dictation app. My work was entirely in the website, including a custom WebGL2 wave field, loading curtain, and spring-loaded hero entrance.',
       problem: 'Give an existing product a more expressive web presence while working within its established codebase.',
@@ -95,7 +107,8 @@ window.portfolioContent = {
       links: [{ label: 'View redesign branch', url: 'https://github.com/PushkarDesai-06/wispr/tree/website-redisign' }]
     },
     {
-      id: 'browser-agent', name: 'Website Automation Agent', description: 'Natural-language tasks, real browser actions', type: 'AI tooling / browser automation', icon: 'browser', preview: 'automation',
+      id: 'browser-agent', name: 'Website Automation Agent', description: 'Natural-language tasks, real browser actions', type: 'AI tooling / browser automation', sticker: 'browser-agent', preview: 'automation',
+      inlineStickers: { summary: [['AI browser agent', 'browser-agent']], problem: [['real browser', 'browser-agent']] },
       tags: ['Playwright', 'OpenAI Agents SDK', 'Tool calling', 'Llama 3.1', 'Qwen'], status: 'Personal project · source not public',
       summary: 'An AI browser agent that executes multi-step web tasks from natural language, using Playwright and the OpenAI Agents SDK with NVIDIA-hosted Llama 3.1 and Qwen.',
       problem: 'Translate a conversational instruction into a sequence of actions in a real browser.',
