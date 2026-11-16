@@ -14,6 +14,10 @@ For another device on Tailscale, run `HOST=<this-computer-tailscale-ip> npm run 
 
 ## Content
 
+Run `npm run build` to prepare the static files in `dist/`. Sites hosting configuration lives in `.openai/hosting.json`; generated output is ignored by Git.
+
+The layout exposes its spacing with hatched gutter bands, dashed inset guides, and small lavender registration crosses. The hero and playground use the same construction details.
+
 Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, and public contact links. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. No contact form sends or stores data.
 
 Each project supports a title, description, discipline, tags, summary, question, approach, decision, public links, and optional benchmark context. Seven case studies cover the Linux keyboard controller, typeahead service, LearnPath, HTTP server, Traffic-OpenEnv, wispr website redesign, and browser agent. Architecture sketches are diagrams rather than project screenshots. Source attribution, benchmark conditions, and implementation limits are preserved.
