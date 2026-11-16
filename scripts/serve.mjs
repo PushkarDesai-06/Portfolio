@@ -1,0 +1,32 @@
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { resolve, extname, sep } from 'node:path';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const port = Number(process.env.PORT || 4173);
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.md': 'text/markdown; charset=utf-8' };
+
+createServer(async (request, response) => {
+  try {
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      response.writeHead(405, { Allow: 'GET, HEAD' }).end();
+      return;
+    }
+    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    if (pathname.split('/').some(segment => segment.startsWith('.'))) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    const file = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
+    if (!file.startsWith(root.endsWith(sep) ? root : `${root}${sep}`) || !(await stat(file)).isFile()) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    const body = await readFile(file);
+    response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    response.end(request.method === 'HEAD' ? undefined : body);
+  } catch {
+    response.writeHead(404).end('Not found');
+  }
+}).listen(port, '127.0.0.1', () => process.stdout.write(`Workbench: http://localhost:${port}\n`));
