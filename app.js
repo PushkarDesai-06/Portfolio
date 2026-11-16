@@ -159,7 +159,7 @@
   };
   function openProject(project) {
     for (const key of ['type', 'summary', 'problem', 'approach', 'decision']) {
-      setStickerText(document.querySelector(`#dialog-${key}`), project[key], project.inlineStickers?.[key]);
+      document.querySelector(`#dialog-${key}`).textContent = project[key];
     }
     document.querySelector('#dialog-project-sticker').replaceChildren(createStickerArt(project.sticker));
     document.querySelector('#dialog-title').textContent = project.name;
