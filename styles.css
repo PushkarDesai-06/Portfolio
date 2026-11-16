@@ -221,12 +221,14 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
 @media(max-width:480px){.object-label{font-size:9px}.pixel-caption{font-size:7px}.mood-label,.press-feedback{font-size:8px}.contact-handle{font-size:11px}.footer-eyebrow,.footer-topline>.micro-label{font-size:7px}.footer-place{font-size:8px;max-width:140px}.footer-art-label{font-size:6px}}
 
 /* Expose the padding as quiet construction marks. */
-.site-frame {
-  --guide-inset: max(10px, calc(var(--gutter) - 12px));
+:root {
   --guide-line: color-mix(in srgb, var(--quiet) 34%, transparent);
   --guide-hatch: color-mix(in srgb, var(--quiet) 8%, transparent);
   --guide-cross: color-mix(in srgb, var(--accent) 58%, var(--bg));
   --padding-hatch: repeating-linear-gradient(135deg, transparent 0 6px, var(--guide-hatch) 6px 7px);
+}
+.site-frame {
+  --guide-inset: max(10px, calc(var(--gutter) - 12px));
   isolation: isolate;
 }
 .layout-guides {
@@ -249,7 +251,11 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
 .section-heading::before,
 .section-heading::after,
 .hero-spacing::before,
-.hero-spacing::after {
+.hero-spacing::after,
+.project-dialog .dialog-toolbar::before,
+.project-dialog .dialog-toolbar::after,
+.project-dialog .case-study section::before,
+.project-dialog .case-study section::after {
   content: '';
   position: absolute;
   top: -5px;
@@ -318,4 +324,113 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   .hero-spacing-intro { margin-bottom: 20px; }
   .experiment-surface { --demo-padding: 10px; }
   .experiment-surface .pixel-button { padding: 14px; }
+}
+
+/* Project sheets use the same exposed gutters as the workbench. */
+.project-dialog {
+  --dialog-gutter: 28px;
+  --guide-inset: 14px;
+  border-color: var(--guide-line);
+  border-radius: 3px;
+  max-height: 88dvh;
+}
+.project-dialog-frame {
+  position: relative;
+  isolation: isolate;
+}
+.project-dialog .dialog-toolbar {
+  padding: 14px var(--dialog-gutter);
+  border-bottom: 1px dashed var(--guide-line);
+  background:
+    linear-gradient(var(--bg), var(--bg)) center / calc(100% - 2 * var(--guide-inset)) 100% no-repeat,
+    var(--padding-hatch), var(--bg);
+}
+.project-dialog .dialog-toolbar::before,
+.project-dialog .dialog-toolbar::after { top: auto; bottom: -5px; }
+.project-dialog .dialog-toolbar::before { left: calc(var(--guide-inset) - 5px); }
+.project-dialog .dialog-toolbar::after { right: calc(var(--guide-inset) - 5px); }
+.project-dialog .dialog-close {
+  border-style: dashed;
+  border-radius: 3px;
+  background: var(--bg);
+}
+.project-dialog .dialog-preview {
+  height: 196px;
+  margin-inline: var(--guide-inset);
+  padding: 24px 20px;
+  border-bottom: 1px dashed var(--guide-line);
+}
+.project-dialog .dialog-preview::before {
+  inset: 14px;
+  border: 1px dashed var(--guide-line);
+  background: none;
+  opacity: 1;
+}
+.project-dialog .dialog-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  background: var(--padding-hatch);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.project-dialog .diagram-system { max-width: 100%; }
+.project-dialog .diagram-system > span,
+.project-dialog .diagram-terminal,
+.project-dialog .diagram-interaction > span {
+  border-style: dashed;
+  border-radius: 3px;
+}
+.project-dialog .diagram-system > span { background: var(--bg); }
+.project-dialog .diagram-terminal { max-width: 100%; overflow-wrap: anywhere; }
+.project-dialog .dialog-content { padding: 28px var(--dialog-gutter) 0; }
+.project-dialog .dialog-content > .micro-label { color: var(--accent); }
+.project-dialog .dialog-content h2 { font-size: clamp(28px, 6vw, 38px); }
+.project-dialog .tags { gap: 7px; }
+.project-dialog .tags span {
+  border-style: dashed;
+  border-color: var(--guide-line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.project-dialog .project-evidence {
+  border-style: dashed;
+  border-color: var(--guide-line);
+  border-left: 2px solid var(--accent);
+  border-radius: 2px;
+}
+.project-dialog .project-links { gap: 10px; }
+.project-dialog .project-links a {
+  border: 1px dashed var(--guide-line);
+  border-radius: 3px;
+}
+.project-dialog .project-links a:hover,
+.project-dialog .project-links a:focus-visible { border-color: var(--accent); }
+.project-dialog .case-study { margin-top: 28px; gap: 0; }
+.project-dialog .case-study section {
+  position: relative;
+  border-top: 1px dashed var(--guide-line);
+  padding: 22px 0;
+}
+.project-dialog .case-study section::before { left: calc(var(--guide-inset) - var(--dialog-gutter) - 5px); }
+.project-dialog .case-study section::after { right: calc(var(--guide-inset) - var(--dialog-gutter) - 5px); }
+.project-dialog .case-study h3 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.case-number { font: 9px/1 var(--sans); color: var(--accent); }
+.dialog-spacing {
+  height: 20px;
+  border-top: 1px dashed var(--guide-line);
+  background: var(--padding-hatch);
+  pointer-events: none;
+}
+@media (max-width: 480px) {
+  .project-dialog { --dialog-gutter: 22px; --guide-inset: 10px; }
+  .project-dialog .dialog-preview { height: 168px; padding: 20px 16px; }
+  .project-dialog .diagram-system { gap: 6px; }
+  .project-dialog .diagram-system > span { width: clamp(54px, 18vw, 72px); font-size: 8px; }
+  .project-dialog .diagram-terminal { padding: 14px; }
+  .project-dialog .dialog-content { padding-top: 24px; }
+  .project-dialog .case-study section { padding-block: 20px; }
+  .dialog-spacing { height: 16px; }
 }

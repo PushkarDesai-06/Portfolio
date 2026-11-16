@@ -87,7 +87,27 @@
   </div>
 </div>
 <div class="bottom-blur" aria-hidden="true"></div>
-<dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-toolbar"><span class="micro-label" id="dialog-status">PROJECT DETAILS</span><button class="icon-button dialog-close" aria-label="Close project details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="dialog-preview" class="dialog-preview"></div><div class="dialog-content"><span id="dialog-type" class="micro-label"></span><h2 id="dialog-title"></h2><p id="dialog-summary"></p><div id="dialog-tags" class="tags"></div><p class="project-evidence" id="dialog-evidence" hidden></p><div class="project-links" id="dialog-links"></div><div class="case-study"><section><h3>The question</h3><p id="dialog-problem"></p></section><section><h3>The approach</h3><p id="dialog-approach"></p></section><section><h3>A considered decision</h3><p id="dialog-decision"></p></section></div></div></dialog>
+<dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
+  <div class="project-dialog-frame">
+    <div class="layout-guides" aria-hidden="true"><span class="layout-rail layout-rail-left"></span><span class="layout-rail layout-rail-right"></span></div>
+    <div class="dialog-toolbar"><span class="micro-label" id="dialog-status">PROJECT DETAILS</span><button class="icon-button dialog-close" aria-label="Close project details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <div id="dialog-preview" class="dialog-preview"></div>
+    <div class="dialog-content">
+      <span id="dialog-type" class="micro-label"></span>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-summary"></p>
+      <div id="dialog-tags" class="tags"></div>
+      <p class="project-evidence" id="dialog-evidence" hidden></p>
+      <div class="project-links" id="dialog-links"></div>
+      <div class="case-study">
+        <section><h3><span class="case-number" aria-hidden="true">01</span>The question</h3><p id="dialog-problem"></p></section>
+        <section><h3><span class="case-number" aria-hidden="true">02</span>The approach</h3><p id="dialog-approach"></p></section>
+        <section><h3><span class="case-number" aria-hidden="true">03</span>A considered decision</h3><p id="dialog-decision"></p></section>
+      </div>
+    </div>
+    <div class="dialog-spacing" aria-hidden="true"></div>
+  </div>
+</dialog>
 <dialog class="command-dialog" id="command-dialog" aria-label="Quick navigation"><div class="command-top"><span class="micro-label">GO SOMEWHERE</span><button class="icon-button command-close" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="command-links"><a href="#work"><span>Selected work</span><kbd>01</kbd></a><a href="#playground"><span>Playground</span><kbd>02</kbd></a><a href="#about"><span>Behind the pixels</span><kbd>03</kbd></a><a href="#contact"><span>Get in touch</span><kbd>04</kbd></a><button type="button" class="command-theme"><span>Change the light</span><kbd>☼</kbd></button></div><div class="command-footer">A shortcut to the good parts.<kbd>ESC to close</kbd></div></dialog>
 </body>
 </html>
