@@ -33,3 +33,13 @@ The first tablet had an outer halo. An extraction edit did not produce a satisfa
 Near-black cold neutral background, dotted structural borders, low-contrast dot fields, small navigation controls, and compact content rows replace the warmer mockup treatment. DM Sans and Instrument Serif preserve the functional/editorial distinction from the reference. The sun and moon controls use consistent rounded linework, a small star, and restrained rotation rather than text glyphs. A theme switch does not reprocess or recolor the sticker artwork.
 
 The layout leaves an explicit clear region between the artwork and identity text. Mobile sizes are chosen independently instead of shrinking the entire desktop composition. Only artwork activation triggers a small movement; reduced-motion preferences disable it and the brief star glitch. All earlier studies remain available for comparison.
+
+## Cat series
+
+Four new raster illustrations were generated with the built-in image generation tool. They use the same ivory paper, graphite shading, lavender ear accents, and continuous cutout edge. Consistent charcoal markings connect the smirking face, peeking head and paws, seated curious cat, and curled sleeping cat. The selected poses have coherent paws, ears, body volume, and a single tail where visible.
+
+The face replaces the identity-line emoji. The peeking cat's two paws sit across the upper edge of the Selected work bar. The seated cat joins the about margin note and looks toward the text. The sleeping cat rests above the footer rule, with explicit clearance below the contact links. Placements are fixed to these structural anchors so they retain the intended scattered composition on different screen widths.
+
+PNG masters are preserved unchanged at `assets/stickers/cat-*-purple.png`. WebP delivery files retain alpha and use smaller dimensions appropriate to their displayed size. The exact prompt set and individual master/delivery paths are in `assets/stickers/prompts-cats.json`. No illustration, recolouring, background extraction, or anatomy was created in code. ImageMagick only resized and encoded the delivery files.
+
+The cats are decorative, have empty alternative text, and cannot intercept clicks. All four are eagerly loaded and included in the existing decode gate, bringing it to eight images. Layout checks at 320, 390, and 1100 pixels found no horizontal page overflow, no margin-note overflow, and no intersections between the peeking cat and hero link or between the sleeping cat and contact actions.

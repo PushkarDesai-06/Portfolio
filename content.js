@@ -2,6 +2,7 @@ window.portfolioContent = {
   name: 'Pushkar Desai',
   fullName: 'Pushkar Jitendra Desai',
   initials: 'pd',
+  footerStyle: 'orbit',
   role: 'Systems, software & a feel for design',
   headline: 'From raw sockets to thoughtful interfaces.',
   intro: 'I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.',

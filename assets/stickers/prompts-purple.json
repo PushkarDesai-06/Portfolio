@@ -1,0 +1,35 @@
+{
+  "generator": "Built-in image_gen",
+  "background": "transparent",
+  "reference": "Original PNG sticker masters in this directory",
+  "accent": {
+    "base": "#9272B8",
+    "highlight": "#BCAADD",
+    "shadow": "#685184"
+  },
+  "prompts": {
+    "tablet": "Use case: precise-object-edit. Edit target: the supplied single die-cut sticker. Regenerate it as the purple-accent edition of the exact same illustration. Preserve its complete silhouette, physical perspective, object proportions, irregular ink crosshatching, off-white paper, charcoal shading, natural wear and thin continuous cream cut edge. Match the original artist's construction and material; keep all details clean and coherent. Change the cobalt/blue accent ink to a muted medium violet #9272B8 with lighter lavender highlights #BCAADD and darker plum hatching #685184. NOT neon or magenta. Keep all neutral surfaces ivory and graphite. True transparent background directly outside the clean paper cutout. Absolutely no glow, haze, detached debris, shadow outside silhouette, new objects, extra text, or cropping. Fully opaque artwork, alpha outside. Preserve the original aspect ratio and framing. Change the blue curved stroke on the tablet screen to violet. Preserve the straight ivory stylus, single nib, dark screen and screen plane.",
+    "keyboard": "Use case: precise-object-edit. Edit target: the supplied single die-cut sticker. Regenerate it as the purple-accent edition of the exact same illustration. Preserve its complete silhouette, physical perspective, object proportions, irregular ink crosshatching, off-white paper, charcoal shading, natural wear and thin continuous cream cut edge. Match the original artist's construction and material; keep all details clean and coherent. Change the cobalt/blue accent ink to a muted medium violet #9272B8 with lighter lavender highlights #BCAADD and darker plum hatching #685184. NOT neon or magenta. Keep all neutral surfaces ivory and graphite. True transparent background directly outside the clean paper cutout. Absolutely no glow, haze, detached debris, shadow outside silhouette, new objects, extra text, or cropping. Fully opaque artwork, alpha outside. Preserve the original aspect ratio and framing. Change only the blue escape and enter keycaps to violet/lavender, preserving their shaded faces, all five regular rows of cream keys, the long spacebar and case.",
+    "controller": "Use case: precise-object-edit. Edit target: the supplied single die-cut sticker. Regenerate it as the purple-accent edition of the exact same illustration. Preserve its complete silhouette, physical perspective, object proportions, irregular ink crosshatching, off-white paper, charcoal shading, natural wear and thin continuous cream cut edge. Match the original artist's construction and material; keep all details clean and coherent. Change the cobalt/blue accent ink to a muted medium violet #9272B8 with lighter lavender highlights #BCAADD and darker plum hatching #685184. NOT neon or magenta. Keep all neutral surfaces ivory and graphite. True transparent background directly outside the clean paper cutout. Absolutely no glow, haze, detached debris, shadow outside silhouette, new objects, extra text, or cropping. Fully opaque artwork, alpha outside. Preserve the original aspect ratio and framing. Change the cobalt shoulder accent to violet. Preserve Xbox layout and recognizable logo, correctly offset sticks, D-pad, menu buttons and original traditional colored A/B/X/Y buttons. Do not recolor those four face buttons.",
+    "coffee": "Use case: precise-object-edit. Edit target: the supplied single die-cut sticker. Regenerate it as the purple-accent edition of the exact same illustration. Preserve its complete silhouette, physical perspective, object proportions, irregular ink crosshatching, off-white paper, charcoal shading, natural wear and thin continuous cream cut edge. Match the original artist's construction and material; keep all details clean and coherent. Change the cobalt/blue accent ink to a muted medium violet #9272B8 with lighter lavender highlights #BCAADD and darker plum hatching #685184. NOT neon or magenta. Keep all neutral surfaces ivory and graphite. True transparent background directly outside the clean paper cutout. Absolutely no glow, haze, detached debris, shadow outside silhouette, new objects, extra text, or cropping. Fully opaque artwork, alpha outside. Preserve the original aspect ratio and framing. Change the blue painted rims on cup and saucer to violet, keeping realistic elliptical rims, coffee stain, crema, continuous handle, paper-white ceramic and matching saucer."
+  },
+  "delivery": "Full-resolution generated PNG masters preserved as *-purple.png. WebP delivery files resized for their display size and encoded at quality 90, retaining alpha.",
+  "files": {
+    "tablet": {
+      "master": "assets/stickers/tablet-purple.png",
+      "delivery": "assets/stickers/tablet-purple.webp"
+    },
+    "keyboard": {
+      "master": "assets/stickers/keyboard-purple.png",
+      "delivery": "assets/stickers/keyboard-purple.webp"
+    },
+    "controller": {
+      "master": "assets/stickers/controller-purple.png",
+      "delivery": "assets/stickers/controller-purple.webp"
+    },
+    "coffee": {
+      "master": "assets/stickers/coffee-purple.png",
+      "delivery": "assets/stickers/coffee-purple.webp"
+    }
+  }
+}

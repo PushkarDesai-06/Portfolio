@@ -1,7 +1,6 @@
 (() => {
   const content = window.portfolioContent;
   const root = document.documentElement;
-  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icons = {
     layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
     terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/>',
@@ -12,10 +11,9 @@
     email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
     github: '<path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.3 4.3 0 0 0-.1-3.4S17.4 3.3 15 5a11 11 0 0 0-6 0C6.6 3.3 5.6 3.6 5.6 3.6A4.3 4.3 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.4c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 19v3"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7m0-10v.01M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>',
-    x: '<path d="m4 4 16 16M20 4 4 20"/>',
     spark: '<path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/>'
   };
-  const svgIcon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.layers}</svg>`;
+  const svgIcon = name => name === 'x' ? '<img class="x-brand-icon" src="assets/brand/x-logo.svg" width="16" height="16" alt="" aria-hidden="true">' : `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.layers}</svg>`;
   const safeText = (element, text) => { element.textContent = text; };
 
   document.querySelectorAll('[data-content]').forEach(element => {
@@ -122,21 +120,6 @@
   }
   themeToggle.addEventListener('click', toggleTheme);
 
-  document.querySelectorAll('[data-sticker]').forEach(button => {
-    button.addEventListener('click', () => {
-      if (reducedMotion()) return;
-      button.classList.remove('nudge');
-      void button.offsetWidth;
-      button.classList.add('nudge');
-      const star = document.querySelector('.desk-star');
-      star.classList.remove('glitch');
-      void star.offsetWidth;
-      star.classList.add('glitch');
-    });
-    button.addEventListener('animationend', () => button.classList.remove('nudge'));
-  });
-  document.querySelector('.desk-star').addEventListener('animationend', event => event.currentTarget.classList.remove('glitch'));
-
   const projectDialog = document.querySelector('#project-dialog');
   const previews = {
     system: '<div class="diagram-system"><span>Tokens</span><i>→</i><span>Components</span><i>→</i><span>Experience</span></div>',
@@ -190,6 +173,7 @@
 
   const commandDialog = document.querySelector('#command-dialog');
   const showCommands = () => {
+    if (root.classList.contains('is-loading')) return;
     if (!commandDialog.open && !projectDialog.open) commandDialog.showModal();
   };
   document.querySelector('.command-trigger').addEventListener('click', showCommands);
@@ -214,48 +198,83 @@
     });
   }
 
-  let pressCount = 0;
-  let pressTimer;
-  const pressButton = document.querySelector('.spring-button');
-  pressButton.addEventListener('click', () => {
-    pressCount += 1;
-    document.querySelector('.press-feedback').textContent = pressCount === 1 ? 'A nice little click.' : `${pressCount} satisfying clicks.`;
-    pressButton.classList.add('pressed');
-    clearTimeout(pressTimer);
-    pressTimer = setTimeout(() => pressButton.classList.remove('pressed'), 160);
-  });
-
-  document.querySelectorAll('[data-mood]').forEach(button => button.addEventListener('click', () => {
-    document.querySelectorAll('[data-mood]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  const moodControl = document.querySelector('.mood-control');
+  moodControl.dataset.selected = 'focus';
+  moodControl.querySelectorAll('button[data-mood]').forEach(button => button.addEventListener('click', () => {
+    moodControl.querySelectorAll('button[data-mood]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    moodControl.dataset.selected = button.dataset.mood;
     document.body.dataset.mood = button.dataset.mood;
     document.querySelector('.mood-label').textContent = button.dataset.mood === 'play' ? 'Room for a little play.' : 'A little focus.';
   }));
 
   let form = 0;
+  const forms = ['Plasma', 'Torus', 'Ribbon', 'Sphere'];
   const canvas = document.querySelector('#dither');
   const context = canvas.getContext('2d');
   const matrix = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let ditherVisible = !('IntersectionObserver' in window);
+  let ditherFrame = 0;
+  let ditherTime = 0;
+  let lastDitherFrame = 0;
+  let ditherInk;
+  let ditherPaper;
   function drawDither() {
+    const style = getComputedStyle(root);
+    ditherPaper = style.getPropertyValue('--accent').trim();
+    ditherInk = root.dataset.theme === 'light' ? '#eee8f5' : '#211a30';
+    if (form === 0) {
+      window.drawPixelPlasma(context, ditherTime, ditherInk, ditherPaper);
+      return;
+    }
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = root.dataset.theme === 'light' ? '#4a6a99' : '#9dbbf0';
+    context.fillStyle = ditherPaper;
     for (let y = 0; y < canvas.height; y += 2) {
       for (let x = 0; x < canvas.width; x += 2) {
         const u = (x - 120) / 72;
         const v = (y - 70) / 55;
         const radius = Math.hypot(u, v);
         const ring = Math.pow((radius - 0.62) / 0.25, 2);
-        const light = form === 0
+        const light = form === 1
           ? ring < 1 ? (0.12 + 0.6 * Math.max(0, -u * 0.4 - v * 0.3 + Math.sqrt(1 - ring) * 0.7)) : 0
-          : Math.exp(-Math.pow(v - Math.sin(u * 3) * 0.35, 2) * 14 - u * u * 0.8) * 0.7;
+          : form === 2
+            ? Math.exp(-Math.pow(v - Math.sin(u * 3) * 0.35, 2) * 14 - u * u * 0.8) * 0.7
+            : radius < 0.88 ? 0.1 + 0.8 * Math.max(0, -u * 0.4 - v * 0.3 + Math.sqrt(0.88 ** 2 - radius ** 2) * 0.7) : 0;
         if (light > (matrix[(y / 2) % 4][(x / 2) % 4] + 0.5) / 16) context.fillRect(x, y, 2, 2);
       }
     }
   }
+  function animateDither(timestamp) {
+    ditherFrame = 0;
+    if (timestamp - lastDitherFrame >= 1000 / 24) {
+      ditherTime += lastDitherFrame ? Math.min((timestamp - lastDitherFrame) / 1000, 0.1) : 0;
+      lastDitherFrame = timestamp;
+      window.drawPixelPlasma(context, ditherTime, ditherInk, ditherPaper);
+    }
+    ditherFrame = requestAnimationFrame(animateDither);
+  }
+  function syncDitherAnimation() {
+    cancelAnimationFrame(ditherFrame);
+    ditherFrame = 0;
+    lastDitherFrame = 0;
+    if (form === 0 && ditherVisible && !document.hidden && !reducedMotion.matches) {
+      ditherFrame = requestAnimationFrame(animateDither);
+    }
+  }
   document.querySelector('.pixel-button').addEventListener('click', () => {
-    form = form === 0 ? 1 : 0;
-    document.querySelector('.pixel-caption').innerHTML = `FORM 0${form + 1} <span aria-hidden="true">↻</span>`;
+    form = (form + 1) % forms.length;
+    document.querySelector('#pixel-form-label').textContent = `0${form + 1} / 04 · ${forms[form]}`;
     drawDither();
+    syncDitherAnimation();
   });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      ditherVisible = entries[0].isIntersecting;
+      syncDitherAnimation();
+    }).observe(canvas);
+  }
+  document.addEventListener('visibilitychange', syncDitherAnimation);
+  reducedMotion.addEventListener('change', syncDitherAnimation);
   window.addEventListener('storage', event => {
     if (event.key === 'portfolio-theme') {
       root.dataset.theme = event.newValue === 'light' ? 'light' : 'dark';
@@ -274,35 +293,112 @@
 
   const footerCanvas = document.querySelector('#footer-dither');
   const footerContext = footerCanvas.getContext('2d');
-  const footerDots = [[], [], []];
-  let footerPrepared = false;
-  function drawFooter() {
+  const footerFields = new Map();
+  const footerStyles = {
+    orbit: {
+      label: 'FOLLOW A LITTLE CURIOSITY / 002',
+      dark: ['#28213e', '#67568e', '#c1b4e0'],
+      light: ['#d4cce3', '#9b86b9', '#69538b']
+    },
+    aurora: {
+      label: 'THERE IS ALWAYS MORE TO EXPLORE / 003',
+      dark: ['#133b35', '#347a6c', '#9dd8bc'],
+      light: ['#c4ddd1', '#76a692', '#3c7563']
+    }
+  };
+  const selectedFooter = Object.hasOwn(footerStyles, content.footerStyle) ? content.footerStyle : 'orbit';
+
+  function orbitShape(u, v) {
+    const x = (u - 0.5) / 0.41;
+    const y = (v - 0.64) / 0.32;
+    const radius = Math.hypot(x, y);
+    const rings = Math.exp(-Math.pow((radius - 0.92) / 0.065, 2)) * 0.78
+      + Math.exp(-Math.pow((radius - 0.69) / 0.04, 2)) * 0.37
+      + Math.exp(-Math.pow((radius - 1.16) / 0.025, 2)) * 0.28;
+    const nucleus = Math.exp(-x * x * 45 - y * y * 45) * 0.68;
+    return { rings, nucleus, angle: Math.atan2(y, x) };
+  }
+
+  function orbitTone(shape, phase) {
+    const light = 0.45 + 0.55 * (0.5 + 0.5 * Math.cos(shape.angle + 1.1 + phase));
+    const density = Math.min(0.95, shape.rings * light + shape.nucleus);
+    return { density, tone: light > 0.84 ? 2 : light > 0.57 ? 1 : 0 };
+  }
+
+  function auroraField(u, v) {
+    const center = 0.29 + 0.075 * Math.sin(v * 7) + 0.025 * Math.sin(v * 16);
+    const envelope = Math.exp(-Math.pow((u - center) / 0.23, 2));
+    const folds = Math.pow(0.5 + 0.5 * Math.sin(u * 39 + Math.sin(v * 6) * 2.3), 2);
+    const heightFade = Math.max(0, Math.sin(Math.PI * Math.min(1, v * 0.98)));
+    const density = envelope * (0.07 + folds * 0.78) * Math.pow(heightFade, 0.6);
+    return { density, tone: folds > 0.88 ? 2 : folds > 0.5 ? 1 : 0 };
+  }
+
+  function footerCells() {
+    if (footerFields.has(selectedFooter)) return footerFields.get(selectedFooter);
     const width = footerCanvas.width;
     const height = footerCanvas.height;
-    if (!footerPrepared) {
-      for (let y = 0; y < height; y += 3) {
-        for (let x = 0; x < width; x += 3) {
-          const u = x / width;
-          const v = y / height;
-          const threshold = (matrix[(y / 3) % 4][(x / 3) % 4] + 0.5) / 16;
-          const ridge = 0.77 - 0.34 * Math.sin(u * 3.1 - 0.2) + 0.055 * Math.sin(u * 12);
-          const distance = v - ridge;
-          const folds = 0.5 + 0.5 * Math.sin(u * 17 + v * 7 + Math.sin(u * 7) * 2);
-          const density = Math.exp(-distance * distance * 16) * (0.1 + 0.57 * folds) * Math.min(1, Math.max(0, (v - 0.18) * 3));
-          if (density > threshold) {
-            const tone = folds > 0.83 && Math.abs(distance) < 0.13 ? 2 : folds > 0.48 ? 1 : 0;
-            footerDots[tone].push(x, y);
-          }
+    const cells = [];
+    for (let y = 0; y < height; y += 3) {
+      for (let x = 0; x < width; x += 3) {
+        const threshold = (matrix[(y / 3) % 4][(x / 3) % 4] + 0.5) / 16;
+        if (selectedFooter === 'orbit') {
+          const shape = orbitShape(x / width, y / height);
+          if (Math.min(0.95, shape.rings + shape.nucleus) > threshold) cells.push({ x, y, threshold, ...shape });
+        } else {
+          const field = auroraField(x / width, y / height);
+          if (field.density > threshold) cells.push({ x, y, threshold, ...field });
         }
       }
-      footerPrepared = true;
     }
-    footerContext.clearRect(0, 0, width, height);
-    const colors = root.dataset.theme === 'light' ? ['#bccbdc', '#6d8ab3', '#3c5a83'] : ['#182a49', '#365481', '#7799c7'];
-    footerDots.forEach((dots, index) => {
+    footerFields.set(selectedFooter, cells);
+    return cells;
+  }
+
+  let footerPhase = 0;
+  function drawFooter() {
+    const colors = footerStyles[selectedFooter][root.dataset.theme === 'light' ? 'light' : 'dark'];
+    const dots = [[], [], []];
+    footerCells().forEach(cell => {
+      const field = selectedFooter === 'orbit' ? orbitTone(cell, footerPhase) : cell;
+      if (field.density > cell.threshold) dots[field.tone].push(cell.x, cell.y);
+    });
+    footerContext.clearRect(0, 0, footerCanvas.width, footerCanvas.height);
+    dots.forEach((tone, index) => {
       footerContext.fillStyle = colors[index];
-      for (let i = 0; i < dots.length; i += 2) footerContext.fillRect(dots[i], dots[i + 1], 2, 2);
+      for (let i = 0; i < tone.length; i += 2) footerContext.fillRect(tone[i], tone[i + 1], 2, 2);
     });
   }
+
+  const footerSpin = { boost: 0, frame: 0, previous: 0 };
+  const footerSpinPerClick = 6;
+  const footerSpinCeiling = 26;
+  const footerSpinDecay = 1.35;
+  const footerTurnPerBoost = 1.45;
+  function stepFooterSpin(time) {
+    const elapsed = footerSpin.previous ? Math.min((time - footerSpin.previous) / 1000, 0.05) : 0;
+    footerSpin.previous = time;
+    footerPhase = (footerPhase + footerSpin.boost * footerTurnPerBoost * elapsed) % (Math.PI * 2);
+    footerSpin.boost *= Math.exp(-footerSpinDecay * elapsed);
+    const settled = footerSpin.boost < 0.02;
+    if (settled) footerSpin.boost = 0;
+    footerCanvas.getAnimations().forEach(animation => { animation.playbackRate = 1 + footerSpin.boost; });
+    if (settled) footer.style.removeProperty('--footer-flare');
+    else footer.style.setProperty('--footer-flare', Math.min(1, footerSpin.boost / 12).toFixed(3));
+    drawFooter();
+    footerSpin.frame = settled ? 0 : requestAnimationFrame(stepFooterSpin);
+  }
+  footer.addEventListener('click', event => {
+    if (reducedMotion.matches || event.target.closest('a, button')) return;
+    footerSpin.boost = Math.min(footerSpin.boost + footerSpinPerClick, footerSpinCeiling);
+    if (!footerSpin.frame) {
+      footerSpin.previous = 0;
+      footerSpin.frame = requestAnimationFrame(stepFooterSpin);
+    }
+  });
+
+  footer.dataset.footerStyle = selectedFooter;
+  footer.querySelector('.footer-art-label').textContent = footerStyles[selectedFooter].label;
   syncTheme();
+  syncDitherAnimation();
 })();
