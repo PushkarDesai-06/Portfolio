@@ -242,7 +242,8 @@
   let form = 0;
   const forms = ['Plasma', 'Torus', 'Ribbon', 'Cube'];
   const canvas = document.querySelector('#dither');
-  const context = canvas.getContext('2d');
+  let context;
+  let ditherInitialized = false;
   const matrix = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let ditherVisible = !('IntersectionObserver' in window);
@@ -268,6 +269,7 @@
     return Math.min(Math.max(value, 0), 1);
   }
   function drawDither() {
+    if (!ditherInitialized) return;
     const style = getComputedStyle(root);
     ditherPaper = style.getPropertyValue('--accent').trim();
     ditherInk = root.dataset.theme === 'light' ? '#eee8f5' : '#211a30';
@@ -305,11 +307,19 @@
     cancelAnimationFrame(ditherFrame);
     ditherFrame = 0;
     lastDitherFrame = 0;
-    if (form === 0 && ditherVisible && !document.hidden && !reducedMotion.matches) {
+    if (ditherInitialized && form === 0 && ditherVisible && !document.hidden && !reducedMotion.matches) {
       ditherFrame = requestAnimationFrame(animateDither);
     }
   }
+  function initializeDither() {
+    if (ditherInitialized) return;
+    context = canvas.getContext('2d');
+    ditherInitialized = true;
+    drawDither();
+    syncDitherAnimation();
+  }
   document.querySelector('.pixel-button').addEventListener('click', () => {
+    initializeDither();
     form = (form + 1) % forms.length;
     document.querySelector('#pixel-form-label').textContent = `0${form + 1} / 04 · ${forms[form]}`;
     drawDither();
@@ -330,9 +340,13 @@
     }
   });
   const footer = document.querySelector('#site-footer');
+  let footerVisible = !('IntersectionObserver' in window);
+  let footerInitialized = false;
   if ('IntersectionObserver' in window) {
     const footerObserver = new IntersectionObserver(entries => {
-      root.classList.toggle('footer-in-view', entries[0].isIntersecting);
+      footerVisible = entries[0].isIntersecting;
+      root.classList.toggle('footer-in-view', footerVisible);
+      syncFooterSpin();
     });
     footerObserver.observe(footer);
   }
@@ -381,10 +395,13 @@
     return { rings, nucleus, angle: Math.atan2(y, x) };
   }
 
+  const orbitResult = { density: 0, tone: 0 };
   function orbitTone(shape, phase) {
     const light = 0.45 + 0.55 * (0.5 + 0.5 * Math.cos(shape.angle + 1.1 + phase));
     const density = Math.min(0.95, shape.rings * light + shape.nucleus);
-    return { density, tone: light > 0.84 ? 2 : light > 0.57 ? 1 : 0 };
+    orbitResult.density = density;
+    orbitResult.tone = light > 0.84 ? 2 : light > 0.57 ? 1 : 0;
+    return orbitResult;
   }
 
   function auroraField(u, v) {
@@ -418,17 +435,24 @@
   }
 
   let footerPhase = 0;
+  let footerDots;
+  const footerToneCounts = new Uint32Array(3);
   function drawFooter() {
+    if (!footerInitialized) return;
     const colors = footerStyles[selectedFooter][root.dataset.theme === 'light' ? 'light' : 'dark'];
-    const dots = [[], [], []];
+    const dots = footerDots;
+    footerToneCounts.fill(0);
     footerCells().forEach(cell => {
       const field = selectedFooter === 'orbit' ? orbitTone(cell, footerPhase) : cell;
-      if (field.density > cell.threshold) dots[field.tone].push(cell.x, cell.y);
+      if (field.density > cell.threshold) {
+        dots[field.tone][footerToneCounts[field.tone]++] = cell.x;
+        dots[field.tone][footerToneCounts[field.tone]++] = cell.y;
+      }
     });
     footerContext.clearRect(0, 0, footerCanvas.width, footerCanvas.height);
     dots.forEach((tone, index) => {
       footerContext.fillStyle = colors[index];
-      for (let i = 0; i < tone.length; i += 2) footerContext.fillRect(tone[i], tone[i + 1], 2, 2);
+      for (let i = 0; i < footerToneCounts[index]; i += 2) footerContext.fillRect(tone[i], tone[i + 1], 2, 2);
     });
   }
 
@@ -437,7 +461,21 @@
   const footerSpinCeiling = 26;
   const footerSpinDecay = 1.35;
   const footerTurnPerBoost = 1.45;
+  function syncFooterSpin() {
+    cancelAnimationFrame(footerSpin.frame);
+    footerSpin.frame = 0;
+    footerSpin.previous = 0;
+    if (footerInitialized && footerVisible && !document.hidden && !reducedMotion.matches && footerSpin.boost > 0) {
+      footerSpin.frame = requestAnimationFrame(stepFooterSpin);
+    }
+  }
+  document.addEventListener('visibilitychange', syncFooterSpin);
+  reducedMotion.addEventListener('change', syncFooterSpin);
   function stepFooterSpin(time) {
+    footerSpin.frame = 0;
+    if (!footerVisible || document.hidden || reducedMotion.matches) return;
+    const bounds = footer.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= root.clientHeight) return;
     const elapsed = footerSpin.previous ? Math.min((time - footerSpin.previous) / 1000, 0.05) : 0;
     footerSpin.previous = time;
     footerPhase = (footerPhase + footerSpin.boost * footerTurnPerBoost * elapsed) % (Math.PI * 2);
@@ -453,11 +491,32 @@
   footer.addEventListener('click', event => {
     if (reducedMotion.matches || event.target.closest('a, button')) return;
     footerSpin.boost = Math.min(footerSpin.boost + footerSpinPerClick, footerSpinCeiling);
-    if (!footerSpin.frame) {
-      footerSpin.previous = 0;
-      footerSpin.frame = requestAnimationFrame(stepFooterSpin);
-    }
+    syncFooterSpin();
   });
+
+  function initializeFooter() {
+    if (footerInitialized) return;
+    const capacity = footerCells().length * 2;
+    footerDots = Array.from({ length: 3 }, () => new Float32Array(capacity));
+    footerInitialized = true;
+    drawFooter();
+    syncFooterSpin();
+  }
+  if ('IntersectionObserver' in window) {
+    const artworkObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (entry.target === canvas) initializeDither();
+        else initializeFooter();
+        artworkObserver.unobserve(entry.target);
+      }
+    }, { rootMargin: '600px' });
+    artworkObserver.observe(canvas);
+    artworkObserver.observe(footer);
+  } else {
+    initializeDither();
+    initializeFooter();
+  }
 
   footer.dataset.footerStyle = selectedFooter;
   footer.querySelector('.footer-art-label').textContent = footerStyles[selectedFooter].label;

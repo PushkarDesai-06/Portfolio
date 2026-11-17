@@ -9,6 +9,10 @@
   <style>:root{background:#08090b}:root[data-theme=light]{background:#f7f7f5}.is-loading #portfolio,.is-loading .bottom-blur,.is-loading .skip-link{visibility:hidden}.site-loader{display:none}.is-loading .site-loader{display:grid}.is-loading body{overflow:hidden}</style>
   <script>document.documentElement.classList.add('is-loading');try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='light'?'light':'dark'}catch{}</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;text=p&amp;display=block">
   <link rel="stylesheet" href="styles.css">
   <script src="loading.js" defer></script>
   <script src="logo-mark.js" defer></script>
@@ -21,8 +25,7 @@
   <script src="theme-wave.js" defer></script>
 </head>
 <body>
-<div class="site-loader" id="site-loader" role="status" aria-live="polite"><canvas class="loading-mark" data-stamp data-stamp-size="64" width="64" height="64" aria-hidden="true"></canvas><p id="loading-message">Getting the workbench ready.</p><span id="loading-progress" aria-hidden="true">0 / 9</span><button id="loading-retry" type="button" hidden>Try again</button></div>
-<img class="sticker-sheet-preload" src="assets/stickers/projects-purple.webp" width="1" height="1" alt="" aria-hidden="true" loading="eager" decoding="async" hidden>
+<div class="site-loader" id="site-loader" role="status" aria-live="polite"><canvas class="loading-mark" data-stamp data-stamp-size="64" width="64" height="64" aria-hidden="true"></canvas><p id="loading-message">Getting the workbench ready.</p><span id="loading-progress" aria-hidden="true">0 / 4</span><button id="loading-retry" type="button" hidden>Try again</button></div>
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="portfolio">
   <div class="site-frame">
@@ -52,7 +55,7 @@
         <div class="hero-foot"><span class="micro-label">DEVELOPER <span aria-hidden="true">/</span> DESIGN ENTHUSIAST</span><a class="text-link" href="#work">Take a look around <span aria-hidden="true">↘</span></a></div>
       </section>
       <section class="section" id="work" aria-labelledby="work-title">
-        <div class="section-heading"><h2 id="work-title">Selected work<span class="section-dot">.</span></h2><img class="cat-sticker cat-peek" src="assets/stickers/cat-peek-purple.webp" width="288" height="174" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false"></div>
+        <div class="section-heading"><h2 id="work-title">Selected work<span class="section-dot">.</span></h2><img class="cat-sticker cat-peek" src="assets/stickers/cat-peek-purple.webp" width="288" height="174" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"></div>
         <div class="section-intro"><span class="handwritten">A few things, made with care.</span><a class="sample-label work-source" href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener noreferrer">On GitHub ↗</a></div>
         <div class="project-list" id="project-list"></div>
         <noscript><p class="no-script">Project details use JavaScript. Explore the introduction and about section, or enable JavaScript to view the interactive workbench.</p></noscript>
@@ -68,7 +71,7 @@
       </section>
       <section class="section" id="about" aria-labelledby="about-title">
         <div class="section-heading"><h2 id="about-title">Behind the pixels<span class="section-dot">.</span></h2></div>
-        <div class="about-layout"><div class="about-copy"><h3>Good things come from<br><em>paying attention.</em></h3><div id="about-paragraphs"></div></div><div class="margin-note"><img class="cat-sticker cat-curious" src="assets/stickers/cat-curious-purple.webp" width="263" height="288" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false"><p>Curiosity first.<br>Details always.</p><span class="micro-label">BENGALURU · CLASS OF 2028</span></div></div>
+        <div class="about-layout"><div class="about-copy"><h3>Good things come from<br><em>paying attention.</em></h3><div id="about-paragraphs"></div></div><div class="margin-note"><img class="cat-sticker cat-curious" src="assets/stickers/cat-curious-purple.webp" width="263" height="288" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"><p>Curiosity first.<br>Details always.</p><span class="micro-label">BENGALURU · CLASS OF 2028</span></div></div>
         <div class="profile-details" id="profile-details"></div>
         <div class="stack-list" id="stack-list"></div>
         <div class="highlights" id="highlights"></div>
@@ -78,7 +81,7 @@
         <h2 id="contact-title">A good conversation<br>is a good <em>start.</em></h2>
         <p class="contact-intro">A project, a question, or a shared curiosity. I’d like to hear it.</p>
         <div class="contact-grid" id="contact-grid"></div>
-        <img class="cat-sticker cat-sleep" src="assets/stickers/cat-sleep-purple.webp" width="384" height="192" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false">
+        <img class="cat-sticker cat-sleep" src="assets/stickers/cat-sleep-purple.webp" width="384" height="192" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
       </section>
     </main>
     <footer class="site-footer" id="site-footer" data-footer-style="orbit" aria-labelledby="footer-title">

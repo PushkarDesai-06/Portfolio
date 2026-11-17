@@ -5,6 +5,9 @@
   const DURATION_MS = 1100;
   const EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
   const COVERAGE_MARGIN = 0.06;
+  const MAX_CANVAS_PIXELS = 2_000_000;
+  const tones = [[], [], []];
+  const toneCounts = new Uint32Array(3);
   const PITCH = 3;
   const DOT = 2;
   const RING_WIDTH = 26;
@@ -39,9 +42,9 @@
 
   function prepareCanvas() {
     const { left, top, width, height } = canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)));
+    canvas.width = Math.floor(width * ratio);
+    canvas.height = Math.floor(height * ratio);
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     context.clearRect(0, 0, width, height);
     return { left, top, width, height };
@@ -50,14 +53,16 @@
   function drawRing({ width, height }, centerX, centerY, radius, palette) {
     context.clearRect(0, 0, width, height);
     const inner = Math.max(0, radius - RING_WIDTH * 3);
-    const tones = [[], [], []];
+    toneCounts.fill(0);
     const lastCol = Math.ceil(width / PITCH);
     for (let y = 0, row = 0; y < height; y += PITCH, row++) {
       const dy = y + DOT / 2 - centerY;
       if (Math.abs(dy) > radius) continue;
       const outerSpan = Math.sqrt(radius * radius - dy * dy);
       const innerSpan = Math.abs(dy) < inner ? Math.sqrt(inner * inner - dy * dy) : 0;
-      for (const [from, to] of [[centerX - outerSpan, centerX - innerSpan], [centerX + innerSpan, centerX + outerSpan]]) {
+      for (let side = 0; side < 2; side++) {
+        const from = side === 0 ? centerX - outerSpan : centerX + innerSpan;
+        const to = side === 0 ? centerX - innerSpan : centerX + outerSpan;
         const startCol = Math.max(0, Math.floor(from / PITCH));
         const endCol = Math.min(lastCol, Math.ceil(to / PITCH));
         for (let col = startCol; col <= endCol; col++) {
@@ -67,13 +72,15 @@
           const ring = PEAK_DENSITY * Math.exp(-Math.pow((radius - distance - RING_WIDTH) / RING_WIDTH, 2));
           const density = ring * clamp((radius - distance) / EDGE_FEATHER);
           if (density <= (BAYER[row % 4][col % 4] + 0.5) / 16) continue;
-          tones[density > 0.5 ? 2 : density > 0.3 ? 1 : 0].push(x, y);
+          const tone = density > 0.5 ? 2 : density > 0.3 ? 1 : 0;
+          tones[tone][toneCounts[tone]++] = x;
+          tones[tone][toneCounts[tone]++] = y;
         }
       }
     }
     tones.forEach((points, tone) => {
       context.fillStyle = palette[tone];
-      for (let i = 0; i < points.length; i += 2) context.fillRect(points[i], points[i + 1], DOT, DOT);
+      for (let i = 0; i < toneCounts[tone]; i += 2) context.fillRect(points[i], points[i + 1], DOT, DOT);
     });
   }
 
@@ -108,7 +115,8 @@
       requestAnimationFrame(step);
     }).catch(() => {});
     transition.finished.finally(() => {
-      context.clearRect(0, 0, surface.width, surface.height);
+      canvas.width = 0;
+      canvas.height = 0;
       root.classList.remove('theme-waving');
       running = false;
     });

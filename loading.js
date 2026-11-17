@@ -5,7 +5,7 @@
   const message = document.querySelector('#loading-message');
   const progress = document.querySelector('#loading-progress');
   const retryButton = document.querySelector('#loading-retry');
-  const stickers = Array.from(document.querySelectorAll('[data-sticker] img, .cat-sticker, .sticker-sheet-preload'));
+  const stickers = Array.from(document.querySelectorAll('[data-sticker] img'));
   const MINIMUM_LOADER_MS = 1000;
   const minimumLoaderTime = new Promise(resolve => setTimeout(resolve, Math.max(0, MINIMUM_LOADER_MS - performance.now())));
   page.inert = true;
@@ -36,6 +36,21 @@
     });
   }
 
+  let revealed = false;
+  async function revealPage() {
+    await minimumLoaderTime;
+    if (revealed) return;
+    revealed = true;
+    clearTimeout(revealTimeout);
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    page.inert = false;
+    page.removeAttribute('aria-busy');
+    root.classList.remove('is-loading');
+    root.classList.add('is-ready');
+    loader.hidden = true;
+  }
+  const revealTimeout = setTimeout(revealPage, Math.max(0, 6000 - performance.now()));
+
   async function prepareStickers(retry = false) {
     retryButton.hidden = true;
     retryButton.disabled = true;
@@ -60,13 +75,7 @@
       retryButton.disabled = false;
       return;
     }
-    await minimumLoaderTime;
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    page.inert = false;
-    page.removeAttribute('aria-busy');
-    root.classList.remove('is-loading');
-    root.classList.add('is-ready');
-    loader.hidden = true;
+    await revealPage();
   }
 
   retryButton.addEventListener('click', () => prepareStickers(true));
