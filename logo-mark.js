@@ -1,11 +1,9 @@
 (() => {
-  const canvas = document.querySelector('.wordmark-mark');
-  if (!canvas) return;
-  const link = canvas.closest('.wordmark');
   const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const CELLS = 32;
   const MASK_SCALE = 8;
+  const SWEEP_SPEED = 1.6;
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const PALETTES = {
     dark: ['#4a3d70', '#8b77b6', '#ddd3f3'],
@@ -15,9 +13,7 @@
   const TILE_RADIUS = 0.2;
   const clamp = value => Math.min(Math.max(value, 0), 1);
   let glyph = new Float32Array(CELLS * CELLS);
-  let phase = 0;
-  let frame = 0;
-  let previous = 0;
+  let glyphReady = false;
 
   function measureGlyph() {
     const size = CELLS * MASK_SCALE;
@@ -52,6 +48,7 @@
       }
     }
     glyph = coverage;
+    glyphReady = true;
   }
 
   function insideTile(u, v) {
@@ -59,7 +56,7 @@
     return Math.hypot(Math.max(Math.abs(u - 0.5) - reach, 0), Math.max(Math.abs(v - 0.5) - reach, 0)) <= TILE_RADIUS;
   }
 
-  function stampField(col, row) {
+  function stampField(col, row, phase) {
     const u = (col + 0.5) / CELLS;
     const v = (row + 0.5) / CELLS;
     if (!insideTile(u, v)) return { coverage: 0, light: 0 };
@@ -67,57 +64,81 @@
     return { coverage: 1 - clamp(glyph[row * CELLS + col] * 1.6), light };
   }
 
-  function draw() {
-    const ratio = window.devicePixelRatio || 1;
-    const pixels = Math.round(CELLS * ratio);
-    if (canvas.width !== pixels) {
-      canvas.width = pixels;
-      canvas.height = pixels;
-    }
-    const context = canvas.getContext('2d');
-    const colors = PALETTES[root.dataset.theme === 'light' ? 'light' : 'dark'];
-    context.clearRect(0, 0, pixels, pixels);
-    for (let row = 0; row < CELLS; row++) {
-      for (let col = 0; col < CELLS; col++) {
-        const field = stampField(col, row);
-        const threshold = (BAYER[row % 4][col % 4] + 0.5) / 16;
-        if (field.coverage <= threshold) continue;
-        const x = Math.round(col * ratio);
-        const y = Math.round(row * ratio);
-        context.fillStyle = colors[Math.min(2, Math.floor(field.light * 2 + threshold))];
-        context.fillRect(x, y, Math.round((col + 1) * ratio) - x, Math.round((row + 1) * ratio) - y);
+  function createStamp(canvas) {
+    const size = Number(canvas.dataset.stampSize) || CELLS;
+    const stamp = { canvas, phase: 0, frame: 0, previous: 0, keepRunning: () => false };
+
+    stamp.draw = () => {
+      if (!glyphReady) return;
+      const ratio = window.devicePixelRatio || 1;
+      const pixels = Math.round(size * ratio);
+      if (canvas.width !== pixels) {
+        canvas.width = pixels;
+        canvas.height = pixels;
       }
+      const context = canvas.getContext('2d');
+      const colors = PALETTES[root.dataset.theme === 'light' ? 'light' : 'dark'];
+      const cell = pixels / CELLS;
+      context.clearRect(0, 0, pixels, pixels);
+      for (let row = 0; row < CELLS; row++) {
+        for (let col = 0; col < CELLS; col++) {
+          const field = stampField(col, row, stamp.phase);
+          const threshold = (BAYER[row % 4][col % 4] + 0.5) / 16;
+          if (field.coverage <= threshold) continue;
+          const x = Math.round(col * cell);
+          const y = Math.round(row * cell);
+          context.fillStyle = colors[Math.min(2, Math.floor(field.light * 2 + threshold))];
+          context.fillRect(x, y, Math.round((col + 1) * cell) - x, Math.round((row + 1) * cell) - y);
+        }
+      }
+    };
+
+    const step = time => {
+      stamp.phase += Math.min((time - stamp.previous) / 1000, 0.05) * SWEEP_SPEED;
+      stamp.previous = time;
+      stamp.draw();
+      if (!stamp.keepRunning()) { stamp.frame = 0; return; }
+      stamp.frame = requestAnimationFrame(step);
+    };
+
+    stamp.start = keepRunning => {
+      stamp.keepRunning = keepRunning;
+      if (reducedMotion.matches || stamp.frame) return;
+      stamp.previous = performance.now();
+      stamp.frame = requestAnimationFrame(step);
+    };
+
+    stamp.stop = () => {
+      cancelAnimationFrame(stamp.frame);
+      stamp.frame = 0;
+    };
+
+    return stamp;
+  }
+
+  const stamps = [...document.querySelectorAll('canvas[data-stamp]')].map(createStamp);
+  if (!stamps.length) return;
+  const drawAll = () => stamps.forEach(stamp => stamp.draw());
+
+  for (const stamp of stamps) {
+    const link = stamp.canvas.closest('.wordmark');
+    if (link) {
+      let hovered = false;
+      const start = () => { hovered = true; stamp.start(() => hovered); };
+      const stop = () => { hovered = false; stamp.stop(); };
+      link.addEventListener('pointerenter', start);
+      link.addEventListener('pointerleave', stop);
+      link.addEventListener('focus', start);
+      link.addEventListener('blur', stop);
     }
+    if (stamp.canvas.closest('.site-loader')) stamp.start(() => root.classList.contains('is-loading'));
   }
 
-  function step(time) {
-    phase += Math.min((time - previous) / 1000, 0.05) * 1.6;
-    previous = time;
-    draw();
-    frame = requestAnimationFrame(step);
-  }
+  new MutationObserver(drawAll).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', drawAll);
 
-  function startLightSweep() {
-    if (reducedMotion.matches || frame) return;
-    previous = performance.now();
-    frame = requestAnimationFrame(step);
-  }
-
-  function stopLightSweep() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  }
-
-  link.addEventListener('pointerenter', startLightSweep);
-  link.addEventListener('pointerleave', stopLightSweep);
-  link.addEventListener('focus', startLightSweep);
-  link.addEventListener('blur', stopLightSweep);
-  new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', draw);
-
-  draw();
   document.fonts.load("700 40px 'Space Grotesk'", 'p').catch(() => {}).then(() => {
     measureGlyph();
-    draw();
+    drawAll();
   });
 })();
