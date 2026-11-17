@@ -6,6 +6,8 @@
   const progress = document.querySelector('#loading-progress');
   const retryButton = document.querySelector('#loading-retry');
   const stickers = Array.from(document.querySelectorAll('[data-sticker] img, .cat-sticker, .sticker-sheet-preload'));
+  const MINIMUM_LOADER_MS = 1000;
+  const minimumLoaderTime = new Promise(resolve => setTimeout(resolve, Math.max(0, MINIMUM_LOADER_MS - performance.now())));
   page.inert = true;
   page.setAttribute('aria-busy', 'true');
 
@@ -58,6 +60,7 @@
       retryButton.disabled = false;
       return;
     }
+    await minimumLoaderTime;
     await new Promise(resolve => requestAnimationFrame(resolve));
     page.inert = false;
     page.removeAttribute('aria-busy');

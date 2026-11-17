@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dithered logo options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;650;700&family=Instrument+Serif:ital@0;1&family=Fraunces:ital,wght@1,600&family=Playfair+Display:ital,wght@1,700&family=Bodoni+Moda:ital,wght@1,600&family=Cormorant+Garamond:ital,wght@1,600&family=DM+Serif+Display:ital@1&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Caveat:wght@700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{--bg:#08090b;--surface:#0d0e11;--raised:#141519;--ink:#ececef;--muted:#a0a1ac;--quiet:#858792;--border:#2a2c34;--soft-border:#202229;--accent:#bcaadd;--sans:'DM Sans',Arial,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{--bg:#f7f7f5;--surface:#f1f1ee;--raised:#ffffff;--ink:#17171b;--muted:#55565f;--quiet:#73747d;--border:#d6d6d0;--soft-border:#e4e4df;--accent:#795997}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:0 auto;padding:48px 16px 80px}
+header.page{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px dotted var(--border);padding-bottom:20px;margin-bottom:28px}
+h1{font:italic 40px/1.1 var(--serif);margin:0;letter-spacing:-.02em}
+.lede{color:var(--muted);font-size:13px;margin:8px 0 0;max-width:56ch}
+.theme{background:var(--raised);border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:8px 12px;font:12px var(--sans);cursor:pointer}
+.theme:hover{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.option{border:1px dotted var(--border);border-radius:10px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.zoom{display:grid;place-items:center;height:250px;background-image:radial-gradient(var(--soft-border) .8px,transparent .8px);background-size:8px 8px;border-bottom:1px dotted var(--border)}
+.zoom canvas{image-rendering:pixelated}
+.mock{display:flex;align-items:center;gap:22px;padding:0 18px;height:68px;border-bottom:1px dotted var(--border);background:var(--bg)}
+.mock canvas{image-rendering:pixelated;flex-shrink:0}
+.mock nav{display:flex;gap:16px;font-size:11px;color:var(--muted)}
+.mock .buttons{margin-left:auto;display:flex;gap:7px}
+.mock .buttons span{width:30px;height:30px;border:1px solid var(--soft-border);background:var(--surface);border-radius:7px}
+.caption{padding:14px 18px 18px}
+.caption h2{font-size:14px;font-weight:550;margin:0 0 4px;letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
+.caption h2 i{font:normal 10px var(--sans);color:var(--quiet);letter-spacing:.08em}
+.caption p{margin:0;font-size:12px;color:var(--muted);line-height:1.65}
+.hint{margin-top:26px;font-size:11px;color:var(--quiet);text-align:center}
+.section-title{margin:56px 0 6px;font:italic 30px/1.1 var(--serif);letter-spacing:-.02em}
+.section-lede{margin:0 0 22px;font-size:13px;color:var(--muted);max-width:60ch;padding-bottom:18px;border-bottom:1px dotted var(--border)}
+@media(max-width:480px){h1{font-size:32px}header.page{flex-direction:column;align-items:flex-start}.mock nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="page">
+    <div>
+      <h1>Dithered logo options</h1>
+      <p class="lede">Five marks drawn with the same ordered dither and lavender tones as the footer art. Each one is shown zoomed in and at its real size in the header. Hover a card to watch the light move.</p>
+    </div>
+    <button class="theme" type="button" id="theme">Switch to light</button>
+  </header>
+  <section class="grid" id="options"></section>
+  <h2 class="section-title">The p in different fonts</h2>
+  <p class="section-lede">The Ink p mark from option 01, redrawn in ten typefaces. Each glyph is measured and scaled to fill the same box, so you are comparing the letterform and not the size. The first card is your current font.</p>
+  <section class="grid" id="fonts"></section>
+  <p class="hint">Every zoomed mark is the exact same bitmap as the header one, just scaled up.</p>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const COLS = 36;
+  const ROWS = 32;
+  const HEADER_PITCH = 1;
+  const ZOOM_PITCH = 7;
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const PALETTES = {
+    dark: ['#4a3d70', '#8b77b6', '#ddd3f3'],
+    light: ['#b9abd3', '#8467ab', '#4e3570']
+  };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = value => Math.min(Math.max(value, 0), 1);
+
+  function glyphMask(draw) {
+    const scale = 8;
+    const canvas = document.createElement('canvas');
+    canvas.width = COLS * scale;
+    canvas.height = ROWS * scale;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#000';
+    draw(context, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const coverage = new Float32Array(COLS * ROWS);
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        let total = 0;
+        for (let y = 0; y < scale; y++) {
+          for (let x = 0; x < scale; x++) {
+            total += pixels[(((row * scale + y) * canvas.width) + col * scale + x) * 4 + 3];
+          }
+        }
+        coverage[row * COLS + col] = total / (scale * scale * 255);
+      }
+    }
+    return (col, row) => coverage[row * COLS + col];
+  }
+
+  const boost = coverage => clamp(coverage * 1.6);
+
+  function sparkle(col, row, centerCol, centerRow, size) {
+    const x = Math.abs(col - centerCol) / size;
+    const y = Math.abs(row - centerRow) / size;
+    return (x < 0.22 && y < 1) || (y < 0.22 && x < 1) || x + y < 0.55 ? 1 : 0;
+  }
+
+  function fittedGlyph({ style, family }) {
+    return glyphMask((context, width, height) => {
+      const reference = 200;
+      context.font = `${style} ${reference}px ${family}`;
+      const metrics = context.measureText('p');
+      const glyphWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
+      const glyphHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+      const box = { left: width * 0.05, top: height * 0.06, width: width * 0.66, height: height * 0.9 };
+      const scale = Math.min(box.width / glyphWidth, box.height / glyphHeight);
+      context.font = `${style} ${reference * scale}px ${family}`;
+      const x = box.left + (box.width - glyphWidth * scale) / 2 + metrics.actualBoundingBoxLeft * scale;
+      const y = box.top + (box.height - glyphHeight * scale) / 2 + metrics.actualBoundingBoxAscent * scale;
+      context.fillText('p', x, y);
+    });
+  }
+
+  function inkField(mask) {
+    return (col, row, phase) => {
+      const u = col / COLS, v = row / ROWS;
+      if (sparkle(col, row, COLS * 0.84, ROWS * 0.2, 4.2)) return { coverage: 1, light: 1 };
+      const light = clamp(1.1 - v * 0.95 + 0.3 * Math.cos((u - v) * 6 + phase));
+      return { coverage: boost(mask(col, row)), light };
+    };
+  }
+
+  const FONT_VARIANTS = [
+    { name: 'Instrument Serif', style: 'italic 400', family: "'Instrument Serif'", tag: 'current', about: 'What you have today. Tall, narrow and calm, with a thin hairline that turns into soft dots at small sizes.' },
+    { name: 'Fraunces', style: 'italic 600', family: "'Fraunces'", tag: 'soft serif', about: 'A chunky, slightly wonky old-style italic. The thick strokes hold the dither well, and it feels warm and a little playful.' },
+    { name: 'Playfair Display', style: 'italic 700', family: "'Playfair Display'", tag: 'high contrast', about: 'Sharp contrast between thick and thin strokes, with a round ball at the top. Editorial and confident.' },
+    { name: 'Bodoni Moda', style: 'italic 600', family: "'Bodoni Moda'", tag: 'fashion', about: 'Very crisp and very formal. The hairlines nearly vanish in dither, which leaves a striking, fragmented shape.' },
+    { name: 'Cormorant Garamond', style: 'italic 600', family: "'Cormorant Garamond'", tag: 'classic', about: 'A calligraphic Garamond italic with a long, sweeping tail. The most bookish and elegant of the set.' },
+    { name: 'DM Serif Display', style: 'italic 400', family: "'DM Serif Display'", tag: 'bold serif', about: 'A heavy display italic from the same family as your body font. It keeps the serif feel and reads clearly at header size.' },
+    { name: 'Space Grotesk', style: '700', family: "'Space Grotesk'", tag: 'techy sans', about: 'A geometric sans with quirky details. It pushes the mark toward an engineering, systems feel.' },
+    { name: 'Syne', style: '800', family: "'Syne'", tag: 'wide sans', about: 'A very wide, heavy sans. Bold and graphic, almost a badge on its own, and it fills the dither grid densely.' },
+    { name: 'Caveat', style: '700', family: "'Caveat'", tag: 'handwritten', about: 'A loose handwritten p. It pairs naturally with the handwritten notes and stickers on the desk.' },
+    { name: 'JetBrains Mono', style: '700', family: "'JetBrains Mono'", tag: 'monospace', about: 'A coding font p with a flat foot serif. A direct nod to developer tools, though less expressive than the others.' }
+  ];
+
+  function buildFontOptions() {
+    return FONT_VARIANTS.map(variant => ({
+      name: variant.name,
+      tag: variant.tag,
+      about: variant.about,
+      field: inkField(fittedGlyph(variant))
+    }));
+  }
+
+  function buildOptions() {
+    const inkP = glyphMask((context, width, height) => {
+      context.font = `italic ${height * 1.12}px 'Instrument Serif'`;
+      context.fillText('p', width * 0.1, height * 0.7);
+    });
+    const monogram = glyphMask((context, width, height) => {
+      context.font = `700 ${height * 0.82}px 'DM Sans'`;
+      context.letterSpacing = `${-width * 0.04}px`;
+      context.fillText('PD', width * 0.01, height * 0.82);
+    });
+    const stampP = glyphMask((context, width, height) => {
+      context.font = `italic ${height * 1.05}px 'Instrument Serif'`;
+      context.fillText('p', width * 0.26, height * 0.66);
+    });
+
+    return [
+      {
+        name: 'Ink p',
+        tag: 'closest to today',
+        about: 'Your current italic p and star, rebuilt from dither dots. Light falls from the top left, so the bowl glows and the tail of the stem fades into the dark.',
+        field(col, row, phase) {
+          const u = col / COLS, v = row / ROWS;
+          if (sparkle(col, row, COLS * 0.8, ROWS * 0.2, 4.2)) return { coverage: 1, light: 1 };
+          const light = clamp(1.1 - v * 0.95 + 0.3 * Math.cos((u - v) * 6 + phase));
+          return { coverage: boost(inkP(col, row)), light };
+        }
+      },
+      {
+        name: 'Orbit',
+        tag: 'matches the footer',
+        about: 'A tilted ring around a bright core, the same shape as the footer art. It ties the top and the bottom of the page together, and the light circles the ring like it does down there.',
+        field(col, row, phase) {
+          const x = ((col + 0.5) / COLS - 0.5) / 0.44;
+          const y = ((row + 0.5) / ROWS - 0.5) / 0.44;
+          const tilt = -0.32;
+          const rx = x * Math.cos(tilt) - y * Math.sin(tilt);
+          const ry = (x * Math.sin(tilt) + y * Math.cos(tilt)) / 0.36;
+          const radius = Math.hypot(rx, ry);
+          const ring = Math.exp(-Math.pow((radius - 0.98) / 0.1, 2));
+          const core = clamp(1.25 - Math.hypot(x, y) / 0.42);
+          const angle = Math.atan2(ry, rx);
+          const behind = ry < 0 && core > 0.05;
+          const light = 0.5 + 0.5 * Math.cos(angle + 1.2 + phase);
+          if (core > 0.05 && !(ring > 0.35 && ry > 0)) {
+            const shade = clamp(0.95 - Math.hypot(x + 0.18, y + 0.2) / 0.5);
+            return { coverage: clamp(core * 3), light: shade };
+          }
+          return { coverage: behind ? 0 : clamp(ring * 1.5), light };
+        }
+      },
+      {
+        name: 'PD block',
+        tag: 'initials',
+        about: 'Bold PD initials, shaded like a lit block. It reads clearly at small sizes and works well as a favicon, though it has less personality than the serif marks.',
+        field(col, row, phase) {
+          const u = col / COLS, v = row / ROWS;
+          const light = clamp(1.05 - (u * 0.55 + v * 0.6) + 0.22 * Math.sin(u * 7 - phase));
+          return { coverage: boost(monogram(col, row)), light };
+        }
+      },
+      {
+        name: 'Moon',
+        tag: 'abstract',
+        about: 'A dithered moon lit from the side with a small star beside it. It echoes the moon in the theme toggle and the star in your current mark, without spelling out a letter.',
+        field(col, row, phase) {
+          if (sparkle(col, row, COLS * 0.86, ROWS * 0.18, 3.6)) return { coverage: 1, light: 1 };
+          const nx = ((col + 0.5) / COLS - 0.43) / 0.37;
+          const ny = ((row + 0.5) / ROWS - 0.53) / 0.42;
+          const r = Math.hypot(nx, ny);
+          if (r > 1) return { coverage: 0, light: 0 };
+          const z = Math.sqrt(1 - r * r);
+          const lx = -0.75 + 0.35 * Math.sin(phase), ly = -0.5, lz = 0.45;
+          const length = Math.hypot(lx, ly, lz);
+          const lambert = clamp((nx * lx + ny * ly + z * lz) / length);
+          const light = clamp(lambert * 1.15 + Math.pow(1 - z, 3) * 0.2);
+          return { coverage: clamp((1 - r) * 12) * (0.2 + 0.8 * clamp(light * 1.6)), light };
+        }
+      },
+      {
+        name: 'Stamp',
+        tag: 'badge',
+        about: 'A rounded dither tile with the italic p cut out of it, like an ink stamp. It holds its shape well in tight spots like a favicon or a social avatar.',
+        field(col, row, phase) {
+          const u = (col + 0.5) / COLS, v = (row + 0.5) / ROWS;
+          const dx = Math.max(Math.abs(u - 0.5) - 0.3, 0);
+          const dy = Math.max(Math.abs(v - 0.5) - 0.28, 0);
+          if (Math.hypot(dx, dy) > 0.18) return { coverage: 0, light: 0 };
+          const light = clamp(1.05 - Math.hypot(u - 0.25 - 0.2 * Math.cos(phase), v - 0.2) * 1.25);
+          return { coverage: 1 - boost(stampP(col, row)), light };
+        }
+      }
+    ];
+  }
+
+  function paint(canvas, option, pitch, dotRatio, phase) {
+    const ratio = window.devicePixelRatio || 1;
+    const width = COLS * pitch;
+    const height = ROWS * pitch;
+    if (canvas.width !== Math.round(width * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    }
+    const context = canvas.getContext('2d');
+    const colors = PALETTES[root.dataset.theme === 'light' ? 'light' : 'dark'];
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const field = option.field(col, row, phase);
+        const threshold = (BAYER[row % 4][col % 4] + 0.5) / 16;
+        if (field.coverage <= threshold) continue;
+        const level = Math.min(2, Math.floor(field.light * 2 + threshold));
+        const x = Math.round(col * pitch * ratio);
+        const y = Math.round(row * pitch * ratio);
+        const size = Math.max(1, Math.round((col + 1) * pitch * ratio) - x - (dotRatio < 1 ? Math.round(pitch * (1 - dotRatio) * ratio) : 0));
+        context.fillStyle = colors[level];
+        context.fillRect(x, y, size, size);
+      }
+    }
+  }
+
+  function mount(container, options) {
+    return options.map((option, index) => {
+      const card = document.createElement('article');
+      card.className = 'option';
+      card.innerHTML = `
+        <div class="zoom"><canvas aria-label="${option.name} logo, zoomed in" role="img"></canvas></div>
+        <div class="mock"><canvas aria-label="${option.name} logo at header size" role="img"></canvas><nav><span>Work</span><span>Playground</span><span>About</span></nav><div class="buttons"><span></span><span></span></div></div>
+        <div class="caption"><h2>${String(index + 1).padStart(2, '0')} · ${option.name} <i>${option.tag.toUpperCase()}</i></h2><p>${option.about}</p></div>`;
+      container.append(card);
+      const [zoom, header] = card.querySelectorAll('canvas');
+      const state = { option, zoom, header, phase: 0, frame: 0, previous: 0 };
+      const draw = () => {
+        paint(zoom, option, ZOOM_PITCH, 0.8, state.phase);
+        paint(header, option, HEADER_PITCH, 1, state.phase);
+      };
+      const step = time => {
+        state.phase += Math.min((time - state.previous) / 1000, 0.05) * 1.6;
+        state.previous = time;
+        draw();
+        state.frame = requestAnimationFrame(step);
+      };
+      card.addEventListener('pointerenter', () => {
+        if (reducedMotion.matches || state.frame) return;
+        state.previous = performance.now();
+        state.frame = requestAnimationFrame(step);
+      });
+      card.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(state.frame);
+        state.frame = 0;
+      });
+      state.draw = draw;
+      draw();
+      return state;
+    });
+  }
+
+  function start() {
+    const cards = [
+      ...mount(document.querySelector('#options'), buildOptions()),
+      ...mount(document.querySelector('#fonts'), buildFontOptions())
+    ];
+    const themeButton = document.querySelector('#theme');
+    themeButton.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      themeButton.textContent = root.dataset.theme === 'light' ? 'Switch to dark' : 'Switch to light';
+      cards.forEach(card => card.draw());
+    });
+  }
+
+  const fontsToLoad = ["700 40px 'DM Sans'", "40px 'DM Sans'", ...FONT_VARIANTS.map(variant => `${variant.style} 40px ${variant.family}`)];
+  Promise.all(fontsToLoad.map(font => document.fonts.load(font, 'p'))).catch(() => {}).then(start);
+})();
+</script>
+</body>
+</html>

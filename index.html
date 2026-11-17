@@ -16,6 +16,7 @@
   <script src="app.js" defer></script>
   <script src="tactile-button.js" defer></script>
   <script src="sticker-motion.js" defer></script>
+  <script src="logo-mark.js" defer></script>
 </head>
 <body>
 <div class="site-loader" id="site-loader" role="status" aria-live="polite"><div class="loading-mark" aria-hidden="true">p<span>✳</span></div><p id="loading-message">Getting the workbench ready.</p><span id="loading-progress" aria-hidden="true">0 / 9</span><button id="loading-retry" type="button" hidden>Try again</button></div>
@@ -25,10 +26,10 @@
   <div class="site-frame">
     <div class="layout-guides" aria-hidden="true"><span class="layout-rail layout-rail-left"></span><span class="layout-rail layout-rail-right"></span></div>
     <header class="header">
-      <a class="wordmark" href="#top" aria-label="Back to top">p<span>✳</span></a>
+      <a class="wordmark" href="#top" aria-label="Back to top"><canvas class="wordmark-mark" width="32" height="32" aria-hidden="true"></canvas></a>
       <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#playground">Playground</a><a href="#about">About</a></nav>
       <div class="header-actions">
-        <button class="command-trigger icon-button" type="button" aria-label="Open quick navigation" title="Quick navigation (Ctrl or Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><kbd>⌘ K</kbd></button>
+        <button class="command-trigger icon-button" type="button" aria-label="Open quick navigation" title="Quick navigation (Ctrl or Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
         <button class="theme-toggle icon-button" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
       </div>
     </header>
@@ -86,7 +87,7 @@
     </footer>
   </div>
 </div>
-<div class="bottom-blur" aria-hidden="true"></div>
+<div class="bottom-blur" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
   <div class="project-dialog-frame">
     <div class="layout-guides" aria-hidden="true"><span class="layout-rail layout-rail-left"></span><span class="layout-rail layout-rail-right"></span></div>

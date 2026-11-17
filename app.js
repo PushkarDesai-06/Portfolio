@@ -315,9 +315,23 @@
       root.classList.toggle('footer-in-view', entries[0].isIntersecting);
     });
     footerObserver.observe(footer);
-  } else {
-    document.querySelector('.bottom-blur').hidden = true;
   }
+
+  const bottomBlur = document.querySelector('.bottom-blur');
+  const BOTTOM_BLUR_FADE_DISTANCE = 220;
+  let bottomBlurFrame = null;
+  function syncBottomBlur() {
+    bottomBlurFrame = null;
+    const remaining = root.scrollHeight - (window.scrollY + window.innerHeight);
+    const strength = Math.min(Math.max(remaining / BOTTOM_BLUR_FADE_DISTANCE, 0), 1);
+    bottomBlur.style.setProperty('--bottom-blur-strength', strength.toFixed(3));
+  }
+  function scheduleBottomBlurSync() {
+    if (bottomBlurFrame === null) bottomBlurFrame = requestAnimationFrame(syncBottomBlur);
+  }
+  window.addEventListener('scroll', scheduleBottomBlurSync, { passive: true });
+  window.addEventListener('resize', scheduleBottomBlurSync);
+  syncBottomBlur();
 
   const footerCanvas = document.querySelector('#footer-dither');
   const footerContext = footerCanvas.getContext('2d');
