@@ -236,7 +236,7 @@
   }));
 
   let form = 0;
-  const forms = ['Plasma', 'Torus', 'Ribbon', 'Sphere'];
+  const forms = ['Plasma', 'Torus', 'Ribbon', 'Cube'];
   const canvas = document.querySelector('#dither');
   const context = canvas.getContext('2d');
   const matrix = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
@@ -247,6 +247,22 @@
   let lastDitherFrame = 0;
   let ditherInk;
   let ditherPaper;
+  function cubeLight(x, y) {
+    const edge = 58;
+    const halfWidth = edge * Math.cos(Math.PI / 6);
+    const slope = edge / 2 / halfWidth;
+    const dx = x - 120;
+    const dy = y - 70;
+    if (Math.abs(dx) > halfWidth) return 0;
+    const rise = Math.abs(dx) * slope;
+    if (dy < -edge + rise || dy > edge - rise) return 0;
+    if (dy < -rise) return 0.74 + 0.16 * clampUnit((-dy - rise) / edge);
+    if (dx < 0) return 0.36 + 0.16 * clampUnit((dx + halfWidth) / halfWidth);
+    return 0.1 + 0.12 * clampUnit(1 - dx / halfWidth);
+  }
+  function clampUnit(value) {
+    return Math.min(Math.max(value, 0), 1);
+  }
   function drawDither() {
     const style = getComputedStyle(root);
     ditherPaper = style.getPropertyValue('--accent').trim();
@@ -267,7 +283,7 @@
           ? ring < 1 ? (0.12 + 0.6 * Math.max(0, -u * 0.4 - v * 0.3 + Math.sqrt(1 - ring) * 0.7)) : 0
           : form === 2
             ? Math.exp(-Math.pow(v - Math.sin(u * 3) * 0.35, 2) * 14 - u * u * 0.8) * 0.7
-            : radius < 0.88 ? 0.1 + 0.8 * Math.max(0, -u * 0.4 - v * 0.3 + Math.sqrt(0.88 ** 2 - radius ** 2) * 0.7) : 0;
+            : cubeLight(x, y);
         if (light > (matrix[(y / 2) % 4][(x / 2) % 4] + 0.5) / 16) context.fillRect(x, y, 2, 2);
       }
     }
