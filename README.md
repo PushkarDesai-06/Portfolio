@@ -56,4 +56,4 @@ Pixel Plasma adapts the rendering equations from [ShaderCN ORB-14](https://www.s
 
 ## Scope
 
-The website runs as a static site with a local development server. Deployment is not configured here. Public content is stored separately from presentation and can be updated in `content.js`. The source candidate JSON is not copied into the project or served by the development server.
+The website runs as a static site with a local development server. Vercel builds it with `npm run build` and serves `dist/`, as set in `vercel.json`. Public content is stored separately from presentation and can be updated in `content.js`. The source candidate JSON is not copied into the project or served by the development server.
