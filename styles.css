@@ -51,6 +51,11 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
 .contact-card:nth-child(even){padding-left:22px}
 .contact-card:nth-child(-n+2){border-bottom:1px dotted var(--border)}
 .contact-card:hover:before{opacity:1}
+.theme-wave{position:fixed;inset:0;width:100vw;height:100vh;z-index:200;pointer-events:none;display:none}
+.theme-waving .theme-wave{display:block;view-transition-name:theme-wave}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(theme-wave){display:none}
+::view-transition-group(theme-wave),::view-transition-new(theme-wave){animation:none}
 .contact-dither{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .contact-card:nth-child(odd) .contact-dither{left:var(--hover-bleed);width:calc(100% - var(--hover-bleed))}
 .contact-card:nth-child(even) .contact-dither{width:calc(100% - var(--hover-bleed))}

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node --check app.js && node --check tactile-button.js && node --check pixel-plasma.js && node --check loading.js && node --check sticker-motion.js && node --check logo-mark.js && node --check contact-dither.js && node --check content.js && node --check scripts/serve.mjs && node --check scripts/build.mjs",
+    "check": "node --check app.js && node --check tactile-button.js && node --check pixel-plasma.js && node --check loading.js && node --check sticker-motion.js && node --check logo-mark.js && node --check contact-dither.js && node --check theme-wave.js && node --check content.js && node --check scripts/serve.mjs && node --check scripts/build.mjs",
     "test": "node --test scripts/tactile-button.test.mjs"
   }
 }

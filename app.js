@@ -138,10 +138,14 @@
     drawDither();
     drawFooter();
   }
-  function toggleTheme() {
+  function applyNextTheme() {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('portfolio-theme', root.dataset.theme); } catch {}
     syncTheme();
+  }
+  function toggleTheme() {
+    if (typeof window.playThemeWave === 'function') window.playThemeWave(themeToggle, applyNextTheme);
+    else applyNextTheme();
   }
   themeToggle.addEventListener('click', toggleTheme);
 
@@ -208,8 +212,8 @@
   document.querySelector('.command-close').addEventListener('click', () => commandDialog.close());
   document.querySelectorAll('.command-links a').forEach(link => link.addEventListener('click', () => commandDialog.close()));
   document.querySelector('.command-theme').addEventListener('click', () => {
-    toggleTheme();
     commandDialog.close();
+    toggleTheme();
   });
   document.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
