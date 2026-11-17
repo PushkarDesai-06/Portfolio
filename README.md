@@ -14,13 +14,17 @@ For another device on Tailscale, run `HOST=<this-computer-tailscale-ip> npm run 
 
 ## Content
 
+Run `npm run build` to prepare the static files in `dist/`. Sites hosting configuration lives in `.openai/hosting.json`; generated output is ignored by Git.
+
+The layout exposes its spacing with hatched gutter bands, dashed inset guides, and small lavender registration crosses. The hero, playground, and project detail dialogs use the same construction details. Project sheets retain their native modal behavior, with a sticky close control, framed architecture previews, and numbered case-study sections.
+
 Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, and public contact links. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. No contact form sends or stores data.
 
 Each project supports a title, description, discipline, tags, summary, question, approach, decision, public links, and optional benchmark context. Seven case studies cover the Linux keyboard controller, typeahead service, LearnPath, HTTP server, Traffic-OpenEnv, wispr website redesign, and browser agent. Architecture sketches are diagrams rather than project screenshots. Source attribution, benchmark conditions, and implementation limits are preserved.
 
 ## Interaction
 
-The page stays hidden and inert until all eight sticker images have loaded and decoded. A failed image keeps the loading screen open and exposes a retry action. No artificial minimum loading delay is added.
+The page stays hidden and inert until the eight desk/cat images and the shared project sticker atlas have loaded and decoded. A failed image keeps the loading screen open and exposes a retry action. No artificial minimum loading delay is added.
 
 - Theme toggle with a sun/moon transition, saved in local storage.
 - `Command K` or `Ctrl K` opens quick navigation. Escape dismisses dialogs.
@@ -33,6 +37,8 @@ The page stays hidden and inert until all eight sticker images have loaded and d
 - A 48 px bottom blur uses a smooth gradient mask and fades away whenever the footer enters the viewport, using IntersectionObserver.
 
 ## Artwork
+
+Seven project-specific illustrations replace the project row SVGs and repeat in their detail headings. Project descriptions and case-study paragraphs use plain text without repeated inline stickers. A database and terminal/wrench join the project illustrations in one transparent 3 × 3 atlas (`projects-purple.png`, with a WebP delivery file). Small inline illustrations punctuate the introduction and biography. Placement arrays in `content.js` name the exact phrase and sticker; text is inserted as DOM text nodes, with decorative artwork hidden from assistive technology. The original copy and punctuation are preserved. The atlas is generated artwork matching the existing ivory, graphite, and lavender style; exact generation and cleanup prompts are in `assets/stickers/prompts-projects.json`. CSS displays the individual atlas cells without modifying the illustrations. ImageMagick only encoded the delivery WebP.
 
 The tablet and stylus, keyboard, Xbox controller, and coffee cup are generated raster artwork made with the built-in image generation tool. They are not SVG reconstructions. Full-resolution PNG masters and compressed WebP delivery assets live in `assets/stickers/`. The active purple edition is saved as `*-purple.png` and `*-purple.webp`; its exact built-in generation prompts are in `assets/stickers/prompts-purple.json`. Original blue masters and prompts remain for comparison. Web delivery images are resized and encoded as WebP with alpha preserved. The illustration changes were made with imagegen, not code.
 

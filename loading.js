@@ -5,7 +5,7 @@
   const message = document.querySelector('#loading-message');
   const progress = document.querySelector('#loading-progress');
   const retryButton = document.querySelector('#loading-retry');
-  const stickers = Array.from(document.querySelectorAll('[data-sticker] img, .cat-sticker'));
+  const stickers = Array.from(document.querySelectorAll('[data-sticker] img, .cat-sticker, .sticker-sheet-preload'));
   page.inert = true;
   page.setAttribute('aria-busy', 'true');
 
