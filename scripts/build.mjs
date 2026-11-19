@@ -1,13 +1,18 @@
-import { cp, mkdir, readdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, extname, join } from 'node:path';
+import { injectSiteUrl, siteUrl } from './site-url.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const entry of await readdir(root, { withFileTypes: true })) {
-  if (entry.isFile() && /\.(html|css|js)$/.test(entry.name)) {
+  if (!entry.isFile()) continue;
+  if (entry.name.endsWith('.html')) {
+    const html = await readFile(join(root, entry.name), 'utf8');
+    await writeFile(join(output, entry.name), injectSiteUrl(html));
+  } else if (/\.(css|js)$/.test(entry.name)) {
     await cp(join(root, entry.name), join(output, entry.name));
   }
 }
@@ -19,4 +24,4 @@ await cp(join(root, 'assets'), join(output, 'assets'), {
     return extname(path) === '.webp' && !archivedStickers.has(basename(path));
   }
 });
-process.stdout.write('Static portfolio built in dist/\n');
+process.stdout.write(`Static portfolio built in dist/ for ${siteUrl()}\n`);
