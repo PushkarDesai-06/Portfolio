@@ -456,6 +456,30 @@
     });
   }
 
+  let escaped = false;
+  const artLabel = footer.querySelector('.footer-art-label');
+  const escapeLabel = '✦ Escape Velocity';
+  const spinControl = footer.querySelector('.footer-spin-control');
+  spinControl.hidden = selectedFooter !== 'orbit';
+
+  function unlockEscapeVelocity() {
+    escaped = true;
+    artLabel.textContent = escapeLabel;
+    footer.classList.add('star-escaping');
+    const notice = document.querySelector('.escape-notice');
+    notice.querySelector('.escape-kicker').textContent = 'Achievement unlocked';
+    notice.querySelector('.escape-title').textContent = 'Escape Velocity';
+    notice.classList.add('is-visible');
+    const chime = document.querySelector('#escape-chime');
+    chime.volume = 0.6;
+    chime.play().catch(() => {});
+    setTimeout(() => {
+      footer.classList.remove('star-escaping');
+      notice.classList.remove('is-visible');
+    }, 5500);
+  }
+
+  let lastReducedMotionClick = 0;
   const footerSpin = { boost: 0, frame: 0, previous: 0 };
   const footerSpinPerClick = 6;
   const footerSpinCeiling = 26;
@@ -489,8 +513,15 @@
     footerSpin.frame = settled ? 0 : requestAnimationFrame(stepFooterSpin);
   }
   footer.addEventListener('click', event => {
-    if (reducedMotion.matches || event.target.closest('a, button')) return;
+    const control = event.target.closest('a, button');
+    if (control && control !== spinControl) return;
+    if (reducedMotion.matches) {
+      const now = performance.now();
+      footerSpin.boost *= Math.exp(-footerSpinDecay * (now - lastReducedMotionClick) / 1000);
+      lastReducedMotionClick = now;
+    }
     footerSpin.boost = Math.min(footerSpin.boost + footerSpinPerClick, footerSpinCeiling);
+    if (!escaped && selectedFooter === 'orbit' && footerSpin.boost === footerSpinCeiling) unlockEscapeVelocity();
     syncFooterSpin();
   });
 
@@ -519,7 +550,7 @@
   }
 
   footer.dataset.footerStyle = selectedFooter;
-  footer.querySelector('.footer-art-label').textContent = footerStyles[selectedFooter].label;
+  artLabel.textContent = footerStyles[selectedFooter].label;
   syncTheme();
   syncDitherAnimation();
 })();
