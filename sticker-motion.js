@@ -39,6 +39,7 @@
   peek.addEventListener('click', () => {
     if (peek.classList.contains('is-raised') || !reachedClickThreshold(peekClicks)) return;
     peek.classList.add('is-raised');
+    document.dispatchEvent(new CustomEvent('cat-achievement', { detail: 'peek' }));
     setTimeout(() => peek.classList.remove('is-raised'), 2000);
   });
 
@@ -46,6 +47,7 @@
     if (cat.classList.contains('is-awake')) return;
     if (!reachedClickThreshold(sleepClicks)) return;
     cat.classList.add('is-awake');
+    document.dispatchEvent(new CustomEvent('cat-achievement', { detail: 'wake' }));
     cat.setAttribute('aria-label', 'Pet the awake cat');
     setTimeout(() => {
       cat.classList.remove('is-awake');

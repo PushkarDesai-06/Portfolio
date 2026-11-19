@@ -1,6 +1,40 @@
 (() => {
   const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const favicon = document.querySelector('#animated-favicon');
+  const faviconFrameMs = 400;
+  const faviconFrameCount = 80;
+  let faviconTimer;
+
+  function syncFavicon() {
+    clearInterval(faviconTimer);
+    if (reducedMotion.matches) {
+      favicon.type = 'image/svg+xml';
+      favicon.href = 'assets/favicon.svg';
+      return;
+    }
+
+    if (/Firefox\//.test(navigator.userAgent)) {
+      favicon.type = 'image/gif';
+      favicon.href = 'assets/favicon.gif';
+      return;
+    }
+
+    // Chromium displays only the first frame of a GIF in the tab strip.
+    favicon.type = 'image/png';
+    const showFrame = () => {
+      const index = Math.floor(performance.now() / faviconFrameMs) % faviconFrameCount;
+      favicon.href = `assets/favicon-frames/${index}.png`;
+    };
+    showFrame();
+    faviconTimer = setInterval(showFrame, faviconFrameMs);
+  }
+
+  syncFavicon();
+  reducedMotion.addEventListener('change', syncFavicon);
+  window.addEventListener('pagehide', () => clearInterval(faviconTimer));
+  window.addEventListener('pageshow', syncFavicon);
+
   const CELLS = 32;
   const MASK_SCALE = 8;
   const SWEEP_SPEED = 1.6;

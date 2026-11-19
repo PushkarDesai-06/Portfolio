@@ -614,6 +614,12 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   background: currentColor;
   mask: url("assets/escape-velocity.png") center / contain no-repeat;
 }
+.escape-notice[data-achievement="wake"] { --cat-emblem: url("assets/stickers/cat-sleep-purple.webp"); }
+.escape-notice[data-achievement="peek"] { --cat-emblem: url("assets/stickers/cat-peek-purple.webp"); }
+.escape-notice:is([data-achievement="wake"], [data-achievement="peek"]) .escape-emblem::before {
+  mask: none;
+  background: var(--cat-emblem) center / contain no-repeat;
+}
 .escape-kicker {
   display: block;
   color: var(--accent);

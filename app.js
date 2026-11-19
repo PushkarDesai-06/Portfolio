@@ -456,28 +456,49 @@
     });
   }
 
-  let escaped = false;
+  const earned = new Set();
+  const notificationQueue = [];
+  const achievementTitles = {
+    escape: 'Escape Velocity',
+    wake: 'Catnap Interrupted',
+    peek: 'Peekaboo'
+  };
+  const notice = document.querySelector('.escape-notice');
+  const chime = document.querySelector('#escape-chime');
   const artLabel = footer.querySelector('.footer-art-label');
-  const escapeLabel = '✦ Escape Velocity';
   const spinControl = footer.querySelector('.footer-spin-control');
   spinControl.hidden = selectedFooter !== 'orbit';
 
-  function unlockEscapeVelocity() {
-    escaped = true;
-    artLabel.textContent = escapeLabel;
-    footer.classList.add('star-escaping');
-    const notice = document.querySelector('.escape-notice');
+  function showNextAchievement() {
+    const id = notificationQueue[0];
+    notice.dataset.achievement = id;
     notice.querySelector('.escape-kicker').textContent = 'Achievement unlocked';
-    notice.querySelector('.escape-title').textContent = 'Escape Velocity';
+    notice.querySelector('.escape-title').textContent = achievementTitles[id];
     notice.classList.add('is-visible');
-    const chime = document.querySelector('#escape-chime');
     chime.volume = 0.6;
+    chime.currentTime = 0;
     chime.play().catch(() => {});
     setTimeout(() => {
-      footer.classList.remove('star-escaping');
       notice.classList.remove('is-visible');
+      setTimeout(() => {
+        notificationQueue.shift();
+        if (notificationQueue.length) showNextAchievement();
+      }, 320);
     }, 5500);
   }
+
+  function unlockAchievement(id) {
+    if (!Object.hasOwn(achievementTitles, id) || earned.has(id)) return;
+    earned.add(id);
+    notificationQueue.push(id);
+    if (notificationQueue.length === 1) showNextAchievement();
+    if (id === 'escape') {
+      artLabel.textContent = '✦ Escape Velocity';
+      footer.classList.add('star-escaping');
+      setTimeout(() => footer.classList.remove('star-escaping'), 5500);
+    }
+  }
+  document.addEventListener('cat-achievement', event => unlockAchievement(event.detail));
 
   let lastReducedMotionClick = 0;
   const footerSpin = { boost: 0, frame: 0, previous: 0 };
@@ -521,7 +542,7 @@
       lastReducedMotionClick = now;
     }
     footerSpin.boost = Math.min(footerSpin.boost + footerSpinPerClick, footerSpinCeiling);
-    if (!escaped && selectedFooter === 'orbit' && footerSpin.boost === footerSpinCeiling) unlockEscapeVelocity();
+    if (selectedFooter === 'orbit' && footerSpin.boost === footerSpinCeiling) unlockAchievement('escape');
     syncFooterSpin();
   });
 
