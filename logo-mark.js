@@ -4,7 +4,29 @@
   const favicon = document.querySelector('#animated-favicon');
   const faviconFrameMs = 400;
   const faviconFrameCount = 80;
+  const faviconFrameSize = 32;
   let faviconTimer;
+  let faviconFrames;
+
+  function loadFaviconFrames() {
+    faviconFrames ??= new Promise((resolve, reject) => {
+      const sprite = new Image();
+      sprite.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = faviconFrameSize;
+        canvas.height = faviconFrameSize;
+        const context = canvas.getContext('2d');
+        resolve(Array.from({ length: faviconFrameCount }, (_, index) => {
+          context.clearRect(0, 0, faviconFrameSize, faviconFrameSize);
+          context.drawImage(sprite, index * faviconFrameSize, 0, faviconFrameSize, faviconFrameSize, 0, 0, faviconFrameSize, faviconFrameSize);
+          return canvas.toDataURL('image/png');
+        }));
+      };
+      sprite.onerror = reject;
+      sprite.src = 'assets/favicon-sprite.png';
+    });
+    return faviconFrames;
+  }
 
   function syncFavicon() {
     clearInterval(faviconTimer);
@@ -21,16 +43,18 @@
     }
 
     // Chromium displays only the first frame of a GIF in the tab strip.
-    favicon.type = 'image/png';
-    const showFrame = () => {
-      const index = Math.floor(performance.now() / faviconFrameMs) % faviconFrameCount;
-      favicon.href = `assets/favicon-frames/${index}.png`;
-    };
-    showFrame();
-    faviconTimer = setInterval(showFrame, faviconFrameMs);
+    loadFaviconFrames().then(frames => {
+      clearInterval(faviconTimer);
+      if (reducedMotion.matches) return;
+      favicon.type = 'image/png';
+      const showFrame = () => {
+        favicon.href = frames[Math.floor(performance.now() / faviconFrameMs) % faviconFrameCount];
+      };
+      showFrame();
+      faviconTimer = setInterval(showFrame, faviconFrameMs);
+    }, () => {});
   }
 
-  syncFavicon();
   reducedMotion.addEventListener('change', syncFavicon);
   window.addEventListener('pagehide', () => clearInterval(faviconTimer));
   window.addEventListener('pageshow', syncFavicon);

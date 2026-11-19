@@ -6,8 +6,6 @@
   const progress = document.querySelector('#loading-progress');
   const retryButton = document.querySelector('#loading-retry');
   const stickers = Array.from(document.querySelectorAll('[data-sticker] img'));
-  const MINIMUM_LOADER_MS = 1000;
-  const minimumLoaderTime = new Promise(resolve => setTimeout(resolve, Math.max(0, MINIMUM_LOADER_MS - performance.now())));
   page.inert = true;
   page.setAttribute('aria-busy', 'true');
 
@@ -38,7 +36,6 @@
 
   let revealed = false;
   async function revealPage() {
-    await minimumLoaderTime;
     if (revealed) return;
     revealed = true;
     clearTimeout(revealTimeout);
@@ -62,6 +59,14 @@
       if (retry && !image.naturalWidth) {
         const url = new URL(image.src, location.href);
         url.searchParams.set('retry', String(Date.now()));
+        if (image.srcset) {
+          image.srcset = image.srcset.split(',').map(candidate => {
+            const [path, width] = candidate.trim().split(/\s+/);
+            const source = new URL(path, location.href);
+            source.search = url.search;
+            return source.href + ' ' + width;
+          }).join(', ');
+        }
         image.src = url.href;
       }
       await waitForImage(image);

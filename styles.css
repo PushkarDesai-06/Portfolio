@@ -203,7 +203,6 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   object-fit: contain;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 2px 1px #0002);
 }
 .cat-signature {
   width: 36px;
@@ -248,7 +247,6 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   width: 25%;
   height: auto;
   pointer-events: none;
-  filter: drop-shadow(0 1px 1px #0003);
 }
 .peek-paw-left { left: 5%; }
 .peek-paw-right { right: 4%; }
@@ -276,6 +274,13 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   transform-origin: center bottom;
   z-index: 2;
 }
+[data-dither-shadow] {
+  box-sizing: content-box;
+  padding-bottom: var(--shadow-room, 0px);
+  margin-bottom: calc(var(--shadow-room, 0px) * -1);
+  background: var(--shadow-image, none) var(--shadow-x, 0) var(--shadow-y, 0) / var(--shadow-w, 0) var(--shadow-h, 0) no-repeat;
+}
+.peek-paw[data-dither-shadow] { bottom: calc(var(--shadow-room, 0px) * -1); }
 .cat-sleep img { width: 100%; height: auto; }
 .cat-eyes { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .cat-sleep.is-awake .cat-eyes { opacity: 1; }

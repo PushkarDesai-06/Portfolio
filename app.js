@@ -372,7 +372,6 @@
   const footerFields = new Map();
   const footerStyles = {
     orbit: {
-      label: 'FOLLOW A LITTLE CURIOSITY / 002',
       dark: ['#28213e', '#67568e', '#c1b4e0'],
       light: ['#d4cce3', '#9b86b9', '#69538b']
     },
@@ -519,8 +518,6 @@
   function stepFooterSpin(time) {
     footerSpin.frame = 0;
     if (!footerVisible || document.hidden || reducedMotion.matches) return;
-    const bounds = footer.getBoundingClientRect();
-    if (bounds.bottom <= 0 || bounds.top >= root.clientHeight) return;
     const elapsed = footerSpin.previous ? Math.min((time - footerSpin.previous) / 1000, 0.05) : 0;
     footerSpin.previous = time;
     footerPhase = (footerPhase + footerSpin.boost * footerTurnPerBoost * elapsed) % (Math.PI * 2);
@@ -571,7 +568,7 @@
   }
 
   footer.dataset.footerStyle = selectedFooter;
-  artLabel.textContent = footerStyles[selectedFooter].label;
+  artLabel.textContent = footerStyles[selectedFooter].label ?? '';
   syncTheme();
   syncDitherAnimation();
 })();
