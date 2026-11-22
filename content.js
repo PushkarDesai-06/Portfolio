@@ -46,7 +46,7 @@ window.portfolioContent = {
   ],
   projects: [
     {
-      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'Linux support for a keyboard that had none', type: 'Systems / open source', sticker: 'kreo', featured: true,
+      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'Linux support for a keyboard that had none', type: 'Systems / open source', sticker: 'kreo', featured: true, expanded: true,
       diagram: { title: 'From command to key', steps: [['Linux CLI', 'Set colours and effects'], ['USB HID', 'Send device reports'], ['Kreo Hive 65', 'Apply per-key lighting']] },
       tags: ['Python', 'Linux', 'USB / HID', 'Reverse engineering'], status: 'Sole author · open source',
       summary: 'A Linux CLI for per-key RGB, gradients, colour sweeps, and audio-reactive lighting on the Kreo Hive 65. Built without pip dependencies, with a udev rule scoped to the keyboard.',

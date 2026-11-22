@@ -319,6 +319,11 @@
       }
       settleProjectResize(expandedProject?.button);
     });
+    if (project.expanded) {
+      button.setAttribute('aria-expanded', 'true');
+      panel.inert = false;
+      expandedProject = { button, panel };
+    }
     heading.append(button);
     entry.append(heading, panel);
     return entry;
