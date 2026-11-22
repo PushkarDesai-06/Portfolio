@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08090b">
+  <meta name="theme-color" content="#f7f7f5">
   <meta name="description" content="Pushkar Desai builds backend systems, Linux developer tools, and thoughtful interfaces. Projects, experiments, and a little curiosity from Bengaluru.">
   <title>Pushkar Desai / Systems, software & design</title>
   <meta name="author" content="Pushkar Desai">
@@ -18,22 +18,23 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Pushkar Desai: From raw sockets to thoughtful interfaces. A drawing tablet, game controller, mechanical keyboard and coffee cup on a dark desk.">
+  <meta property="og:image:alt" content="Pushkar Desai. Backend, Linux, Web, Design. Illustrated keyboard, drawing tablet, controller and coffee on a lavender halftone desk, with a peeking cat.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@trulypushkar">
   <meta name="twitter:creator" content="@trulypushkar">
   <meta name="twitter:title" content="Pushkar Desai / Systems, software &amp; design">
   <meta name="twitter:description" content="Pushkar Desai builds backend systems, Linux developer tools, and thoughtful interfaces. Projects, experiments, and a little curiosity from Bengaluru.">
   <meta name="twitter:image" content="%SITE_URL%/assets/og-image.jpg">
-  <meta name="twitter:image:alt" content="Pushkar Desai: From raw sockets to thoughtful interfaces. A drawing tablet, game controller, mechanical keyboard and coffee cup on a dark desk.">
-  <style>:root{background:#08090b}:root[data-theme=light]{background:#f7f7f5}.is-loading #portfolio,.is-loading .bottom-blur,.is-loading .skip-link{visibility:hidden}.site-loader{display:none}.is-loading .site-loader{display:grid}.is-loading body{overflow:hidden}</style>
-  <script>document.documentElement.classList.add('is-loading');try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='light'?'light':'dark'}catch{}</script>
+  <meta name="twitter:image:alt" content="Pushkar Desai. Backend, Linux, Web, Design. Illustrated keyboard, drawing tablet, controller and coffee on a lavender halftone desk, with a peeking cat.">
+  <style>:root{background:#f7f7f5}:root[data-theme=dark]{background:#08090b}.is-loading #portfolio,.is-loading .bottom-blur,.is-loading .skip-link{visibility:hidden}.site-loader{display:none}.is-loading .site-loader{display:grid}.is-loading body{overflow:hidden}</style>
+  <script>document.documentElement.classList.add('is-loading');try{if(localStorage.getItem('portfolio-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
   <link id="animated-favicon" rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;text=p&amp;display=block">
   <link rel="stylesheet" href="styles.css">
+  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.playground-grid,.about-objects,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
   <script src="loading.js" defer></script>
   <script src="logo-mark.js" defer></script>
   <script src="content.js" defer></script>
@@ -46,70 +47,95 @@
   <script src="theme-wave.js" defer></script>
 </head>
 <body>
-<div class="site-loader" id="site-loader" role="status" aria-live="polite"><canvas class="loading-mark" data-stamp data-stamp-size="64" width="64" height="64" aria-hidden="true"></canvas><p id="loading-message">Getting the workbench ready.</p><span id="loading-progress" aria-hidden="true">0 / 4</span><button id="loading-retry" type="button" hidden>Try again</button></div>
+<div class="site-loader" id="site-loader">
+  <div class="loader-art art-surface"><canvas class="loading-mark" data-stamp data-stamp-size="64" width="64" height="64" aria-hidden="true"></canvas></div>
+  <div class="loader-copy">
+    <h2>Pushkar Desai</h2>
+    <p id="loading-message" role="status">Loading the workbench illustrations.</p>
+    <progress id="loading-progress" aria-label="Illustrations loaded" max="4" value="0"></progress>
+    <button id="loading-retry" type="button" hidden>Retry illustrations</button>
+  </div>
+</div>
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="portfolio">
   <div class="site-frame">
-    <div class="layout-guides" aria-hidden="true"><span class="layout-rail layout-rail-left"></span><span class="layout-rail layout-rail-right"></span></div>
     <header class="header">
       <a class="wordmark" href="#top" aria-label="Back to top"><canvas class="wordmark-mark" data-stamp data-stamp-size="32" width="32" height="32" aria-hidden="true"></canvas></a>
       <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#playground">Playground</a><a href="#about">About</a></nav>
       <div class="header-actions">
         <button class="command-trigger icon-button" type="button" aria-label="Open quick navigation" title="Quick navigation (Ctrl or Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
-        <button class="theme-toggle icon-button" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
+        <button class="theme-toggle icon-button" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
       </div>
     </header>
     <main id="main">
       <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-spacing" aria-hidden="true"></div>
-        <div class="desk" role="group" aria-label="A few things from the workbench">
-          <button class="sticker sticker-tablet" type="button" aria-label="Nudge the tablet and stylus" data-sticker="tablet"><img src="assets/stickers/tablet-purple.webp" srcset="assets/stickers/tablet-purple-small.webp 416w, assets/stickers/tablet-purple.webp 768w" sizes="(max-width: 480px) calc(47vw - 28px), (max-width: 700px) calc(43vw - 34px), 309px" width="1774" height="887" alt="An ink-illustrated drawing tablet and stylus, with a violet sketch on the screen" fetchpriority="high" loading="eager" decoding="async" draggable="false"><span class="object-label">Where ideas begin</span></button>
-          <button class="sticker sticker-keyboard" type="button" aria-label="Nudge the mechanical keyboard" data-sticker="keyboard"><img src="assets/stickers/keyboard-purple.webp" srcset="assets/stickers/keyboard-purple-small.webp 576w, assets/stickers/keyboard-purple.webp 1024w" sizes="(max-width: 480px) calc(74vw - 44px), (max-width: 700px) calc(64vw - 50px), 448px" width="1774" height="887" alt="An ivory mechanical keyboard with lavender accent keys and ink-hatched shadows" fetchpriority="high" loading="eager" decoding="async" draggable="false"><span class="object-label">Where ideas become real</span></button>
-          <button class="sticker sticker-controller" type="button" aria-label="Nudge the Xbox controller" data-sticker="controller"><img src="assets/stickers/controller-purple.webp" srcset="assets/stickers/controller-purple-small.webp 256w, assets/stickers/controller-purple.webp 512w" sizes="(max-width: 480px) calc(28vw - 17px), (max-width: 700px) calc(27vw - 21px), 192px" width="1484" height="1060" alt="An ivory Xbox controller with ink-hatched shadows and colored face buttons" loading="eager" decoding="async" draggable="false"><span class="object-label">A little time to play</span></button>
-          <button class="sticker sticker-coffee" type="button" aria-label="Nudge the coffee cup" data-sticker="coffee"><img src="assets/stickers/coffee-purple.webp" srcset="assets/stickers/coffee-purple-small.webp 240w, assets/stickers/coffee-purple.webp 512w" sizes="(max-width: 480px) calc(29vw - 17px), (max-width: 700px) calc(25vw - 20px), 177px" width="1448" height="1086" alt="A ceramic espresso cup and saucer with a purple rim" loading="eager" decoding="async" draggable="false"><span class="object-label">A small essential</span></button>
-          <span class="desk-star" aria-hidden="true">✳</span><span class="desk-note" aria-hidden="true">a few things from my desk <svg viewBox="0 0 50 30"><path d="M46 25C31 29 11 21 8 5m-5 7 5-8 8 3"/></svg></span>
+        <div class="desk art-surface">
+          <button class="sticker sticker-keyboard" type="button" aria-label="Nudge the mechanical keyboard" data-sticker="keyboard">
+            <img src="assets/stickers/keyboard-purple.webp" srcset="assets/stickers/keyboard-purple-small.webp 576w, assets/stickers/keyboard-purple.webp 1024w" sizes="(max-width: 600px) 83vw, (max-width: 800px) 68vw, 544px" width="1774" height="887" alt="An ivory mechanical keyboard with lavender accent keys and ink-hatched shadows" fetchpriority="high" decoding="async" draggable="false">
+          </button>
+          <span class="desk-star" aria-hidden="true">✳</span>
+          <noscript><img class="keyboard-fallback" src="assets/stickers/keyboard-purple-small.webp" width="576" height="288" alt="Illustrated mechanical keyboard"></noscript>
         </div>
-        <div class="hero-spacing hero-spacing-intro" aria-hidden="true"></div>
-        <div class="identity"><div class="name-line"><span class="personal-name" data-content="name">Pushkar Desai</span><img class="cat-sticker cat-signature" data-dither-shadow="0.119,0.863,0.844" src="assets/stickers/cat-smirk-purple.webp" width="160" height="160" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false"></div><span class="location"><span class="location-cross" aria-hidden="true">⌖</span><span data-content="location">Bengaluru, India</span></span></div>
-        <h1 id="hero-title" data-content="headline">From raw sockets to thoughtful interfaces.</h1>
-        <p class="hero-copy" data-content="intro">I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.</p>
-        <div class="hero-foot"><span class="micro-label">DEVELOPER <span aria-hidden="true">/</span> DESIGN ENTHUSIAST</span><a class="text-link" href="#work">Take a look around <span aria-hidden="true">↘</span></a></div>
+        <div class="hero-intro">
+          <span class="personal-name" data-content="headline">Backend · Linux · Web · Design</span>
+          <div class="name-line">
+            <h1 id="hero-title" data-content="name">Pushkar Desai</h1>
+            <img class="cat-sticker cat-signature" data-dither-shadow="0.119,0.863,0.844" src="assets/stickers/cat-smirk-purple.webp" width="160" height="160" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false">
+          </div>
+          <p class="hero-copy" data-content="intro">I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.</p>
+        </div>
       </section>
       <section class="section" id="work" aria-labelledby="work-title">
-        <div class="section-heading"><h2 id="work-title">Selected work<span class="section-dot">.</span></h2>
+        <div class="section-heading"><h2 id="work-title">Selected work</h2>
           <button class="cat-peek" type="button" aria-label="Pet the peeking cat">
             <span class="peek-ledge">
-              <img class="peek-face" src="assets/stickers/peek-bust.webp" width="384" height="366" alt="" draggable="false">
+              <img class="peek-face" src="assets/stickers/peek-bust.webp" width="240" height="229" alt="" draggable="false">
             </span>
             <img class="peek-paw peek-paw-left" data-dither-shadow="0.066,0.904,0.948" src="assets/stickers/peek-paw-left.webp" width="136" height="77" alt="" draggable="false">
             <img class="peek-paw peek-paw-right" data-dither-shadow="0.059,0.882,0.857" src="assets/stickers/peek-paw-right.webp" width="136" height="91" alt="" draggable="false">
           </button>
         </div>
-        <div class="section-intro"><span class="handwritten">A few things, made with care.</span><a class="sample-label work-source" href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener noreferrer">On GitHub ↗</a></div>
-        <div class="project-list" id="project-list"></div>
-        <noscript><p class="no-script">Project details use JavaScript. Explore the introduction and about section, or enable JavaScript to view the interactive workbench.</p></noscript>
+        <ul class="project-list" id="project-list" role="list"></ul>
+        <a class="work-source" href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener noreferrer">More on GitHub</a>
+        <noscript><p class="no-script">Use the GitHub link to browse source code, or enable JavaScript to read the case studies here.</p></noscript>
       </section>
       <section class="section" id="playground" aria-labelledby="playground-title">
-        <div class="section-heading"><h2 id="playground-title">Small details<span class="section-dot">.</span></h2></div>
-        <p class="section-copy">A little room for curiosity. Three small interactions, just because.</p>
+        <div class="section-heading"><h2 id="playground-title">Small details</h2></div>
+        <p class="section-copy">Try a spring-loaded button, switch the dither pattern, or change the workbench mood.</p>
         <div class="playground-grid">
-          <article class="experiment"><div class="experiment-surface"><button class="spring-button" type="button" aria-label="Try the tactile button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/></svg><span>Give it a press</span></button><span class="press-feedback" aria-live="polite"></span></div><div class="experiment-caption"><h3>A satisfying click</h3><p>A little weight. A quick response.</p></div></article>
-          <article class="experiment"><div class="experiment-surface"><button class="pixel-button" type="button" aria-label="Switch the dithered artwork" aria-describedby="pixel-form-label"><canvas id="dither" width="240" height="140" aria-hidden="true"></canvas><span class="pixel-caption"><span id="pixel-form-label" aria-live="polite">01 / 04 · Plasma</span><span aria-hidden="true">↻</span></span></button></div><div class="experiment-caption"><h3>Between the dots</h3><p>Four forms, a single ink.</p></div></article>
-          <article class="experiment"><div class="experiment-surface"><div class="mood-control" role="group" aria-label="Set the workbench mood"><button type="button" data-mood="focus" aria-pressed="true" aria-label="Focus mood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-mood="play" aria-pressed="false" aria-label="Play mood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 6 6 3-6 2-2 7-3-7-6-2 6-3Z"/></svg></button></div><span class="mood-label">A little focus.</span></div><div class="experiment-caption"><h3>A change of pace</h3><p>Same desk. Different energy.</p></div></article>
+          <article class="experiment"><div class="experiment-surface art-surface"><button class="spring-button" type="button" aria-label="Try the tactile button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/></svg><span>Give it a press</span></button><span class="press-feedback" aria-live="polite"></span></div><div class="experiment-caption"><h3>A satisfying click</h3><p>A little weight. A quick response.</p></div></article>
+          <article class="experiment"><div class="experiment-surface art-surface"><button class="pixel-button" type="button" aria-label="Switch the dithered artwork" aria-describedby="pixel-form-label"><canvas id="dither" width="240" height="140" aria-hidden="true"></canvas><span class="pixel-caption"><span id="pixel-form-label" aria-live="polite">01 / 04 · Plasma</span><span aria-hidden="true">↻</span></span></button></div><div class="experiment-caption"><h3>Between the dots</h3><p>Four forms, a single ink.</p></div></article>
+          <article class="experiment"><div class="experiment-surface art-surface"><div class="mood-control" role="group" aria-label="Set the workbench mood"><button type="button" data-mood="focus" aria-pressed="true" aria-label="Focus mood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-mood="play" aria-pressed="false" aria-label="Play mood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 6 6 3-6 2-2 7-3-7-6-2 6-3Z"/></svg></button></div><span class="mood-label">A little focus.</span></div><div class="experiment-caption"><h3>A change of pace</h3><p>Same desk. Different energy.</p></div></article>
         </div>
+        <noscript><p class="no-script">Enable JavaScript to try the experiments.</p></noscript>
       </section>
       <section class="section" id="about" aria-labelledby="about-title">
-        <div class="section-heading"><h2 id="about-title">Behind the pixels<span class="section-dot">.</span></h2></div>
-        <div class="about-layout"><div class="about-copy"><h3>Good things come from<br><em>paying attention.</em></h3><div id="about-paragraphs"></div></div><div class="margin-note"><img class="cat-sticker cat-curious" data-dither-shadow="0.103,0.875,0.951" src="assets/stickers/cat-curious-purple.webp" width="263" height="288" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"><p>Curiosity first.<br>Details always.</p><span class="micro-label">BENGALURU · CLASS OF 2028</span></div></div>
-        <div class="profile-details" id="profile-details"></div>
-        <div class="stack-list" id="stack-list"></div>
-        <div class="highlights" id="highlights"></div>
-        <div class="principles"><span><i aria-hidden="true">01</i> Make it useful</span><span><i aria-hidden="true">02</i> Make it feel right</span><span><i aria-hidden="true">03</i> Keep learning</span></div>
+        <div class="about-layout">
+          <div class="about-copy">
+            <div class="section-heading"><h2 id="about-title">Behind the pixels</h2></div>
+            <h3>Good things come from paying attention.</h3>
+            <div id="about-paragraphs"></div>
+            <noscript><p>I study computer science at Scaler School of Technology and BITS Pilani. I’m drawn to systems, developer tools, and the visual side of making software.</p></noscript>
+          </div>
+          <div class="about-objects art-surface" role="group" aria-label="Objects from the workbench">
+            <div class="about-sticker-grid">
+              <button class="sticker sticker-tablet" type="button" aria-label="Nudge the tablet and stylus" data-sticker="tablet"><img src="assets/stickers/tablet-purple.webp" srcset="assets/stickers/tablet-purple-small.webp 416w, assets/stickers/tablet-purple.webp 768w" sizes="(max-width: 720px) min(31vw, 208px), 264px" width="1774" height="887" alt="An ink-illustrated drawing tablet and stylus, with a violet sketch on the screen" decoding="async" draggable="false"></button>
+              <button class="sticker sticker-controller" type="button" aria-label="Nudge the Xbox controller" data-sticker="controller"><img src="assets/stickers/controller-purple.webp" srcset="assets/stickers/controller-purple-small.webp 256w, assets/stickers/controller-purple.webp 512w" sizes="(max-width: 720px) min(27vw, 180px), 180px" width="1484" height="1060" alt="An ivory Xbox controller with lavender accent keys" decoding="async" draggable="false"></button>
+              <button class="sticker sticker-coffee" type="button" aria-label="Nudge the coffee cup" data-sticker="coffee"><img src="assets/stickers/coffee-purple.webp" srcset="assets/stickers/coffee-purple-small.webp 240w, assets/stickers/coffee-purple.webp 512w" sizes="(max-width: 720px) min(26vw, 168px), 168px" width="1448" height="1086" alt="A ceramic espresso cup and saucer with a purple rim" decoding="async" draggable="false"></button>
+            </div>
+          </div>
+        </div>
+        <div class="profile-index">
+          <div class="profile-details" id="profile-details"></div>
+          <section class="profile-group"><h3 class="profile-heading">Tools I use</h3><div class="stack-list" id="stack-list"></div></section>
+          <section class="profile-group"><h3 class="profile-heading">Highlights</h3><div class="highlights" id="highlights"></div></section>
+        </div>
       </section>
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">A good conversation<br>is a good <em>start.</em></h2>
+        <h2 id="contact-title">Catch me here</h2>
         <p class="contact-intro">A project, a question, or a shared curiosity. I’d like to hear it.</p>
         <div class="contact-grid" id="contact-grid"></div>
+        <noscript><a class="no-script" href="mailto:pushkarjdesai@gmail.com">Email Pushkar</a></noscript>
         <button class="cat-sleep" type="button" aria-label="Pet the sleeping cat">
           <img class="cat-sticker" src="assets/stickers/cat-sleep-purple.webp" data-dither-shadow="0.018,0.982,0.969" width="384" height="192" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
           <img class="cat-eyes" src="assets/stickers/cat-drowsy-eyes.webp" width="384" height="192" alt="" loading="lazy" decoding="async" draggable="false">
@@ -117,12 +143,16 @@
       </section>
     </main>
     <footer class="site-footer" id="site-footer" data-footer-style="orbit" aria-labelledby="footer-title">
-      <div class="footer-topline"><span class="micro-label">END OF PAGE. NOT THE CONVERSATION.</span><a class="footer-up" href="#top" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"/></svg></a></div>
-      <div class="footer-artwork" aria-hidden="true"><canvas id="footer-dither" width="1000" height="620"></canvas><span class="escape-star" aria-hidden="true">✦</span><div class="footer-cross cross-one">+</div><div class="footer-cross cross-two">+</div><span class="footer-art-label">FOLLOW A LITTLE CURIOSITY / 002</span></div>
-      <div class="footer-statement"><span class="footer-eyebrow">BUILT WITH INTENT. LEFT OPEN TO POSSIBILITY.</span><h2 id="footer-title">Still curious.<br><em>Still building.</em></h2><a class="footer-hello" href="mailto:pushkarjdesai@gmail.com">Say hello <span aria-hidden="true">↗</span></a>
-        <button class="footer-spin-control" type="button" aria-label="Spin the footer disk"></button>
+      <div class="footer-scene">
+        <button class="footer-artwork" type="button" aria-label="Spin the footer artwork">
+          <canvas id="footer-dither" width="1000" height="620" aria-hidden="true"></canvas><span class="escape-star" aria-hidden="true">✦</span><span class="footer-art-label" aria-hidden="true"></span>
+        </button>
       </div>
-      <div class="footer-signoff"><a class="footer-signature" href="#top">Pushkar Desai<span>✳</span></a><div class="footer-place"><span class="status-dot" aria-hidden="true"></span><span>Bengaluru, IN</span><time id="local-time"></time></div></div>
+      <div class="footer-statement">
+        <h2 id="footer-title">Still curious. Still building.</h2>
+        <a class="footer-hello" href="mailto:pushkarjdesai@gmail.com">Say hello</a>
+      </div>
+      <div class="footer-signoff"><span class="footer-signature">Pushkar Desai</span><div class="footer-place"><span>Bengaluru, IN</span><time id="local-time"></time></div><a class="footer-up" href="#top">Back to top</a></div>
     </footer>
   </div>
 </div>
@@ -132,26 +162,32 @@
 </div>
 <audio id="escape-chime" src="assets/audio/challenge-complete.mp3" preload="none"></audio>
 <div class="bottom-blur" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
-  <div class="project-dialog-frame">
-    <div class="layout-guides" aria-hidden="true"><span class="layout-rail layout-rail-left"></span><span class="layout-rail layout-rail-right"></span></div>
-    <div class="dialog-toolbar"><span class="micro-label" id="dialog-status">PROJECT DETAILS</span><button class="icon-button dialog-close" aria-label="Close project details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-    <div id="dialog-preview" class="dialog-preview"></div>
-    <div class="dialog-content">
-      <div class="dialog-project-heading"><div><span id="dialog-type" class="micro-label"></span><h2 id="dialog-title"></h2></div><span id="dialog-project-sticker" class="dialog-project-sticker" aria-hidden="true"></span></div>
-      <p id="dialog-summary"></p>
-      <div id="dialog-tags" class="tags"></div>
-      <p class="project-evidence" id="dialog-evidence" hidden></p>
-      <div class="project-links" id="dialog-links"></div>
+<template id="project-details-template">
+  <div class="project-details" role="region" inert>
+    <div class="project-details-content">
+      <p class="project-status"></p>
+      <p class="project-summary"></p>
+      <div class="project-links" hidden></div>
+      <section class="diagram">
+        <h4 class="project-diagram-title"></h4>
+        <ol class="project-steps"></ol>
+      </section>
       <div class="case-study">
-        <section><h3><span class="case-number" aria-hidden="true">01</span>The question</h3><p id="dialog-problem"></p></section>
-        <section><h3><span class="case-number" aria-hidden="true">02</span>The approach</h3><p id="dialog-approach"></p></section>
-        <section><h3><span class="case-number" aria-hidden="true">03</span>A considered decision</h3><p id="dialog-decision"></p></section>
+        <section><h4>The question</h4><p class="project-problem"></p></section>
+        <section><h4>The approach</h4><p class="project-approach"></p></section>
+        <section><h4>A design decision</h4><p class="project-decision"></p></section>
       </div>
+      <section class="project-evidence" hidden><h4>Local benchmark</h4><p class="project-benchmark"></p></section>
+      <section class="case-stack"><h4>Technology</h4><ul class="tags" role="list"></ul></section>
     </div>
-    <div class="dialog-spacing" aria-hidden="true"></div>
   </div>
+</template>
+<dialog class="command-dialog" id="command-dialog" aria-labelledby="command-heading">
+  <div class="command-top art-surface"><h2 id="command-heading">Quick navigation</h2><button class="icon-button command-close" type="button" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <nav class="command-links" aria-label="Portfolio sections">
+    <a href="#work">Selected work</a><a href="#playground">Playground</a><a href="#about">Behind the pixels</a><a href="#contact">Get in touch</a>
+  </nav>
+  <div class="command-footer"><button type="button" class="command-theme">Switch to dark mode</button><kbd>Esc to close</kbd></div>
 </dialog>
-<dialog class="command-dialog" id="command-dialog" aria-label="Quick navigation"><div class="command-top"><span class="micro-label">GO SOMEWHERE</span><button class="icon-button command-close" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="command-links"><a href="#work"><span>Selected work</span><kbd>01</kbd></a><a href="#playground"><span>Playground</span><kbd>02</kbd></a><a href="#about"><span>Behind the pixels</span><kbd>03</kbd></a><a href="#contact"><span>Get in touch</span><kbd>04</kbd></a><button type="button" class="command-theme"><span>Change the light</span><kbd>☼</kbd></button></div><div class="command-footer">A shortcut to the good parts.<kbd>ESC to close</kbd></div></dialog>
 </body>
 </html>
