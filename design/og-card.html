@@ -10,24 +10,51 @@
   <link rel="stylesheet" href="../styles.css">
   <style>
     html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper); }
-    .share-art { display: grid; place-items: center; height: 320px; }
-    .share-art img { width: 535px; height: auto; rotate: -7deg; filter: drop-shadow(0 8px 6px #0003); }
-    .share-copy { display: grid; justify-items: center; align-content: center; gap: 12px; height: 310px; text-align: center; }
-    .share-name { font-size: 21px; font-weight: 500; color: var(--muted); }
-    .share-copy h1 {
-      font: 400 76px/.99 var(--serif);
+    .share-art { position: relative; height: 330px; overflow: hidden; }
+    .share-art img { position: absolute; height: auto; filter: drop-shadow(0 8px 6px #0003); }
+    .share-keyboard { left: 50%; top: 34px; width: 470px; translate: -50% 0; rotate: -7deg; }
+    .share-tablet { left: 54px; top: 92px; width: 250px; rotate: -10deg; }
+    .share-controller { right: 168px; top: 70px; width: 178px; rotate: 9deg; }
+    .share-coffee { right: 40px; top: 168px; width: 150px; rotate: -6deg; }
+    .share-star { position: absolute; left: 330px; top: 52px; color: var(--accent); font: 30px/1 var(--sans); opacity: .85; }
+    .share-star-small { left: 318px; top: 262px; font-size: 20px; opacity: .6; }
+    .share-peek { position: absolute; right: 252px; top: 330px; width: 104px; aspect-ratio: 94 / 69; translate: 0 -100%; }
+    .share-peek .peek-ledge { position: absolute; inset: 0 0 3px; overflow: hidden; }
+    .share-peek .peek-face { position: absolute; bottom: 0; left: 12%; width: 76%; height: auto; translate: 0 37%; }
+    .share-peek .peek-paw { position: absolute; bottom: 0; width: 25%; height: auto; }
+    .share-copy { display: grid; justify-items: center; align-content: center; gap: 12px; height: 300px; text-align: center; }
+    .share-focus { font-size: 22px; font-weight: 500; color: var(--muted); }
+    .share-name-line { --share-name-size: 100px; display: flex; align-items: center; gap: calc(var(--share-name-size) * .14); }
+    .share-name-line h1 {
+      font: 400 var(--share-name-size)/.99 var(--serif);
       font-variation-settings: 'opsz' 24;
       letter-spacing: -.039em;
     }
+    .share-name-line img { width: calc(var(--share-name-size) * .72); height: auto; rotate: -8deg; }
+    .share-url { margin-top: 10px; color: var(--quiet); font: 500 19px/1 var(--sans); letter-spacing: .01em; }
   </style>
 </head>
 <body>
   <div class="share-art art-surface">
-    <img src="../assets/stickers/keyboard-purple.webp" width="1774" height="887" alt="Illustrated mechanical keyboard">
+    <span class="share-star" aria-hidden="true">✳</span>
+    <span class="share-star share-star-small" aria-hidden="true">✳</span>
+    <img class="share-tablet" src="../assets/stickers/tablet-purple.webp" width="768" height="384" alt="">
+    <img class="share-keyboard" src="../assets/stickers/keyboard-purple.webp" width="1024" height="512" alt="Illustrated mechanical keyboard">
+    <img class="share-controller" src="../assets/stickers/controller-purple.webp" width="512" height="366" alt="">
+    <img class="share-coffee" src="../assets/stickers/coffee-purple.webp" width="512" height="384" alt="">
   </div>
+  <span class="share-peek" aria-hidden="true">
+    <span class="peek-ledge"><img class="peek-face" src="../assets/stickers/peek-bust.webp" width="240" height="229" alt=""></span>
+    <img class="peek-paw" style="left: 5%" src="../assets/stickers/peek-paw-left.webp" width="136" height="77" alt="">
+    <img class="peek-paw" style="right: 4%" src="../assets/stickers/peek-paw-right.webp" width="136" height="91" alt="">
+  </span>
   <header class="share-copy">
-    <p class="share-name">Pushkar Desai</p>
-    <h1>From raw sockets to<br>thoughtful interfaces.</h1>
+    <p class="share-focus">Backend · Linux · Web · Design</p>
+    <div class="share-name-line">
+      <h1>Pushkar Desai</h1>
+      <img src="../assets/stickers/cat-smirk-purple.webp" width="160" height="160" alt="">
+    </div>
+    <p class="share-url">pushkars-portfolio.vercel.app</p>
   </header>
 </body>
 </html>
