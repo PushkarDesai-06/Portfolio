@@ -1,106 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1200">
-  <title>Share card</title>
+  <title>Portfolio share card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
   <style>
-    :root {
-      --bg: #08090b;
-      --ink: #f3f1f6;
-      --muted: #9d97ab;
-      --quiet: #6c667a;
-      --accent: #b9a6e6;
-      --rule: #2a2733;
+    html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper); }
+    .share-art { display: grid; place-items: center; height: 320px; }
+    .share-art img { width: 535px; height: auto; rotate: -7deg; filter: drop-shadow(0 8px 6px #0003); }
+    .share-copy { display: grid; justify-items: center; align-content: center; gap: 12px; height: 310px; text-align: center; }
+    .share-name { font-size: 21px; font-weight: 500; color: var(--muted); }
+    .share-copy h1 {
+      font: 400 76px/.99 var(--serif);
+      font-variation-settings: 'opsz' 24;
+      letter-spacing: -.039em;
     }
-    * { box-sizing: border-box; margin: 0; }
-    html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--bg); }
-    body {
-      position: relative;
-      color: var(--ink);
-      font-family: 'DM Sans', sans-serif;
-      background:
-        radial-gradient(ellipse 60% 70% at 78% 100%, #b9a6e61c, transparent 70%),
-        radial-gradient(circle at 1px 1px, #ffffff0d 1px, transparent 1.5px) 0 0 / 24px 24px,
-        var(--bg);
-    }
-    .frame {
-      position: absolute;
-      inset: 40px;
-      border: 1px dotted var(--rule);
-    }
-    .frame::before, .frame::after {
-      content: '+';
-      position: absolute;
-      color: var(--quiet);
-      font-size: 18px;
-      line-height: 1;
-    }
-    .frame::before { top: -10px; left: -6px; }
-    .frame::after { bottom: -10px; right: -6px; }
-    .copy {
-      position: absolute;
-      left: 96px;
-      top: 104px;
-      width: 560px;
-    }
-    .name {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .name img { width: 44px; height: 44px; rotate: -8deg; }
-    h1 {
-      margin-top: 30px;
-      font: 400 76px/0.98 'Instrument Serif', serif;
-      letter-spacing: -0.02em;
-    }
-    h1 em { color: var(--muted); }
-    .tagline {
-      margin-top: 30px;
-      font-size: 22px;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .meta {
-      position: absolute;
-      left: 96px;
-      bottom: 92px;
-      display: flex;
-      gap: 18px;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      color: var(--quiet);
-    }
-    .meta span:first-child { color: var(--accent); }
-    .desk { position: absolute; inset: 0; pointer-events: none; }
-    .desk img { position: absolute; filter: drop-shadow(0 10px 8px #0007); }
-    .tablet { width: 360px; left: 690px; top: 70px; rotate: -6deg; }
-    .controller { width: 230px; left: 930px; top: 170px; rotate: 9deg; }
-    .keyboard { width: 470px; left: 660px; top: 280px; rotate: -3deg; }
-    .coffee { width: 170px; left: 1010px; top: 410px; rotate: 4deg; }
   </style>
 </head>
 <body>
-  <div class="frame"></div>
-  <div class="desk">
-    <img class="tablet" src="../assets/stickers/tablet-purple.webp" alt="">
-    <img class="controller" src="../assets/stickers/controller-purple.webp" alt="">
-    <img class="keyboard" src="../assets/stickers/keyboard-purple.webp" alt="">
-    <img class="coffee" src="../assets/stickers/coffee-purple.webp" alt="">
+  <div class="share-art art-surface">
+    <img src="../assets/stickers/keyboard-purple.webp" width="1774" height="887" alt="Illustrated mechanical keyboard">
   </div>
-  <div class="copy">
-    <div class="name">Pushkar Desai <img src="../assets/stickers/cat-smirk-purple.webp" alt=""></div>
-    <h1>From raw sockets to <em>thoughtful interfaces.</em></h1>
-    <p class="tagline">Backend systems, Linux developer tools, and <span style="white-space:nowrap">end-to-end</span> products.</p>
-  </div>
-  <div class="meta"><span>PORTFOLIO</span><span>BENGALURU, INDIA</span></div>
+  <header class="share-copy">
+    <p class="share-name">Pushkar Desai</p>
+    <h1>From raw sockets to<br>thoughtful interfaces.</h1>
+  </header>
 </body>
 </html>

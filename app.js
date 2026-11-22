@@ -1,6 +1,7 @@
 (() => {
   const content = window.portfolioContent;
   const root = document.documentElement;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const icons = {
     layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
     email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
@@ -71,7 +72,7 @@
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
-    link.innerHTML = `<span class="contact-icon">${svgIcon(contact.icon)}</span><span class="contact-card-copy"><span class="contact-card-label"></span><span class="contact-handle"></span></span><span class="contact-arrow" aria-hidden="true">↗</span>`;
+    link.innerHTML = `<span class="contact-icon" aria-hidden="true">${svgIcon(contact.icon)}</span><span class="contact-card-copy"><span class="contact-card-label"></span><span class="contact-handle"></span></span>`;
     link.querySelector('.contact-card-label').textContent = contact.label;
     link.querySelector('.contact-handle').textContent = contact.handle;
     return link;
@@ -81,7 +82,7 @@
   const profile = document.querySelector('#profile-details');
   const education = document.createElement('div');
   education.className = 'education-list';
-  education.innerHTML = '<h3 class="profile-heading">Learning the foundations</h3>';
+  education.innerHTML = '<h3 class="profile-heading">Education</h3>';
   for (const item of content.education) {
     const entry = document.createElement('article');
     entry.className = 'education-item';
@@ -94,7 +95,7 @@
   }
   const experience = document.createElement('article');
   experience.className = 'experience-item';
-  experience.innerHTML = '<h3 class="profile-heading">Sharing what I’ve learned</h3><h4></h4><span class="experience-org"></span><p></p><span class="micro-label"></span>';
+  experience.innerHTML = '<h3 class="profile-heading">Teaching</h3><h4></h4><span class="experience-org"></span><p></p><span class="micro-label"></span>';
   experience.querySelector('h4').textContent = content.experience.title;
   experience.querySelector('.experience-org').textContent = content.experience.organization;
   experience.querySelector('p').textContent = content.experience.description;
@@ -119,7 +120,7 @@
   document.querySelector('#highlights').replaceChildren(...content.highlights.map(highlight => {
     const item = document.createElement('div');
     item.className = 'highlight';
-    item.innerHTML = '<span aria-hidden="true">✧</span><div><h4></h4><p></p></div>';
+    item.innerHTML = '<h4></h4><p></p>';
     item.querySelector('h4').textContent = highlight.title;
     item.querySelector('p').textContent = highlight.description;
     return item;
@@ -129,11 +130,13 @@
   }).format(new Date()) + ' IST';
 
   const themeToggle = document.querySelector('.theme-toggle');
+  const commandTheme = document.querySelector('.command-theme');
   function syncTheme() {
     const light = root.dataset.theme === 'light';
     themeToggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
     themeToggle.setAttribute('aria-pressed', String(light));
     themeToggle.title = themeToggle.getAttribute('aria-label');
+    commandTheme.textContent = themeToggle.title;
     document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
     drawDither();
     drawFooter();
@@ -149,69 +152,170 @@
   }
   themeToggle.addEventListener('click', toggleTheme);
 
-  const projectDialog = document.querySelector('#project-dialog');
-  const previews = {
-    system: '<div class="diagram-system"><span>Tokens</span><i>→</i><span>Components</span><i>→</i><span>Experience</span></div>',
-    terminal: '<div class="diagram-terminal"><span><em>~/workbench</em> $ build something useful</span><br><span>✓ fewer steps</span><br><span>✓ a little more flow</span></div>',
-    hardware: '<div class="diagram-system"><span>USB / HID</span><i>→</i><span>Linux CLI</span><i>→</i><span>Per-key RGB</span></div>',
-    search: '<div class="diagram-system"><span>Postgres</span><i>⇄</i><span>Redis × 3</span><i>→</i><span>Top-K</span></div>',
-    learning: '<div class="diagram-system"><span>Diagnostic</span><i>→</i><span>Mastery</span><i>→</i><span>Learning path</span></div>',
-    network: '<div class="diagram-system"><span>TCP socket</span><i>→</i><span>Worker pool</span><i>→</i><span>HTTP/1.1</span></div>',
-    evaluation: '<div class="diagram-system"><span>Typed action</span><i>→</i><span>Environment</span><i>→</i><span>Reward</span></div>',
-    automation: '<div class="diagram-system"><span>Instruction</span><i>→</i><span>Agent tools</span><i>→</i><span>Browser</span></div>',
-    interaction: '<div class="diagram-interaction"><span>✳</span><i></i><span>⌘</span><i></i><span>↗</span></div>'
-  };
-  function openProject(project) {
-    for (const key of ['type', 'summary', 'problem', 'approach', 'decision']) {
-      document.querySelector(`#dialog-${key}`).textContent = project[key];
+  const projectDetailsTemplate = document.querySelector('#project-details-template');
+  function createProjectDetails(project) {
+    const panel = projectDetailsTemplate.content.firstElementChild.cloneNode(true);
+    for (const key of ['status', 'summary', 'problem', 'approach', 'decision']) {
+      panel.querySelector(`.project-${key}`).textContent = project[key];
     }
-    document.querySelector('#dialog-project-sticker').replaceChildren(createStickerArt(project.sticker));
-    document.querySelector('#dialog-title').textContent = project.name;
-    document.querySelector('#dialog-status').textContent = project.status.toUpperCase();
-    document.querySelector('#dialog-preview').innerHTML = previews[project.preview] || previews.system;
-    document.querySelector('#dialog-tags').replaceChildren(...project.tags.map(tag => {
-      const element = document.createElement('span');
+    panel.querySelector('.project-diagram-title').textContent = project.diagram.title;
+    panel.querySelector('.project-steps').append(...project.diagram.steps.map(([label, detail]) => {
+      const step = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = label;
+      const description = document.createElement('span');
+      description.textContent = detail;
+      step.append(name, description);
+      return step;
+    }));
+    panel.querySelector('.tags').append(...project.tags.map(tag => {
+      const element = document.createElement('li');
       element.textContent = tag;
       return element;
     }));
-    const evidence = document.querySelector('#dialog-evidence');
-    evidence.textContent = project.evidence || '';
-    evidence.hidden = !project.evidence;
-    document.querySelector('#dialog-links').replaceChildren(...project.links.map(item => {
+    panel.querySelector('.project-evidence').hidden = !project.evidence;
+    panel.querySelector('.project-benchmark').textContent = project.evidence || '';
+    const links = panel.querySelector('.project-links');
+    links.hidden = !project.links.length;
+    links.append(...project.links.map(item => {
       const link = document.createElement('a');
       link.href = publicLink(item.url);
-      link.textContent = item.label + ' ↗';
+      link.textContent = item.label;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       return link;
     }));
-    projectDialog.showModal();
-    projectDialog.scrollTop = 0;
+    return panel;
   }
-  document.querySelector('#project-list').replaceChildren(...content.projects.map((project, index) => {
+
+  const projectList = document.querySelector('#project-list');
+  let expandedProject;
+  let projectResize;
+  let projectScrollFrame;
+
+  // Normalize the critically damped spring's settling tail to end exactly at the target.
+  const springResponse = time => 1 - (1 + time) * Math.exp(-time);
+  const springEndTime = 2.5 * Math.PI;
+  const springEnd = springResponse(springEndTime);
+  const projectSpring = progress => springResponse(progress * springEndTime) / springEnd;
+  if (CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+    const samples = Array.from({ length: 33 }, (_, index) => projectSpring(index / 32).toFixed(5));
+    projectList.style.setProperty('--project-spring', `linear(${samples.join(', ')})`);
+  }
+
+  function scrollToProjectHeading(button) {
+    const from = window.scrollY;
+    const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const heading = Math.round(from + button.getBoundingClientRect().top - padding);
+    const to = Math.max(0, Math.min(heading, root.scrollHeight - root.clientHeight));
+    const distance = to - from;
+    if (!distance) return;
+
+    const duration = Math.min(520, 200 + Math.abs(distance) * .35);
+    const start = performance.now();
+    let lastPosition = from;
+    function step(time) {
+      projectScrollFrame = undefined;
+      if (reducedMotion.matches || window.scrollY !== lastPosition) return;
+      const progress = Math.min(1, Math.max(0, (time - start) / duration));
+      window.scrollTo({ top: from + distance * projectSpring(progress), behavior: 'instant' });
+      lastPosition = window.scrollY;
+      if (progress < 1) projectScrollFrame = requestAnimationFrame(step);
+    }
+    projectScrollFrame = requestAnimationFrame(step);
+  }
+
+  function settleProjectResize(openedButton) {
+    const transitions = projectList.getAnimations({ subtree: true })
+      .filter(animation => animation.transitionProperty === 'grid-template-rows');
+    const resize = Promise.allSettled(transitions.map(transition => transition.finished));
+    projectResize = resize;
+
+    const initialScroll = window.scrollY;
+    const headingWillMove = openedButton && transitions.some(({ effect }) =>
+      effect.target.compareDocumentPosition(openedButton) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    const scrollToProject = () => {
+      if (openedButton && !reducedMotion.matches && window.scrollY === initialScroll) {
+        scrollToProjectHeading(openedButton);
+      }
+    };
+    if (!headingWillMove) scrollToProject();
+
+    resize.then(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (projectResize !== resize) return;
+        root.classList.remove('projects-resizing');
+        if (headingWillMove) scrollToProject();
+      }));
+    });
+  }
+
+  projectList.replaceChildren(...content.projects.map(project => {
+    const entry = document.createElement('li');
+    const heading = document.createElement('h3');
+    heading.className = 'project-heading';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'project-row';
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.innerHTML = '<span class="project-sticker" aria-hidden="true"></span><span class="project-text"><span class="project-name"></span><span class="project-description"></span></span><span class="project-end"><span class="project-number"></span><span class="project-arrow" aria-hidden="true">↗</span></span>';
-    button.querySelector('.project-sticker').append(createStickerArt(project.sticker));
-    button.querySelector('.project-number').textContent = `0${index + 1}`;
-    button.querySelector('.project-name').textContent = project.name;
+    button.setAttribute('aria-expanded', 'false');
+    button.innerHTML = '<span class="project-image" aria-hidden="true"></span><span class="project-text"><span class="project-type"></span><span class="project-name"></span><span class="project-description"></span></span><span class="project-open" aria-hidden="true"></span>';
+    const image = button.querySelector('.project-image');
+    image.append(createStickerArt(project.sticker, 'project-sticker'));
+    button.querySelector('.project-type').textContent = project.type;
+    const name = button.querySelector('.project-name');
+    name.id = `project-name-${project.id}`;
+    name.textContent = project.name;
+    button.setAttribute('aria-labelledby', name.id);
     button.querySelector('.project-description').textContent = project.description;
-    button.addEventListener('click', () => openProject(project));
-    return button;
+    if (project.featured) {
+      button.classList.add('project-featured');
+      image.classList.add('art-surface');
+      const flow = document.createElement('span');
+      flow.className = 'project-flow';
+      for (const [step] of project.diagram.steps.slice(0, 2)) {
+        const label = document.createElement('span');
+        label.textContent = step;
+        flow.append(label);
+      }
+      button.querySelector('.project-text').append(flow);
+    }
+    const panel = createProjectDetails(project);
+    panel.id = `project-details-${project.id}`;
+    panel.setAttribute('aria-labelledby', name.id);
+    button.setAttribute('aria-controls', panel.id);
+
+    button.addEventListener('click', () => {
+      if (projectScrollFrame !== undefined) cancelAnimationFrame(projectScrollFrame);
+      projectScrollFrame = undefined;
+      root.classList.add('projects-resizing');
+      const previous = expandedProject;
+      if (previous) {
+        previous.button.setAttribute('aria-expanded', 'false');
+        previous.panel.inert = true;
+        expandedProject = null;
+      }
+      if (previous?.button !== button) {
+        button.setAttribute('aria-expanded', 'true');
+        panel.inert = false;
+        expandedProject = { button, panel };
+      }
+      settleProjectResize(expandedProject?.button);
+    });
+    heading.append(button);
+    entry.append(heading, panel);
+    return entry;
   }));
-  document.querySelector('.dialog-close').addEventListener('click', () => projectDialog.close());
 
   const commandDialog = document.querySelector('#command-dialog');
   const showCommands = () => {
     if (root.classList.contains('is-loading')) return;
-    if (!commandDialog.open && !projectDialog.open) commandDialog.showModal();
+    if (!commandDialog.open) commandDialog.showModal();
   };
   document.querySelector('.command-trigger').addEventListener('click', showCommands);
   document.querySelector('.command-close').addEventListener('click', () => commandDialog.close());
   document.querySelectorAll('.command-links a').forEach(link => link.addEventListener('click', () => commandDialog.close()));
-  document.querySelector('.command-theme').addEventListener('click', () => {
+  commandTheme.addEventListener('click', () => {
     commandDialog.close();
     toggleTheme();
   });
@@ -222,13 +326,11 @@
       else showCommands();
     }
   });
-  for (const dialog of [projectDialog, commandDialog]) {
-    dialog.addEventListener('click', event => {
-      if (event.target !== dialog) return;
-      const bounds = dialog.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-    });
-  }
+  commandDialog.addEventListener('click', event => {
+    if (event.target !== commandDialog) return;
+    const bounds = commandDialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) commandDialog.close();
+  });
 
   const moodControl = document.querySelector('.mood-control');
   moodControl.dataset.selected = 'focus';
@@ -245,7 +347,6 @@
   let context;
   let ditherInitialized = false;
   const matrix = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let ditherVisible = !('IntersectionObserver' in window);
   let ditherFrame = 0;
   let ditherTime = 0;
@@ -376,7 +477,7 @@
       light: ['#d4cce3', '#9b86b9', '#69538b']
     },
     aurora: {
-      label: 'THERE IS ALWAYS MORE TO EXPLORE / 003',
+      label: 'Aurora',
       dark: ['#133b35', '#347a6c', '#9dd8bc'],
       light: ['#c4ddd1', '#76a692', '#3c7563']
     }
@@ -465,8 +566,11 @@
   const notice = document.querySelector('.escape-notice');
   const chime = document.querySelector('#escape-chime');
   const artLabel = footer.querySelector('.footer-art-label');
-  const spinControl = footer.querySelector('.footer-spin-control');
-  spinControl.hidden = selectedFooter !== 'orbit';
+  const spinControl = footer.querySelector('.footer-artwork');
+  if (selectedFooter !== 'orbit') {
+    spinControl.disabled = true;
+    spinControl.setAttribute('aria-hidden', 'true');
+  }
 
   function showNextAchievement() {
     const id = notificationQueue[0];

@@ -35,11 +35,10 @@
   }
 
   let revealed = false;
-  async function revealPage() {
+  function revealPage() {
     if (revealed) return;
     revealed = true;
     clearTimeout(revealTimeout);
-    await new Promise(resolve => requestAnimationFrame(resolve));
     page.inert = false;
     page.removeAttribute('aria-busy');
     root.classList.remove('is-loading');
@@ -52,9 +51,10 @@
     retryButton.hidden = true;
     retryButton.disabled = true;
     loader.classList.remove('has-error');
-    message.textContent = 'Getting the workbench ready.';
+    message.textContent = 'Loading the workbench illustrations.';
     let loaded = 0;
-    progress.textContent = `0 / ${stickers.length}`;
+    progress.max = stickers.length;
+    progress.value = 0;
     const results = await Promise.allSettled(stickers.map(async image => {
       if (retry && !image.naturalWidth) {
         const url = new URL(image.src, location.href);
@@ -71,16 +71,16 @@
       }
       await waitForImage(image);
       loaded += 1;
-      progress.textContent = `${loaded} / ${stickers.length}`;
+      progress.value = loaded;
     }));
     if (results.some(result => result.status === 'rejected')) {
       loader.classList.add('has-error');
-      message.textContent = 'A detail couldn’t load. Check your connection and try again.';
+      message.textContent = 'Some illustrations couldn’t load. You can retry them.';
       retryButton.hidden = false;
       retryButton.disabled = false;
       return;
     }
-    await revealPage();
+    revealPage();
   }
 
   retryButton.addEventListener('click', () => prepareStickers(true));
