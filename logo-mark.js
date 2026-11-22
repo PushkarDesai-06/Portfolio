@@ -8,6 +8,7 @@
   let faviconTimer;
   let faviconFrames;
 
+  // Encoding all frames at once blocks the main thread; each frame is encoded the first time it is shown.
   function loadFaviconFrames() {
     faviconFrames ??= new Promise((resolve, reject) => {
       const sprite = new Image();
@@ -16,11 +17,15 @@
         canvas.width = faviconFrameSize;
         canvas.height = faviconFrameSize;
         const context = canvas.getContext('2d');
-        resolve(Array.from({ length: faviconFrameCount }, (_, index) => {
-          context.clearRect(0, 0, faviconFrameSize, faviconFrameSize);
-          context.drawImage(sprite, index * faviconFrameSize, 0, faviconFrameSize, faviconFrameSize, 0, 0, faviconFrameSize, faviconFrameSize);
-          return canvas.toDataURL('image/png');
-        }));
+        const encoded = new Array(faviconFrameCount);
+        resolve(index => {
+          if (!encoded[index]) {
+            context.clearRect(0, 0, faviconFrameSize, faviconFrameSize);
+            context.drawImage(sprite, index * faviconFrameSize, 0, faviconFrameSize, faviconFrameSize, 0, 0, faviconFrameSize, faviconFrameSize);
+            encoded[index] = canvas.toDataURL('image/png');
+          }
+          return encoded[index];
+        });
       };
       sprite.onerror = reject;
       sprite.src = 'assets/favicon-sprite.png';
@@ -43,12 +48,12 @@
     }
 
     // Chromium displays only the first frame of a GIF in the tab strip.
-    loadFaviconFrames().then(frames => {
+    loadFaviconFrames().then(frameAt => {
       clearInterval(faviconTimer);
       if (reducedMotion.matches) return;
       favicon.type = 'image/png';
       const showFrame = () => {
-        favicon.href = frames[Math.floor(performance.now() / faviconFrameMs) % faviconFrameCount];
+        favicon.href = frameAt(Math.floor(performance.now() / faviconFrameMs) % faviconFrameCount);
       };
       showFrame();
       faviconTimer = setInterval(showFrame, faviconFrameMs);

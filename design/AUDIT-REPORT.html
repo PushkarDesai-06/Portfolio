@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Audit Report</title>
+<style>
+  :root {
+    --bg: #fdfcfb; --surface: #f0e8f9; --ink: #27282d; --muted: #62646d; --border: #dedfe3;
+    --accent: #795997; --good: #2f7a5b; --warn: #9a6a12;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #08090b; --surface: #1a1425; --ink: #ececef; --muted: #a0a1ac; --border: #2a2c34;
+      --accent: #bcaadd; --good: #7fcaa5; --warn: #e2b866;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 16px 4rem; }
+  h1 { font: 400 2.4rem/1.1 Georgia, serif; letter-spacing: -.02em; margin: 0 0 .4rem; }
+  h2 { font: 400 1.6rem/1.2 Georgia, serif; margin: 2.5rem 0 .8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  p { margin: .4rem 0; }
+  .lede { color: var(--muted); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin-top: 1.5rem; }
+  .metric { background: var(--surface); padding: 1rem; }
+  .metric b { display: block; font: 400 1.7rem/1.1 Georgia, serif; color: var(--accent); }
+  .metric span { color: var(--muted); font-size: .875rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: .65rem .5rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: .8125rem; }
+  td:first-child { font-weight: 600; width: 32%; }
+  code { font: .85em ui-monospace, monospace; background: var(--surface); padding: .05rem .3rem; overflow-wrap: anywhere; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 0 .4rem; border: 1px solid currentColor; margin-left: .3rem; }
+  .fixed { color: var(--good); }
+  .kept { color: var(--warn); }
+  @media (max-width: 600px) {
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--border); padding: .5rem 0; }
+    td { border: 0; padding: .2rem 0; }
+    td:first-child { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Portfolio audit</h1>
+  <p class="lede">UI and performance review of the full site at 375, 768, 1280 and 1536px wide, in light and dark themes, with every interaction exercised (theme wave, project accordion, quick navigation, playground, cats, footer spin and achievements). Every fix keeps the look exactly as it was. The about-section layout changes you have in progress were left untouched.</p>
+
+  <div class="metrics">
+    <div class="metric"><b>277 ms → 0</b><span>Long task blocking the main thread during load</span></div>
+    <div class="metric"><b>3.3 → 2.0 ms</b><span>Plasma canvas cost per frame (pixel-identical output)</span></div>
+    <div class="metric"><b>≈43 KB</b><span>Fewer image bytes on first load</span></div>
+    <div class="metric"><b>13 / 13</b><span>Tests passing, syntax check clean</span></div>
+  </div>
+
+  <h2>Performance fixes</h2>
+  <table>
+    <thead><tr><th>Issue</th><th>What was happening and what changed</th></tr></thead>
+    <tbody>
+      <tr><td>Animated favicon froze the page on load <span class="tag fixed">Fixed</span></td><td>All 80 favicon frames were PNG-encoded with <code>toDataURL</code> in one go right after load, a single 180 ms block, and the main part of a 277 ms long task. Frames are now encoded the first time each one is shown (about 2 ms per 400 ms tick) and cached after that. The animation looks the same. <code>logo-mark.js</code></td></tr>
+      <tr><td>Plasma dither redrew pixel by pixel <span class="tag fixed">Fixed</span></td><td>Each 24 fps frame made about 12,000 <code>fillRect</code> calls and allocated new arrays. It now writes straight into a reused <code>ImageData</code> buffer, with the per-point data kept in typed arrays. A Node harness compared 400 frames in both themes against the old renderer and every pixel matched. <code>pixel-plasma.js</code></td></tr>
+      <tr><td>Peeking cat image was oversized <span class="tag fixed">Fixed</span></td><td><code>peek-bust.webp</code> was 384px wide but never shows wider than about 71 CSS px. It's now 240px (still more than 3x density), 46.6 KB → 22.2 KB. PSNR at the sizes it actually displays is 43 to 50 dB, which is visually identical. <code>width</code>/<code>height</code> attributes updated to match.</td></tr>
+      <tr><td>Achievement emblem loaded up front <span class="tag fixed">Fixed</span></td><td>The hidden notice's <code>::before</code> mask made every visitor download <code>escape-velocity.png</code> (18 KB). The mask now only applies once the Escape Velocity achievement fires. I confirmed the emblem still renders on unlock.</td></tr>
+      <tr><td>Keyboard float kept running offscreen <span class="tag fixed">Fixed</span></td><td>The infinite float animation now pauses while the hero is out of view and picks up where it left off. The footer orbit already worked this way.</td></tr>
+      <tr><td>Scroll handler wrote styles every frame <span class="tag fixed">Fixed</span></td><td>The bottom blur's <code>--bottom-blur-strength</code> was set on every scroll frame even though it sits at 1 for most of the page. It's now written only when the value changes.</td></tr>
+      <tr><td>Dead CSS <span class="tag fixed">Fixed</span></td><td>Removed leftover rules from an earlier layout that nothing in the HTML or JS uses: <code>.contact-bottom</code>, <code>.contact-link</code>, <code>.footer</code>, <code>.footer-brand</code>, <code>.footer-note</code>, <code>#social-links</code>, <code>.project-icon</code>, <code>.text-link</code>, <code>.icon svg</code>, <code>.micro-label&gt;span</code>, and their media-query copies.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>UI fixes</h2>
+  <table>
+    <thead><tr><th>Issue</th><th>What was happening and what changed</th></tr></thead>
+    <tbody>
+      <tr><td>Inline stickers orphaned at line starts <span class="tag fixed">Fixed</span></td><td>On narrow screens a sticker could wrap away from its word, so a line started with "[sticker] , developer tools". The sticker now stays attached to the last word of its phrase, as in "systems [sticker],". Desktop line breaks are unchanged. <code>app.js</code></td></tr>
+      <tr><td>"Back to top" tap target too small <span class="tag fixed">Fixed</span></td><td>It was 23px tall, under the 24px WCAG 2.5.8 minimum. Its hit area is now 39px tall, using padding offset by negative margin, so the footer layout doesn't move.</td></tr>
+      <tr><td>Footer clock went stale <span class="tag fixed">Fixed</span></td><td>The Bengaluru time was set once on load and never updated. It now updates at each minute boundary.</td></tr>
+      <tr><td>Theme toggle announced conflicting state <span class="tag fixed">Fixed</span></td><td>The button changed its label ("Switch to light mode") and also toggled <code>aria-pressed</code>, so screen readers heard things like "Switch to dark mode, pressed". The label alone now carries the state.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Checked and left alone on purpose</h2>
+  <table>
+    <thead><tr><th>Observation</th><th>Why it was kept</th></tr></thead>
+    <tbody>
+      <tr><td>Bottom blur uses 8 stacked <code>backdrop-filter</code> layers <span class="tag kept">Kept</span></td><td>This is the heaviest GPU cost while scrolling (blurs up to 64px), but any reduction changes the progressive blur you see.</td></tr>
+      <tr><td>Gap between some stickers and the punctuation after them <span class="tag kept">Kept</span></td><td>The gap comes from transparent padding in the sticker artwork. Tightening it would mean adjusting each piece of art by hand.</td></tr>
+      <tr><td>Hero keyboard overlaps the header border by about 8px <span class="tag kept">Kept</span></td><td>It reads as the sticker sitting on top of the frame, which fits the layered sticker style.</td></tr>
+      <tr><td>Loader waits for all four sticker images <span class="tag kept">Kept</span></td><td>This holds back first paint, but the staggered sticker reveal depends on it. Those images are small variants (about 80 KB total on mobile).</td></tr>
+      <tr><td>Two render-blocking Google Fonts stylesheets <span class="tag kept">Kept</span></td><td>They prevent a flash of fallback serif. Preconnects are already in place, and the Space Grotesk request is a one-glyph subset.</td></tr>
+      <tr><td>Ten separate deferred scripts, unminified <span class="tag kept">Kept</span></td><td>They're fine over HTTP/2 with brotli. Bundling or minifying would add a build toolchain this repo deliberately avoids.</td></tr>
+      <tr><td>DPR change listeners only fire once <span class="tag kept">Kept</span></td><td><code>matchMedia('(resolution: Ndppx)')</code> in <code>logo-mark.js</code> and <code>dither-shadow.js</code> stops matching after the first zoom change, so canvases can soften after a second change. It's a rare edge case and worth a follow-up.</td></tr>
+      <tr><td>Hero keyboard fetched in two sizes during testing <span class="tag kept">Not a site bug</span></td><td>This only happened in the preview browser's device emulation. The same markup parsed in a clean frame picks one candidate, and on mobile the second request was cancelled at 0 bytes.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Files touched</h2>
+  <p><code>app.js</code>, <code>logo-mark.js</code>, <code>pixel-plasma.js</code>, <code>styles.css</code>, <code>index.html</code>, <code>assets/stickers/peek-bust.webp</code>. Nothing is committed.</p>
+</main>
+</body>
+</html>

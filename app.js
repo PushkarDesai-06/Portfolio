@@ -26,10 +26,15 @@
     let cursor = 0;
     for (const { end, sticker } of insertions) {
       if (end < cursor) continue;
-      fragment.append(document.createTextNode(text.slice(cursor, end)));
+      // The sticker travels with its last word so a line never begins with an orphaned sticker.
+      const lastWordStart = Math.max(cursor, text.lastIndexOf(' ', end - 1) + 1);
+      fragment.append(document.createTextNode(text.slice(cursor, lastWordStart)));
       const tail = document.createElement('span');
       tail.className = 'inline-sticker-tail';
-      tail.append(createStickerArt(sticker, 'inline-sticker'));
+      const slot = document.createElement('span');
+      slot.className = 'inline-sticker-slot';
+      slot.append(createStickerArt(sticker, 'inline-sticker'));
+      tail.append(document.createTextNode(text.slice(lastWordStart, end)), slot);
       cursor = end;
       // Keep punctuation with the sticker while preserving the original copy.
       if (/^[,.;:!?]/.test(text.slice(cursor))) {
@@ -125,16 +130,20 @@
     item.querySelector('p').textContent = highlight.description;
     return item;
   }));
-  document.querySelector('#local-time').textContent = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
-  }).format(new Date()) + ' IST';
+  const localTime = document.querySelector('#local-time');
+  const localTimeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+  function syncLocalTime() {
+    const now = new Date();
+    localTime.textContent = `${localTimeFormat.format(now)} IST`;
+    setTimeout(syncLocalTime, 60000 - (now.getTime() % 60000));
+  }
+  syncLocalTime();
 
   const themeToggle = document.querySelector('.theme-toggle');
   const commandTheme = document.querySelector('.command-theme');
   function syncTheme() {
     const light = root.dataset.theme === 'light';
     themeToggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-    themeToggle.setAttribute('aria-pressed', String(light));
     themeToggle.title = themeToggle.getAttribute('aria-label');
     commandTheme.textContent = themeToggle.title;
     document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
@@ -203,24 +212,35 @@
     projectList.style.setProperty('--project-spring', `linear(${samples.join(', ')})`);
   }
 
-  function scrollToProjectHeading(button) {
+  function cancelProjectScroll() {
+    if (projectScrollFrame !== undefined) cancelAnimationFrame(projectScrollFrame);
+    projectScrollFrame = undefined;
+  }
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+    window.addEventListener(type, cancelProjectScroll, { passive: true });
+  }
+
+  // The scroll runs alongside the panel transitions, chasing the heading as panels above it collapse.
+  function scrollToProjectHeading(button, headingShift, resize, duration) {
     const from = window.scrollY;
     const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-    const heading = Math.round(from + button.getBoundingClientRect().top - padding);
-    const to = Math.max(0, Math.min(heading, root.scrollHeight - root.clientHeight));
-    const distance = to - from;
-    if (!distance) return;
+    const liveTarget = () => {
+      const heading = Math.round(window.scrollY + button.getBoundingClientRect().top - padding);
+      return Math.max(0, Math.min(heading, root.scrollHeight - root.clientHeight));
+    };
+    const finalDistance = liveTarget() - headingShift - from;
+    if (!finalDistance && !headingShift) return;
 
-    const duration = Math.min(520, 200 + Math.abs(distance) * .35);
+    let resizing = true;
+    resize.then(() => { resizing = false; });
     const start = performance.now();
-    let lastPosition = from;
     function step(time) {
       projectScrollFrame = undefined;
-      if (reducedMotion.matches || window.scrollY !== lastPosition) return;
+      if (reducedMotion.matches) return;
       const progress = Math.min(1, Math.max(0, (time - start) / duration));
-      window.scrollTo({ top: from + distance * projectSpring(progress), behavior: 'instant' });
-      lastPosition = window.scrollY;
-      if (progress < 1) projectScrollFrame = requestAnimationFrame(step);
+      const target = liveTarget();
+      window.scrollTo({ top: from + (target - from) * projectSpring(progress), behavior: 'instant' });
+      if (progress < 1 || resizing) projectScrollFrame = requestAnimationFrame(step);
     }
     projectScrollFrame = requestAnimationFrame(step);
   }
@@ -231,22 +251,19 @@
     const resize = Promise.allSettled(transitions.map(transition => transition.finished));
     projectResize = resize;
 
-    const initialScroll = window.scrollY;
-    const headingWillMove = openedButton && transitions.some(({ effect }) =>
-      effect.target.compareDocumentPosition(openedButton) & Node.DOCUMENT_POSITION_FOLLOWING
-    );
-    const scrollToProject = () => {
-      if (openedButton && !reducedMotion.matches && window.scrollY === initialScroll) {
-        scrollToProjectHeading(openedButton);
-      }
-    };
-    if (!headingWillMove) scrollToProject();
+    if (openedButton && !reducedMotion.matches) {
+      const headingShift = transitions
+        .map(({ effect }) => effect.target)
+        .filter(panel => panel.inert && panel.compareDocumentPosition(openedButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+        .reduce((total, panel) => total + panel.getBoundingClientRect().height, 0);
+      const panelDuration = Math.max(0, ...transitions.map(({ effect }) => Number(effect.getTiming().duration) || 0));
+      scrollToProjectHeading(openedButton, headingShift, resize, panelDuration || 750);
+    }
 
     resize.then(() => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (projectResize !== resize) return;
         root.classList.remove('projects-resizing');
-        if (headingWillMove) scrollToProject();
       }));
     });
   }
@@ -440,6 +457,10 @@
       syncTheme();
     }
   });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => root.classList.toggle('hero-offscreen', !entry.isIntersecting))
+      .observe(document.querySelector('.desk'));
+  }
   const footer = document.querySelector('#site-footer');
   let footerVisible = !('IntersectionObserver' in window);
   let footerInitialized = false;
@@ -455,11 +476,14 @@
   const bottomBlur = document.querySelector('.bottom-blur');
   const BOTTOM_BLUR_FADE_DISTANCE = 220;
   let bottomBlurFrame = null;
+  let bottomBlurStrength;
   function syncBottomBlur() {
     bottomBlurFrame = null;
     const remaining = root.scrollHeight - (window.scrollY + window.innerHeight);
-    const strength = Math.min(Math.max(remaining / BOTTOM_BLUR_FADE_DISTANCE, 0), 1);
-    bottomBlur.style.setProperty('--bottom-blur-strength', strength.toFixed(3));
+    const strength = Math.min(Math.max(remaining / BOTTOM_BLUR_FADE_DISTANCE, 0), 1).toFixed(3);
+    if (strength === bottomBlurStrength) return;
+    bottomBlurStrength = strength;
+    bottomBlur.style.setProperty('--bottom-blur-strength', strength);
   }
   function scheduleBottomBlurSync() {
     if (bottomBlurFrame === null) bottomBlurFrame = requestAnimationFrame(syncBottomBlur);

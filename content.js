@@ -4,7 +4,7 @@ window.portfolioContent = {
   initials: 'pd',
   footerStyle: 'orbit',
   role: 'Systems, software & a feel for design',
-  headline: 'From raw sockets to thoughtful interfaces.',
+  headline: 'Backend · Linux · Web · Design',
   intro: 'I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.',
   introStickers: [['backend systems', 'database'], ['developer tools', 'tools']],
   location: 'Bengaluru, India',

@@ -64,7 +64,7 @@
       <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#playground">Playground</a><a href="#about">About</a></nav>
       <div class="header-actions">
         <button class="command-trigger icon-button" type="button" aria-label="Open quick navigation" title="Quick navigation (Ctrl or Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
-        <button class="theme-toggle icon-button" type="button" aria-label="Switch to dark mode" aria-pressed="true" title="Switch to dark mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
+        <button class="theme-toggle icon-button" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
       </div>
     </header>
     <main id="main">
@@ -77,11 +77,11 @@
           <noscript><img class="keyboard-fallback" src="assets/stickers/keyboard-purple-small.webp" width="576" height="288" alt="Illustrated mechanical keyboard"></noscript>
         </div>
         <div class="hero-intro">
+          <span class="personal-name" data-content="headline">Backend · Linux · Web · Design</span>
           <div class="name-line">
-            <span class="personal-name" data-content="name">Pushkar Desai</span>
+            <h1 id="hero-title" data-content="name">Pushkar Desai</h1>
             <img class="cat-sticker cat-signature" data-dither-shadow="0.119,0.863,0.844" src="assets/stickers/cat-smirk-purple.webp" width="160" height="160" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false">
           </div>
-          <h1 id="hero-title" data-content="headline">From raw sockets to thoughtful interfaces.</h1>
           <p class="hero-copy" data-content="intro">I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.</p>
         </div>
       </section>
@@ -89,7 +89,7 @@
         <div class="section-heading"><h2 id="work-title">Selected work</h2>
           <button class="cat-peek" type="button" aria-label="Pet the peeking cat">
             <span class="peek-ledge">
-              <img class="peek-face" src="assets/stickers/peek-bust.webp" width="384" height="366" alt="" draggable="false">
+              <img class="peek-face" src="assets/stickers/peek-bust.webp" width="240" height="229" alt="" draggable="false">
             </span>
             <img class="peek-paw peek-paw-left" data-dither-shadow="0.066,0.904,0.948" src="assets/stickers/peek-paw-left.webp" width="136" height="77" alt="" draggable="false">
             <img class="peek-paw peek-paw-right" data-dither-shadow="0.059,0.882,0.857" src="assets/stickers/peek-paw-right.webp" width="136" height="91" alt="" draggable="false">
@@ -119,9 +119,9 @@
           </div>
           <div class="about-objects art-surface" role="group" aria-label="Objects from the workbench">
             <div class="about-sticker-grid">
-              <button class="sticker sticker-tablet" type="button" aria-label="Nudge the tablet and stylus" data-sticker="tablet"><img src="assets/stickers/tablet-purple.webp" srcset="assets/stickers/tablet-purple-small.webp 416w, assets/stickers/tablet-purple.webp 768w" sizes="(max-width: 450px) 29vw, 184px" width="1774" height="887" alt="An ink-illustrated drawing tablet and stylus, with a violet sketch on the screen" decoding="async" draggable="false"></button>
-              <button class="sticker sticker-controller" type="button" aria-label="Nudge the Xbox controller" data-sticker="controller"><img src="assets/stickers/controller-purple.webp" srcset="assets/stickers/controller-purple-small.webp 256w, assets/stickers/controller-purple.webp 512w" sizes="(max-width: 450px) 24vw, 132px" width="1484" height="1060" alt="An ivory Xbox controller with lavender accent keys" decoding="async" draggable="false"></button>
-              <button class="sticker sticker-coffee" type="button" aria-label="Nudge the coffee cup" data-sticker="coffee"><img src="assets/stickers/coffee-purple.webp" srcset="assets/stickers/coffee-purple-small.webp 240w, assets/stickers/coffee-purple.webp 512w" sizes="(max-width: 450px) 22vw, 118px" width="1448" height="1086" alt="A ceramic espresso cup and saucer with a purple rim" decoding="async" draggable="false"></button>
+              <button class="sticker sticker-tablet" type="button" aria-label="Nudge the tablet and stylus" data-sticker="tablet"><img src="assets/stickers/tablet-purple.webp" srcset="assets/stickers/tablet-purple-small.webp 416w, assets/stickers/tablet-purple.webp 768w" sizes="(max-width: 720px) min(31vw, 208px), 264px" width="1774" height="887" alt="An ink-illustrated drawing tablet and stylus, with a violet sketch on the screen" decoding="async" draggable="false"></button>
+              <button class="sticker sticker-controller" type="button" aria-label="Nudge the Xbox controller" data-sticker="controller"><img src="assets/stickers/controller-purple.webp" srcset="assets/stickers/controller-purple-small.webp 256w, assets/stickers/controller-purple.webp 512w" sizes="(max-width: 720px) min(27vw, 180px), 180px" width="1484" height="1060" alt="An ivory Xbox controller with lavender accent keys" decoding="async" draggable="false"></button>
+              <button class="sticker sticker-coffee" type="button" aria-label="Nudge the coffee cup" data-sticker="coffee"><img src="assets/stickers/coffee-purple.webp" srcset="assets/stickers/coffee-purple-small.webp 240w, assets/stickers/coffee-purple.webp 512w" sizes="(max-width: 720px) min(26vw, 168px), 168px" width="1448" height="1086" alt="A ceramic espresso cup and saucer with a purple rim" decoding="async" draggable="false"></button>
             </div>
           </div>
         </div>
@@ -132,7 +132,7 @@
         </div>
       </section>
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">A good conversation<br>is a good start.</h2>
+        <h2 id="contact-title">Catch me here</h2>
         <p class="contact-intro">A project, a question, or a shared curiosity. I’d like to hear it.</p>
         <div class="contact-grid" id="contact-grid"></div>
         <noscript><a class="no-script" href="mailto:pushkarjdesai@gmail.com">Email Pushkar</a></noscript>
