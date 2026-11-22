@@ -32,7 +32,7 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
 
 .site-footer[data-footer-style=orbit] .footer-artwork canvas{animation-name:footer-orbit;animation-duration:32s;transform-origin:50% 64%}
 .site-footer[data-footer-style=aurora] .footer-artwork canvas{animation-name:footer-aurora;animation-duration:26s;transform-origin:30% 60%}
-@keyframes footer-orbit{0%,100%{transform:rotate(-6deg) scale(1.025);opacity:.84}50%{transform:rotate(6deg) scale(1.06);opacity:1}}
+@keyframes footer-orbit{0%,100%{transform:rotate(-6deg) scale(1.025);opacity:.94}50%{transform:rotate(6deg) scale(1.06);opacity:1}}
 @keyframes footer-aurora{0%,100%{transform:translate3d(-1%,2%,0) scale(1.035);opacity:.8}50%{transform:translate3d(1%,-2%,0) scale(1.065);opacity:.98}}
 .loading-mark{display:block;width:64px;height:64px;image-rendering:pixelated}
 .loading-mark,.wordmark-mark{background:url('assets/stamp-dark.svg') center/100% 100% no-repeat}
@@ -744,7 +744,7 @@ a.no-script { text-decoration: underline; }
   position: relative;
   isolation: isolate;
   min-height: clamp(12rem, 34vw, 20.5rem);
-  background: radial-gradient(ellipse at 52% 75%, color-mix(in srgb, var(--footer-accent) 22%, var(--paper)), var(--paper) 75%);
+  background: radial-gradient(ellipse at 52% 75%, color-mix(in srgb, var(--footer-accent) 34%, var(--paper)), var(--paper) 80%);
   overflow: hidden;
 }
 .footer-artwork {
@@ -765,7 +765,7 @@ a.no-script { text-decoration: underline; }
   image-rendering: pixelated;
   animation: footer-orbit 32s ease-in-out infinite paused;
   filter: brightness(calc(1 + var(--footer-flare, 0) * .18));
-  mask-image: radial-gradient(ellipse 72% 65% at 50% 58%, black 35%, transparent 94%);
+  mask-image: radial-gradient(ellipse 80% 72% at 50% 58%, black 55%, transparent 100%);
 }
 .footer-in-view .footer-artwork canvas { animation-play-state: running; }
 .footer-art-label { position: absolute; top: .75rem; right: var(--gutter); color: var(--muted); font: .75rem/1.35 var(--mono); }

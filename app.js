@@ -497,8 +497,8 @@
   const footerFields = new Map();
   const footerStyles = {
     orbit: {
-      dark: ['#28213e', '#67568e', '#c1b4e0'],
-      light: ['#d4cce3', '#9b86b9', '#69538b']
+      dark: ['#3e3360', '#8a74bd', '#e2d8f8'],
+      light: ['#b6a6d2', '#7a5fa4', '#4b3271']
     },
     aurora: {
       label: 'Aurora',
