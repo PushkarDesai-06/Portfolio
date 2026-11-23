@@ -32,11 +32,15 @@ The loading screen tracks the four interactive desk illustrations and offers a r
 - Four purple-accent generated stickers respond to activation through continuous damped-spring motion on the image. Repeated taps add momentum without resetting position, while the button and tooltip stay stationary. Hover and keyboard focus raise the active sticker so its description stays above its neighbors. A small star glitches once, with reduced-motion support.
 - Playground: tactile button with distinct synthesized press and release sounds, four dither forms, and a sliding focus/play selector. Sounds share a serial audio timeline with a 4 ms gap, so quick taps and repeated presses cannot overlap. Pointer, touch, keyboard, and assistive activation are supported. Pixel Plasma is the initial form, followed by torus, ribbon, and sphere. Plasma renders at 24 fps while visible and pauses for reduced motion, other forms, hidden tabs, and offscreen content.
 - Semantic navigation, skip link, visible focus, responsive layout, and reduced-motion styles.
-- An animated Orbit footer with violet concentric fields, a subtle glow, and theme-aware colors. Animation pauses outside the viewport and respects reduced-motion preferences.
+- The Orbit footer layers a circular halftone waveform over a violet alpine panorama. Press the artwork to spin it. Animation pauses outside the viewport and respects reduced-motion preferences.
 - Muted purple accents are used throughout the site. There is no public footer picker. The alternate green Aurora component is retained: set `footerStyle` to `aurora` in `content.js` to use it. Orbit is the default; the former Ribbons implementation has been removed.
 - A 48 px bottom blur uses a smooth gradient mask and fades away whenever the footer enters the viewport, using IntersectionObserver.
 
 ## Artwork
+
+The built-in image generator created `assets/footer-alpine.webp` with this prompt.
+
+> A wide alpine panorama at twilight, as a fine-grained violet duotone print. Misty layered ridges open into a glacial valley on the left, with craggy snow-streaked peaks rising on the right. Muted lavender sky, graphite shadows, quiet foreground. Edge-to-edge landscape only, without lettering, symbols, circles or borders.
 
 Seven project-specific illustrations appear in the index rows. Project descriptions and case-study paragraphs use plain text without repeated inline stickers. A database and terminal/wrench join the project illustrations in one transparent 3 × 3 atlas (`projects-purple.png`, with a WebP delivery file). Small inline illustrations punctuate the introduction and biography. Placement arrays in `content.js` name the exact phrase and sticker; text is inserted as DOM text nodes, with decorative artwork hidden from assistive technology. The original copy and punctuation are preserved. The atlas is generated artwork matching the existing ivory, graphite, and lavender style; exact generation and cleanup prompts are in `assets/stickers/prompts-projects.json`. CSS displays the individual atlas cells without modifying the illustrations. ImageMagick only encoded the delivery WebP.
 
