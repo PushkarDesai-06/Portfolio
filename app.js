@@ -148,6 +148,8 @@
     commandTheme.textContent = themeToggle.title;
     document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
     drawDither();
+    const theme = getComputedStyle(footer);
+    footerPalette = ['--art-glow', '--art-dots', '--accent'].map(token => theme.getPropertyValue(token).trim());
     drawFooter();
   }
   function applyNextTheme() {
@@ -467,15 +469,28 @@
       .observe(document.querySelector('.desk'));
   }
   const footer = document.querySelector('#site-footer');
+  const selectedFooter = ['orbit', 'aurora', 'halftone', 'black-hole'].includes(content.footerStyle) ? content.footerStyle : 'plain';
+  const canSpinFooter = selectedFooter === 'black-hole' || selectedFooter === 'orbit';
+  const hasFooterCanvas = canSpinFooter || selectedFooter === 'aurora';
+  footer.dataset.footerStyle = selectedFooter;
+  if (hasFooterCanvas) {
+    const template = footer.querySelector('#footer-scene-template');
+    template.replaceWith(template.content);
+  }
+  if (selectedFooter === 'halftone') {
+    footer.querySelector('.footer-feature').prepend(footer.querySelector('.footer-signature'));
+    footer.querySelector('.footer-links').prepend(footer.querySelector('.footer-hello'));
+    footer.prepend(footer.querySelector('.footer-signoff'));
+  }
   let footerVisible = !('IntersectionObserver' in window);
   let footerInitialized = false;
-  if ('IntersectionObserver' in window) {
+  if (hasFooterCanvas && 'IntersectionObserver' in window) {
     const footerObserver = new IntersectionObserver(entries => {
       footerVisible = entries[0].isIntersecting;
       root.classList.toggle('footer-in-view', footerVisible);
       syncFooterSpin();
     });
-    footerObserver.observe(footer);
+    footerObserver.observe(footer.querySelector('.footer-scene'));
   }
 
   const bottomBlur = document.querySelector('.bottom-blur');
@@ -498,39 +513,130 @@
   syncBottomBlur();
 
   const footerCanvas = document.querySelector('#footer-dither');
-  const footerContext = footerCanvas.getContext('2d');
-  const footerFields = new Map();
-  const footerStyles = {
-    orbit: {
-      dark: ['#3e3360', '#8a74bd', '#e2d8f8'],
-      light: ['#b6a6d2', '#7a5fa4', '#4b3271']
-    },
-    aurora: {
-      label: 'Aurora',
-      dark: ['#133b35', '#347a6c', '#9dd8bc'],
-      light: ['#c4ddd1', '#76a692', '#3c7563']
-    }
-  };
-  const selectedFooter = Object.hasOwn(footerStyles, content.footerStyle) ? content.footerStyle : 'orbit';
+  const footerContext = hasFooterCanvas ? footerCanvas.getContext('2d') : null;
+  const auroraDots = [];
+  const orbitDots = [];
+  const orbitSegments = 256;
+  const orbitEdge = new Float32Array(orbitSegments);
+  const fullTurn = Math.PI * 2;
+  const orbitSize = 480;
+  const aperture = 100;
+  let footerPhase = 0;
 
-  function orbitShape(u, v) {
-    const x = (u - 0.5) / 0.41;
-    const y = (v - 0.64) / 0.32;
-    const radius = Math.hypot(x, y);
-    const rings = Math.exp(-Math.pow((radius - 0.92) / 0.065, 2)) * 0.78
-      + Math.exp(-Math.pow((radius - 0.69) / 0.04, 2)) * 0.37
-      + Math.exp(-Math.pow((radius - 1.16) / 0.025, 2)) * 0.28;
-    const nucleus = Math.exp(-x * x * 45 - y * y * 45) * 0.68;
-    return { rings, nucleus, angle: Math.atan2(y, x) };
+  function initializeOrbit() {
+    // Offset alternate rows to form a 45-degree halftone screen.
+    const pitch = 7;
+    for (let row = 0; row * pitch / 2 < orbitSize; row++) {
+      const y = row * pitch / 2 - orbitSize / 2;
+      for (let x = (row % 2) * pitch / 2 - orbitSize / 2; x < orbitSize / 2; x += pitch) {
+        const distance = Math.hypot(x, y);
+        if (distance < aperture - pitch || distance > orbitSize / 2) continue;
+        const angle = (Math.atan2(y, x) / fullTurn + 1) % 1;
+        const segment = angle * orbitSegments;
+        const index = Math.floor(segment);
+        orbitDots.push({ x, y, distance, index, next: (index + 1) % orbitSegments, mix: segment - index });
+      }
+    }
   }
 
-  const orbitResult = { density: 0, tone: 0 };
-  function orbitTone(shape, phase) {
-    const light = 0.45 + 0.55 * (0.5 + 0.5 * Math.cos(shape.angle + 1.1 + phase));
-    const density = Math.min(0.95, shape.rings * light + shape.nucleus);
-    orbitResult.density = density;
-    orbitResult.tone = light > 0.84 ? 2 : light > 0.57 ? 1 : 0;
-    return orbitResult;
+  function orbitLobe(angle, peak, sharpness) {
+    return Math.exp((Math.cos(angle - peak) - 1) * sharpness);
+  }
+
+  function drawOrbit() {
+    const scale = footerCanvas.width / orbitSize;
+    const center = footerCanvas.width / 2;
+    footerContext.setTransform(scale, 0, 0, scale, center, center);
+    footerContext.fillStyle = root.dataset.theme === 'light' ? '#fffafb' : '#eee6ff';
+    const drift = Math.sin(footerPhase * 2);
+    for (let i = 0; i < orbitSegments; i++) {
+      const angle = i * fullTurn / orbitSegments - footerPhase;
+      orbitEdge[i] = 112 + 4 * Math.cos(3 * angle + footerPhase)
+        + 62 * orbitLobe(angle, 3.25 + .12 * drift, 78)
+        + 66 * orbitLobe(angle, 3.93 - .18 * drift, 32)
+        + (42 + 8 * drift) * orbitLobe(angle, .89 + .12 * drift, 13)
+        + 13 * orbitLobe(angle, 6.02, 30);
+    }
+
+    footerContext.beginPath();
+    for (const dot of orbitDots) {
+      const edge = orbitEdge[dot.index] + (orbitEdge[dot.next] - orbitEdge[dot.index]) * dot.mix;
+      const falloff = Math.max(0, 1 - Math.max(0, dot.distance - edge) / 72);
+      const radius = 3.65 * Math.pow(falloff, 1.65);
+      if (radius < .12) continue;
+      footerContext.moveTo(dot.x + radius, dot.y);
+      footerContext.arc(dot.x, dot.y, radius, 0, fullTurn);
+    }
+    footerContext.fill();
+    footerContext.globalCompositeOperation = 'destination-out';
+    footerContext.beginPath();
+    footerContext.arc(0, 0, aperture, 0, fullTurn);
+    footerContext.fill();
+    footerContext.globalCompositeOperation = 'source-over';
+    footerContext.resetTransform();
+  }
+
+  const blackHoleWidth = 512;
+  const blackHoleHeight = 144;
+  const shadowRadius = 81;
+  const blackHoleSectors = 24;
+  const blackHolePaths = [];
+  let footerPalette;
+
+  function initializeBlackHole() {
+    const scale = 3;
+    footerCanvas.width = blackHoleWidth * scale;
+    footerCanvas.height = blackHoleHeight * scale;
+    for (let i = 0; i < blackHoleSectors; i++) {
+      blackHolePaths.push([new Path2D(), new Path2D(), new Path2D()]);
+    }
+
+    const pitch = 3.7;
+    const rowHeight = pitch * Math.sqrt(3) / 2;
+    for (let row = 0; row * rowHeight < blackHoleHeight; row++) {
+      const y = -row * rowHeight;
+      for (let col = 0; col * pitch < blackHoleWidth; col++) {
+        const x = (col + (row % 2) / 2) * pitch - blackHoleWidth / 2;
+        const radius = Math.hypot(x, y);
+        if (radius < shadowRadius) continue;
+        const rimDistance = (radius - shadowRadius - 5) / 8;
+        const haloDistance = (radius - shadowRadius - 19) / 17;
+        const rim = Math.exp(-(rimDistance ** 2));
+        const halo = Math.exp(-(haloDistance ** 2));
+        const diskRadius = Math.hypot(x / 223, y / 24);
+        const diskEdge = Math.max(0, Math.min(1, (1.10 - diskRadius) / .15));
+        const disk = diskEdge * Math.exp(-(((diskRadius - .76) / .27) ** 2));
+        const density = Math.min(1, rim + .48 * halo + .94 * disk);
+        const threshold = (matrix[row % 4][col % 4] + .5) / 16;
+        if (density < .07 + .36 * threshold) continue;
+        const dotRadius = pitch * (.19 + .31 * density - .06 * threshold);
+        const angle = (Math.atan2(y, x) + fullTurn) % fullTurn;
+        const sector = Math.floor(angle / fullTurn * blackHoleSectors);
+        const tone = density > .77 ? 2 : density > .42 ? 1 : 0;
+        const path = blackHolePaths[sector][tone];
+        path.moveTo(x + dotRadius, y);
+        path.arc(x, y, dotRadius, 0, fullTurn);
+      }
+    }
+  }
+
+  function drawBlackHole() {
+    const scale = footerCanvas.width / blackHoleWidth;
+    footerContext.save();
+    footerContext.setTransform(scale, 0, 0, scale, footerCanvas.width / 2, footerCanvas.height);
+    footerContext.fillStyle = '#100d17';
+    footerContext.beginPath();
+    footerContext.arc(0, 0, shadowRadius, Math.PI, fullTurn);
+    footerContext.fill();
+    blackHolePaths.forEach((paths, sector) => {
+      const angle = (sector + .5) * fullTurn / blackHoleSectors;
+      footerContext.globalAlpha = .82 + .18 * Math.cos(angle + 1.1 + footerPhase);
+      paths.forEach((path, tone) => {
+        footerContext.fillStyle = footerPalette[tone];
+        footerContext.fill(path);
+      });
+    });
+    footerContext.restore();
   }
 
   function auroraField(u, v) {
@@ -542,47 +648,31 @@
     return { density, tone: folds > 0.88 ? 2 : folds > 0.5 ? 1 : 0 };
   }
 
-  function footerCells() {
-    if (footerFields.has(selectedFooter)) return footerFields.get(selectedFooter);
-    const width = footerCanvas.width;
-    const height = footerCanvas.height;
-    const cells = [];
-    for (let y = 0; y < height; y += 3) {
-      for (let x = 0; x < width; x += 3) {
+  function initializeAurora() {
+    for (let y = 0; y < footerCanvas.height; y += 3) {
+      for (let x = 0; x < footerCanvas.width; x += 3) {
         const threshold = (matrix[(y / 3) % 4][(x / 3) % 4] + 0.5) / 16;
-        if (selectedFooter === 'orbit') {
-          const shape = orbitShape(x / width, y / height);
-          if (Math.min(0.95, shape.rings + shape.nucleus) > threshold) cells.push({ x, y, threshold, ...shape });
-        } else {
-          const field = auroraField(x / width, y / height);
-          if (field.density > threshold) cells.push({ x, y, threshold, ...field });
-        }
+        const field = auroraField(x / footerCanvas.width, y / footerCanvas.height);
+        if (field.density > threshold) auroraDots.push({ x, y, tone: field.tone });
       }
     }
-    footerFields.set(selectedFooter, cells);
-    return cells;
   }
 
-  let footerPhase = 0;
-  let footerDots;
-  const footerToneCounts = new Uint32Array(3);
   function drawFooter() {
     if (!footerInitialized) return;
-    const colors = footerStyles[selectedFooter][root.dataset.theme === 'light' ? 'light' : 'dark'];
-    const dots = footerDots;
-    footerToneCounts.fill(0);
-    footerCells().forEach(cell => {
-      const field = selectedFooter === 'orbit' ? orbitTone(cell, footerPhase) : cell;
-      if (field.density > cell.threshold) {
-        dots[field.tone][footerToneCounts[field.tone]++] = cell.x;
-        dots[field.tone][footerToneCounts[field.tone]++] = cell.y;
-      }
-    });
     footerContext.clearRect(0, 0, footerCanvas.width, footerCanvas.height);
-    dots.forEach((tone, index) => {
-      footerContext.fillStyle = colors[index];
-      for (let i = 0; i < footerToneCounts[index]; i += 2) footerContext.fillRect(tone[i], tone[i + 1], 2, 2);
-    });
+    if (selectedFooter === 'orbit') {
+      drawOrbit();
+      return;
+    }
+    if (selectedFooter === 'black-hole') {
+      drawBlackHole();
+      return;
+    }
+    for (const dot of auroraDots) {
+      footerContext.fillStyle = footerPalette[dot.tone];
+      footerContext.fillRect(dot.x, dot.y, 2, 2);
+    }
   }
 
   const earned = new Set();
@@ -596,9 +686,10 @@
   const chime = document.querySelector('#escape-chime');
   const artLabel = footer.querySelector('.footer-art-label');
   const spinControl = footer.querySelector('.footer-artwork');
-  if (selectedFooter !== 'orbit') {
+  if (selectedFooter === 'aurora') {
     spinControl.disabled = true;
     spinControl.setAttribute('aria-hidden', 'true');
+    artLabel.textContent = 'Aurora';
   }
 
   function showNextAchievement() {
@@ -624,7 +715,7 @@
     earned.add(id);
     notificationQueue.push(id);
     if (notificationQueue.length === 1) showNextAchievement();
-    if (id === 'escape') {
+    if (id === 'escape' && canSpinFooter) {
       artLabel.textContent = '✦ Escape Velocity';
       footer.classList.add('star-escaping');
       setTimeout(() => footer.classList.remove('star-escaping'), 5500);
@@ -642,7 +733,7 @@
     cancelAnimationFrame(footerSpin.frame);
     footerSpin.frame = 0;
     footerSpin.previous = 0;
-    if (footerInitialized && footerVisible && !document.hidden && !reducedMotion.matches && footerSpin.boost > 0) {
+    if (footerInitialized && footerVisible && !document.hidden && !reducedMotion.matches && canSpinFooter) {
       footerSpin.frame = requestAnimationFrame(stepFooterSpin);
     }
   }
@@ -651,39 +742,52 @@
   function stepFooterSpin(time) {
     footerSpin.frame = 0;
     if (!footerVisible || document.hidden || reducedMotion.matches) return;
-    const elapsed = footerSpin.previous ? Math.min((time - footerSpin.previous) / 1000, 0.05) : 0;
-    footerSpin.previous = time;
-    footerPhase = (footerPhase + footerSpin.boost * footerTurnPerBoost * elapsed) % (Math.PI * 2);
-    footerSpin.boost *= Math.exp(-footerSpinDecay * elapsed);
-    const settled = footerSpin.boost < 0.02;
-    if (settled) footerSpin.boost = 0;
-    footerCanvas.getAnimations().forEach(animation => { animation.playbackRate = 1 + footerSpin.boost; });
-    if (settled) footer.style.removeProperty('--footer-flare');
-    else footer.style.setProperty('--footer-flare', Math.min(1, footerSpin.boost / 12).toFixed(3));
-    drawFooter();
-    footerSpin.frame = settled ? 0 : requestAnimationFrame(stepFooterSpin);
+    const delta = time - footerSpin.previous;
+    if (!footerSpin.previous || delta >= 1000 / 30) {
+      const elapsed = footerSpin.previous ? Math.min(delta / 1000, .1) : 0;
+      footerSpin.previous = time;
+      footerPhase = (footerPhase + (.16 + footerSpin.boost * footerTurnPerBoost) * elapsed) % fullTurn;
+      footerSpin.boost *= Math.exp(-footerSpinDecay * elapsed);
+      if (footerSpin.boost < .02) footerSpin.boost = 0;
+      drawFooter();
+    }
+    footerSpin.frame = requestAnimationFrame(stepFooterSpin);
   }
   footer.addEventListener('click', event => {
     const control = event.target.closest('a, button');
-    if (control && control !== spinControl) return;
+    if (!canSpinFooter || (control && control !== spinControl)) return;
     if (reducedMotion.matches) {
       const now = performance.now();
       footerSpin.boost *= Math.exp(-footerSpinDecay * (now - lastReducedMotionClick) / 1000);
       lastReducedMotionClick = now;
     }
     footerSpin.boost = Math.min(footerSpin.boost + footerSpinPerClick, footerSpinCeiling);
-    if (selectedFooter === 'orbit' && footerSpin.boost === footerSpinCeiling) unlockAchievement('escape');
+    if (footerSpin.boost === footerSpinCeiling) unlockAchievement('escape');
     syncFooterSpin();
   });
 
   function initializeFooter() {
-    if (footerInitialized) return;
-    const capacity = footerCells().length * 2;
-    footerDots = Array.from({ length: 3 }, () => new Float32Array(capacity));
+    if (footerInitialized || !footerContext) return;
+    if (selectedFooter === 'orbit') initializeOrbit();
+    else if (selectedFooter === 'black-hole') initializeBlackHole();
+    else initializeAurora();
     footerInitialized = true;
-    drawFooter();
+    if (selectedFooter === 'orbit') {
+      const resizeOrbit = () => {
+        const size = Math.max(1, Math.round(footerCanvas.clientWidth * Math.min(devicePixelRatio, 2)));
+        if (footerCanvas.width === size && footerCanvas.height === size) return;
+        footerCanvas.width = size;
+        footerCanvas.height = size;
+        drawFooter();
+      };
+      resizeOrbit();
+      new ResizeObserver(resizeOrbit).observe(footerCanvas);
+    } else {
+      drawFooter();
+    }
     syncFooterSpin();
   }
+  syncTheme();
   if ('IntersectionObserver' in window) {
     const artworkObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -694,14 +798,11 @@
       }
     }, { rootMargin: '600px' });
     artworkObserver.observe(canvas);
-    artworkObserver.observe(footer);
+    if (hasFooterCanvas) artworkObserver.observe(footer);
   } else {
     initializeDither();
-    initializeFooter();
+    if (hasFooterCanvas) initializeFooter();
   }
 
-  footer.dataset.footerStyle = selectedFooter;
-  artLabel.textContent = footerStyles[selectedFooter].label ?? '';
-  syncTheme();
   syncDitherAnimation();
 })();
