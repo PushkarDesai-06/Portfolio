@@ -148,6 +148,8 @@
     commandTheme.textContent = themeToggle.title;
     document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
     drawDither();
+    const theme = getComputedStyle(footer);
+    footerPalette = ['--art-glow', '--art-dots', '--accent'].map(token => theme.getPropertyValue(token).trim());
     drawFooter();
   }
   function applyNextTheme() {
@@ -467,9 +469,22 @@
       .observe(document.querySelector('.desk'));
   }
   const footer = document.querySelector('#site-footer');
+  const selectedFooter = ['orbit', 'aurora', 'halftone', 'black-hole'].includes(content.footerStyle) ? content.footerStyle : 'plain';
+  const canSpinFooter = selectedFooter === 'black-hole' || selectedFooter === 'orbit';
+  const hasFooterCanvas = canSpinFooter || selectedFooter === 'aurora';
+  footer.dataset.footerStyle = selectedFooter;
+  if (hasFooterCanvas) {
+    const template = footer.querySelector('#footer-scene-template');
+    template.replaceWith(template.content);
+  }
+  if (selectedFooter === 'halftone') {
+    footer.querySelector('.footer-feature').prepend(footer.querySelector('.footer-signature'));
+    footer.querySelector('.footer-links').prepend(footer.querySelector('.footer-hello'));
+    footer.prepend(footer.querySelector('.footer-signoff'));
+  }
   let footerVisible = !('IntersectionObserver' in window);
   let footerInitialized = false;
-  if ('IntersectionObserver' in window) {
+  if (hasFooterCanvas && 'IntersectionObserver' in window) {
     const footerObserver = new IntersectionObserver(entries => {
       footerVisible = entries[0].isIntersecting;
       root.classList.toggle('footer-in-view', footerVisible);
@@ -498,12 +513,7 @@
   syncBottomBlur();
 
   const footerCanvas = document.querySelector('#footer-dither');
-  const footerContext = footerCanvas.getContext('2d');
-  const selectedFooter = content.footerStyle === 'aurora' ? 'aurora' : 'orbit';
-  const auroraColors = {
-    dark: ['#133b35', '#347a6c', '#9dd8bc'],
-    light: ['#c4ddd1', '#76a692', '#3c7563']
-  };
+  const footerContext = hasFooterCanvas ? footerCanvas.getContext('2d') : null;
   const auroraDots = [];
   const orbitDots = [];
   const orbitSegments = 256;
@@ -566,6 +576,69 @@
     footerContext.resetTransform();
   }
 
+  const blackHoleWidth = 512;
+  const blackHoleHeight = 144;
+  const shadowRadius = 81;
+  const blackHoleSectors = 24;
+  const blackHolePaths = [];
+  let footerPalette;
+
+  function initializeBlackHole() {
+    const scale = 3;
+    footerCanvas.width = blackHoleWidth * scale;
+    footerCanvas.height = blackHoleHeight * scale;
+    for (let i = 0; i < blackHoleSectors; i++) {
+      blackHolePaths.push([new Path2D(), new Path2D(), new Path2D()]);
+    }
+
+    const pitch = 3.7;
+    const rowHeight = pitch * Math.sqrt(3) / 2;
+    for (let row = 0; row * rowHeight < blackHoleHeight; row++) {
+      const y = -row * rowHeight;
+      for (let col = 0; col * pitch < blackHoleWidth; col++) {
+        const x = (col + (row % 2) / 2) * pitch - blackHoleWidth / 2;
+        const radius = Math.hypot(x, y);
+        if (radius < shadowRadius) continue;
+        const rimDistance = (radius - shadowRadius - 5) / 8;
+        const haloDistance = (radius - shadowRadius - 19) / 17;
+        const rim = Math.exp(-(rimDistance ** 2));
+        const halo = Math.exp(-(haloDistance ** 2));
+        const diskRadius = Math.hypot(x / 223, y / 24);
+        const diskEdge = Math.max(0, Math.min(1, (1.10 - diskRadius) / .15));
+        const disk = diskEdge * Math.exp(-(((diskRadius - .76) / .27) ** 2));
+        const density = Math.min(1, rim + .48 * halo + .94 * disk);
+        const threshold = (matrix[row % 4][col % 4] + .5) / 16;
+        if (density < .07 + .36 * threshold) continue;
+        const dotRadius = pitch * (.19 + .31 * density - .06 * threshold);
+        const angle = (Math.atan2(y, x) + fullTurn) % fullTurn;
+        const sector = Math.floor(angle / fullTurn * blackHoleSectors);
+        const tone = density > .77 ? 2 : density > .42 ? 1 : 0;
+        const path = blackHolePaths[sector][tone];
+        path.moveTo(x + dotRadius, y);
+        path.arc(x, y, dotRadius, 0, fullTurn);
+      }
+    }
+  }
+
+  function drawBlackHole() {
+    const scale = footerCanvas.width / blackHoleWidth;
+    footerContext.save();
+    footerContext.setTransform(scale, 0, 0, scale, footerCanvas.width / 2, footerCanvas.height);
+    footerContext.fillStyle = '#100d17';
+    footerContext.beginPath();
+    footerContext.arc(0, 0, shadowRadius, Math.PI, fullTurn);
+    footerContext.fill();
+    blackHolePaths.forEach((paths, sector) => {
+      const angle = (sector + .5) * fullTurn / blackHoleSectors;
+      footerContext.globalAlpha = .82 + .18 * Math.cos(angle + 1.1 + footerPhase);
+      paths.forEach((path, tone) => {
+        footerContext.fillStyle = footerPalette[tone];
+        footerContext.fill(path);
+      });
+    });
+    footerContext.restore();
+  }
+
   function auroraField(u, v) {
     const center = 0.29 + 0.075 * Math.sin(v * 7) + 0.025 * Math.sin(v * 16);
     const envelope = Math.exp(-Math.pow((u - center) / 0.23, 2));
@@ -592,9 +665,12 @@
       drawOrbit();
       return;
     }
-    const colors = auroraColors[root.dataset.theme === 'light' ? 'light' : 'dark'];
+    if (selectedFooter === 'black-hole') {
+      drawBlackHole();
+      return;
+    }
     for (const dot of auroraDots) {
-      footerContext.fillStyle = colors[dot.tone];
+      footerContext.fillStyle = footerPalette[dot.tone];
       footerContext.fillRect(dot.x, dot.y, 2, 2);
     }
   }
@@ -610,9 +686,10 @@
   const chime = document.querySelector('#escape-chime');
   const artLabel = footer.querySelector('.footer-art-label');
   const spinControl = footer.querySelector('.footer-artwork');
-  if (selectedFooter !== 'orbit') {
+  if (selectedFooter === 'aurora') {
     spinControl.disabled = true;
     spinControl.setAttribute('aria-hidden', 'true');
+    artLabel.textContent = 'Aurora';
   }
 
   function showNextAchievement() {
@@ -638,7 +715,7 @@
     earned.add(id);
     notificationQueue.push(id);
     if (notificationQueue.length === 1) showNextAchievement();
-    if (id === 'escape') {
+    if (id === 'escape' && canSpinFooter) {
       artLabel.textContent = '✦ Escape Velocity';
       footer.classList.add('star-escaping');
       setTimeout(() => footer.classList.remove('star-escaping'), 5500);
@@ -656,7 +733,7 @@
     cancelAnimationFrame(footerSpin.frame);
     footerSpin.frame = 0;
     footerSpin.previous = 0;
-    if (footerInitialized && footerVisible && !document.hidden && !reducedMotion.matches && selectedFooter === 'orbit') {
+    if (footerInitialized && footerVisible && !document.hidden && !reducedMotion.matches && canSpinFooter) {
       footerSpin.frame = requestAnimationFrame(stepFooterSpin);
     }
   }
@@ -678,7 +755,7 @@
   }
   footer.addEventListener('click', event => {
     const control = event.target.closest('a, button');
-    if (selectedFooter !== 'orbit' || (control && control !== spinControl)) return;
+    if (!canSpinFooter || (control && control !== spinControl)) return;
     if (reducedMotion.matches) {
       const now = performance.now();
       footerSpin.boost *= Math.exp(-footerSpinDecay * (now - lastReducedMotionClick) / 1000);
@@ -692,6 +769,7 @@
   function initializeFooter() {
     if (footerInitialized || !footerContext) return;
     if (selectedFooter === 'orbit') initializeOrbit();
+    else if (selectedFooter === 'black-hole') initializeBlackHole();
     else initializeAurora();
     footerInitialized = true;
     if (selectedFooter === 'orbit') {
@@ -709,6 +787,7 @@
     }
     syncFooterSpin();
   }
+  syncTheme();
   if ('IntersectionObserver' in window) {
     const artworkObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -719,14 +798,11 @@
       }
     }, { rootMargin: '600px' });
     artworkObserver.observe(canvas);
-    artworkObserver.observe(footer);
+    if (hasFooterCanvas) artworkObserver.observe(footer);
   } else {
     initializeDither();
-    initializeFooter();
+    if (hasFooterCanvas) initializeFooter();
   }
 
-  footer.dataset.footerStyle = selectedFooter;
-  artLabel.textContent = selectedFooter === 'aurora' ? 'Aurora' : '';
-  syncTheme();
   syncDitherAnimation();
 })();
