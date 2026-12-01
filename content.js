@@ -3,6 +3,7 @@ window.portfolioContent = {
   fullName: 'Pushkar Jitendra Desai',
   initials: 'pd',
   footerStyle: 'plain',
+  repoStatsPlacement: 'art',
   role: 'Systems, software & a feel for design',
   headline: 'Backend · Linux · Web · Design',
   intro: 'I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.',
@@ -53,6 +54,7 @@ window.portfolioContent = {
       problem: 'The Kreo Hive 65 had no Linux lighting support. The task was to understand its HID reports well enough to control it from Linux.',
       approach: 'Built on an existing SignalRGB plugin for the Portronics Hydra 10, which uses the same SinoWealth MCU. Verified the HID report descriptors with usbmon packet sniffing, then implemented the Linux control path.',
       decision: 'Reuse the same-MCU protocol work and verify the device behaviour directly. Keep installation small, with per-key addressing and PipeWire/PulseAudio reactive modes.',
+      repo: { slug: 'PushkarDesai-06/Kreo-Hive65-Rgb-Linux', stars: 40, forks: 4 },
       links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux' }]
     },
     {

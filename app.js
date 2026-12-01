@@ -7,6 +7,8 @@
     email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
     github: '<path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.3 4.3 0 0 0-.1-3.4S17.4 3.3 15 5a11 11 0 0 0-6 0C6.6 3.3 5.6 3.6 5.6 3.6A4.3 4.3 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.4c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 19v3"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7m0-10v.01M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>',
+    star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/>',
+    fork: '<circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="12" cy="18.5" r="2.5"/><path d="M6 8v1.5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8m-6 3.5V16"/>'
   };
   const svgIcon = name => name === 'x' ? '<img class="x-brand-icon" src="assets/brand/x-logo.svg" width="16" height="16" alt="" aria-hidden="true">' : `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.layers}</svg>`;
   const stickerKeys = new Set(['kreo', 'typeahead', 'learnpath', 'http', 'traffic', 'wispr', 'browser-agent', 'database', 'tools']);
@@ -191,12 +193,75 @@
     links.append(...project.links.map(item => {
       const link = document.createElement('a');
       link.href = publicLink(item.url);
-      link.textContent = item.label;
+      const label = document.createElement('span');
+      label.className = 'project-link-label';
+      label.textContent = item.label;
+      link.append(label);
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       return link;
     }));
+    if (project.repo) {
+      if (showsRepoStats('status')) panel.querySelector('.project-status').append(createRepoStats(project.repo, 'status'));
+      const sourceLink = links.querySelector(`a[href^="https://github.com/${project.repo.slug}"]`);
+      if (sourceLink && showsRepoStats('link')) sourceLink.append(createRepoStats(project.repo, 'link'));
+    }
     return panel;
+  }
+
+  const repoStatsPlacement = new URLSearchParams(location.search).get('stats') || content.repoStatsPlacement;
+  const showsRepoStats = placement => repoStatsPlacement === 'all' || repoStatsPlacement === placement;
+  const compactCount = new Intl.NumberFormat('en', { notation: 'compact' });
+  const repoNouns = { stars: ['star', 'stars'], forks: ['fork', 'forks'] };
+
+  function setRepoCount(stat, count) {
+    const [singular, plural] = repoNouns[stat.dataset.repoCount];
+    stat.querySelector('.repo-count').textContent = compactCount.format(count);
+    stat.querySelector('.repo-noun').textContent = ` ${count === 1 ? singular : plural}`;
+  }
+
+  function createRepoStats(repo, placement) {
+    const stats = document.createElement('span');
+    stats.className = 'repo-stats';
+    stats.dataset.repo = repo.slug;
+    stats.dataset.statsPlacement = placement;
+    for (const [key, icon] of [['stars', 'star'], ['forks', 'fork']]) {
+      const stat = document.createElement('span');
+      stat.className = 'repo-stat';
+      stat.dataset.repoCount = key;
+      stat.innerHTML = `${svgIcon(icon)}<span class="repo-count"></span><span class="repo-noun"></span>`;
+      setRepoCount(stat, repo[key]);
+      stats.append(stat);
+    }
+    return stats;
+  }
+
+  const repoStatsMaxAge = 6 * 60 * 60 * 1000;
+  async function loadRepoCounts(slug) {
+    const cacheKey = `repo-stats:${slug}`;
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey));
+      if (cached && Date.now() - cached.at < repoStatsMaxAge) return cached;
+    } catch {}
+    try {
+      const response = await fetch(`https://api.github.com/repos/${slug}`, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!response.ok) return null;
+      const { stargazers_count: stars, forks_count: forks } = await response.json();
+      const counts = { stars, forks, at: Date.now() };
+      try { localStorage.setItem(cacheKey, JSON.stringify(counts)); } catch {}
+      return counts;
+    } catch { return null; }
+  }
+
+  async function refreshRepoStats() {
+    for (const { repo } of content.projects.filter(project => project.repo)) {
+      const counts = await loadRepoCounts(repo.slug);
+      if (!counts) continue;
+      document.querySelectorAll(`.repo-stats[data-repo="${repo.slug}"] .repo-stat`).forEach(stat => {
+        const count = counts[stat.dataset.repoCount];
+        if (Number.isFinite(count)) setRepoCount(stat, count);
+      });
+    }
   }
 
   const projectList = document.querySelector('#project-list');
@@ -299,6 +364,10 @@
       }
       button.querySelector('.project-text').append(flow);
     }
+    if (project.repo) {
+      if (showsRepoStats('eyebrow')) button.querySelector('.project-type').append(createRepoStats(project.repo, 'eyebrow'));
+      if (showsRepoStats('art')) image.append(createRepoStats(project.repo, 'art'));
+    }
     const panel = createProjectDetails(project);
     panel.id = `project-details-${project.id}`;
     panel.setAttribute('aria-labelledby', name.id);
@@ -330,6 +399,8 @@
     entry.append(heading, panel);
     return entry;
   }));
+
+  refreshRepoStats();
 
   const commandDialog = document.querySelector('#command-dialog');
   const showCommands = () => {

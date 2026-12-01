@@ -537,6 +537,72 @@ a.no-script { text-decoration: underline; }
   font-weight: 600;
 }
 .project-links a:hover, .footer-hello:hover { color: var(--ink); }
+
+.repo-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--muted);
+  font: 400 .75rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.repo-stat { display: inline-flex; align-items: center; gap: .28rem; }
+.repo-stats svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.repo-stat[data-repo-count=stars] svg { color: var(--accent); fill: var(--accent-soft); }
+.repo-stats:not([data-stats-placement=status]) .repo-noun {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.repo-stats[data-stats-placement=eyebrow] {
+  margin-inline-start: .7rem;
+  padding-inline-start: .7rem;
+  border-inline-start: 1px solid var(--border);
+  vertical-align: -.08em;
+}
+.repo-stats[data-stats-placement=art] {
+  position: absolute;
+  right: 6%;
+  bottom: 9%;
+  padding: .4rem .55rem;
+  gap: .55rem;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 var(--border);
+  color: var(--ink);
+  font-size: .6875rem;
+  rotate: 4deg;
+  transition: rotate .3s cubic-bezier(.2,.8,.2,1), translate .3s cubic-bezier(.2,.8,.2,1);
+}
+.project-row:hover .repo-stats[data-stats-placement=art] { rotate: -2deg; translate: 0 -2px; }
+.repo-stats[data-stats-placement=status] { display: inline; color: inherit; font: inherit; }
+.repo-stats[data-stats-placement=status] svg { display: none; }
+.repo-stats[data-stats-placement=status] .repo-stat { display: inline; }
+.repo-stats[data-stats-placement=status] .repo-stat::before { content: ' · '; white-space: pre; }
+.project-links a:has(.repo-stats) { text-decoration: none; }
+.project-links a:has(.repo-stats) .project-link-label { text-decoration: underline; text-underline-offset: .24em; }
+.repo-stats[data-stats-placement=link] {
+  margin-inline-start: .65rem;
+  padding: .32rem .55rem;
+  border: 1px solid var(--soft-border);
+  border-radius: 999px;
+  transition: border-color .18s, color .18s;
+}
+.project-links a:hover .repo-stats[data-stats-placement=link] { border-color: var(--border); color: var(--ink); }
 .diagram { margin-block: 1.2rem; padding: clamp(.9rem, 3vw, 1.4rem); background: var(--art-paper); }
 .project-details h4 {
   margin: 0;
