@@ -7,7 +7,7 @@ import { injectSiteUrl } from './site-url.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = Number(process.env.PORT || 4173);
 const host = process.env.HOST || '127.0.0.1';
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.md': 'text/markdown; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 
 createServer(async (request, response) => {
   try {
@@ -26,7 +26,7 @@ createServer(async (request, response) => {
       return;
     }
     const contents = await readFile(file);
-    const body = extname(file) === '.html' ? injectSiteUrl(contents.toString('utf8')) : contents;
+    const body = ['.html', '.txt', '.xml'].includes(extname(file)) ? injectSiteUrl(contents.toString('utf8')) : contents;
     response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch {

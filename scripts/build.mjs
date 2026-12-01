@@ -9,9 +9,9 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const entry of await readdir(root, { withFileTypes: true })) {
   if (!entry.isFile()) continue;
-  if (entry.name.endsWith('.html')) {
-    const html = await readFile(join(root, entry.name), 'utf8');
-    await writeFile(join(output, entry.name), injectSiteUrl(html));
+  if (/\.(html|txt|xml)$/.test(entry.name)) {
+    const text = await readFile(join(root, entry.name), 'utf8');
+    await writeFile(join(output, entry.name), injectSiteUrl(text));
   } else if (/\.(css|js)$/.test(entry.name)) {
     await cp(join(root, entry.name), join(output, entry.name));
   }
