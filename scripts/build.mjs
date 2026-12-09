@@ -1,6 +1,7 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, extname, join } from 'node:path';
+import { transform } from 'esbuild';
 import { injectSiteUrl, siteUrl } from './site-url.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -12,7 +13,11 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   if (/\.(html|txt|xml)$/.test(entry.name)) {
     const text = await readFile(join(root, entry.name), 'utf8');
     await writeFile(join(output, entry.name), injectSiteUrl(text));
-  } else if (/\.(css|js)$/.test(entry.name)) {
+  } else if (entry.name.endsWith('.js')) {
+    const source = await readFile(join(root, entry.name), 'utf8');
+    const { code } = await transform(source, { minify: true, target: 'es2020', legalComments: 'none' });
+    await writeFile(join(output, entry.name), code);
+  } else if (entry.name.endsWith('.css')) {
     await cp(join(root, entry.name), join(output, entry.name));
   }
 }

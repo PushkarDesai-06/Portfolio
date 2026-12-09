@@ -2,7 +2,7 @@ window.portfolioContent = {
   name: 'Pushkar Desai',
   fullName: 'Pushkar Jitendra Desai',
   initials: 'pd',
-  footerStyle: 'plain',
+  footerStyle: 'portal',
   repoStatsPlacement: 'art',
   role: 'Systems, software & a feel for design',
   headline: 'Backend · Linux · Web · Design',
