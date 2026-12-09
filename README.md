@@ -32,10 +32,14 @@ The loading screen tracks the four interactive desk illustrations and offers a r
 - Four purple-accent generated stickers respond to activation through continuous damped-spring motion on the image. Repeated taps add momentum without resetting position, while the button and tooltip stay stationary. Hover and keyboard focus raise the active sticker so its description stays above its neighbors. A small star glitches once, with reduced-motion support.
 - Playground: tactile button with distinct synthesized press and release sounds, four dither forms, and a sliding focus/play selector. Sounds share a serial audio timeline with a 4 ms gap, so quick taps and repeated presses cannot overlap. Pointer, touch, keyboard, and assistive activation are supported. Pixel Plasma is the initial form, followed by torus, ribbon, and sphere. Plasma renders at 24 fps while visible and pauses for reduced motion, other forms, hidden tabs, and offscreen content.
 - Semantic navigation, skip link, visible focus, responsive layout, and reduced-motion styles.
-- The default `plain` footer opens with the centered signoff and email link. Optional artwork styles in `content.js` include `black-hole`, `aurora`, `orbit`, and `halftone`.
+- The default `portal` footer (`footer-portal.js`) is a CSS 3D block island with an obsidian portal and a cat. Hovering the frame picks up a flint and steel; two to four strikes light the portal, and holding the lit portal steps through to email. It renders only while visible and respects reduced motion. The “Say Hello” heading stays a plain email link. Other footer styles in `content.js` include `poster`, `plain`, `black-hole`, `aurora`, `orbit`, and `halftone`.
 - A 48 px bottom blur uses a smooth gradient mask and fades away whenever the footer enters the viewport, using IntersectionObserver.
 
 ## Artwork
+
+The built-in image generator created `assets/footer-garden.webp` with this prompt.
+
+> Use case: photorealistic-natural. Create a wide, edge-to-edge photograph for an editorial personal portfolio footer. A wooded garden at the edge of dusk just as golden light spills through the trees, illuminating a path and patches of flowers. Use fern and moss greens, honey and amber rays, rose and magenta wildflowers, and cool violet shadows, with quiet dark teal depth behind. The composition should feel like a softly grainy, fine-art film print with real foliage, light mist and subtle print texture. Keep the foreground layered but calm. Carry midtone color and discernible texture across the upper third so it reads when seen through large serif letter shapes. Put a warm pool of light through the middle and slightly right, with rich moss and scattered flowers in the lower half that will read when cropped into a wide horizontal strip and also when cropped around the center on mobile. Landscape frame, roughly 2:1, one continuous scene. No people, objects, typography, graphics, borders, or watermarks.
 
 The built-in image generator created `assets/footer-alpine.webp` with this prompt.
 

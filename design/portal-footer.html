@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Footer Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#08090b;--surface:#0d0e11;--raised:#141519;--ink:#ececef;--muted:#a0a1ac;--quiet:#858792;--border:#2a2c34;--soft-border:#202229;--accent:#bcaadd;--sans:'DM Sans',Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--floor-shadow:.55}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f7f5;--surface:#f0f0ee;--raised:#fff;--ink:#27282d;--muted:#62646d;--quiet:#6d6f79;--border:#cfd0d5;--soft-border:#dedfe3;--accent:#795997;--floor-shadow:.3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+
+.page{min-height:100vh;display:flex;flex-direction:column;transform-origin:50% 60%}
+.intro{max-width:64rem;width:100%;margin:0 auto;padding:48px 32px 32px}
+.intro p{margin:0;color:var(--muted);font-size:14px;max-width:46ch}
+.intro .kicker{font:11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin-bottom:12px}
+
+.site-footer{margin-top:auto;border-top:1px solid var(--soft-border)}
+.footer-head{text-align:center;padding:40px 24px 0}
+.footer-head h2{margin:0;font:italic 400 clamp(2.4rem,7vw,4.6rem)/1 'Instrument Serif',Georgia,serif;letter-spacing:-.02em}
+.caption{min-height:1.6em;margin:10px 0 0;color:var(--muted);font-size:14px;transition:opacity .25s}
+.caption a{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+
+.stage{position:relative;height:clamp(430px,64vh,600px);overflow:hidden;isolation:isolate;touch-action:pan-y}
+.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fx-back{z-index:0}
+.world{position:absolute;inset:0;z-index:1;perspective:1400px;perspective-origin:50% 50%;pointer-events:none}
+.fx-front{z-index:2}
+
+.root{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;--lit:0}
+.group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.face{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden;image-rendering:pixelated;overflow:hidden}
+.face .glow{position:absolute;inset:0;opacity:calc(var(--lit) * var(--g,1))}
+.ground{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden;overflow:hidden}
+.ground>*{position:absolute;left:0;top:0}
+.shadow-wrap{inset:0;width:100%;height:100%}
+.shadow-wrap.near{opacity:.58;filter:blur(1.2px);-webkit-mask:linear-gradient(transparent 14%,#000 44%);mask:linear-gradient(transparent 14%,#000 44%)}
+.shadow-wrap.far{opacity:.4;filter:blur(4.5px);-webkit-mask:linear-gradient(#000 16%,transparent 46%);mask:linear-gradient(#000 16%,transparent 46%)}
+.frame-shadow{transform-origin:0 0;border-style:solid;border-color:#0b1330}
+.ao{background:radial-gradient(closest-side,rgb(6 8 22/.62),rgb(6 8 22/.22) 55%,transparent)}
+.ground-glow{background:radial-gradient(closest-side,rgb(190 110 255/.8),rgb(140 60 240/.3) 55%,transparent);opacity:var(--lit)}
+:root[data-theme=light] .ground-glow{background:radial-gradient(closest-side,rgb(168 72 255/.95),rgb(150 60 250/.5) 50%,transparent)}
+.tuft-spot{background:radial-gradient(closest-side,rgb(0 0 0/.32),transparent)}
+.tuft{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.tuft-blades{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;transform-origin:50% 100%;animation:tuft-sway var(--dur,3s) ease-in-out var(--delay,0s) infinite alternate}
+.tuft-tint{position:absolute;inset:0;background:rgb(150 55 255);mix-blend-mode:screen;-webkit-mask:var(--mask) 0 0/100% 100%;mask:var(--mask) 0 0/100% 100%;opacity:calc(var(--lit) * var(--g,0))}
+:root[data-theme=light] .tuft-tint{background:rgb(135 45 240)}
+@keyframes tuft-sway{from{transform:skewX(calc(var(--sway,5deg) * -1))}to{transform:skewX(var(--sway,5deg))}}
+@media (prefers-reduced-motion:reduce){.tuft-blades{animation:none}}
+.floor-shadow{position:absolute;left:0;top:0;transform-origin:0 0;background:radial-gradient(closest-side,rgb(0 0 0/var(--floor-shadow)),rgb(0 0 0/calc(var(--floor-shadow) * .35)) 60%,transparent);filter:blur(10px)}
+.floor-glow{position:absolute;left:0;top:0;transform-origin:0 0;background:radial-gradient(closest-side,rgb(160 80 255/.28),transparent);opacity:var(--lit)}
+.bloom{position:absolute;left:0;top:0;transform-origin:0 0;background:radial-gradient(closest-side,rgb(170 90 255/.34),rgb(150 60 255/.1) 55%,transparent);opacity:var(--lit);pointer-events:none}
+:root[data-theme=light] .bloom{background:radial-gradient(closest-side,rgb(150 70 240/.22),rgb(150 60 255/.06) 55%,transparent)}
+.portal-plane{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated;visibility:hidden}
+.portal-plane.on{visibility:visible}
+
+.hit{position:absolute;z-index:3;left:0;top:0;padding:0;border:0;background:none;border-radius:18px;cursor:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.hit.is-lit{cursor:pointer}
+.hit:focus-visible{outline:2px dashed var(--accent);outline-offset:-2px}
+.cat-hit{position:absolute;z-index:4;left:0;top:0;padding:0;border:0;background:none;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cat-hit:focus-visible{outline:2px dashed var(--accent);outline-offset:2px}
+.cat-overlay{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated;backface-visibility:hidden;pointer-events:none;background-size:100% 100%}
+.cat-overlay.lids{opacity:0}
+.cat-overlay.lids.closed{opacity:1}
+.cat-overlay.shine{opacity:calc(var(--lit) * .95)}
+.cat-shadow{background:radial-gradient(closest-side,rgb(6 8 22/.6),rgb(6 8 22/.2) 60%,transparent);filter:blur(1px)}
+
+.flint{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .12s;will-change:transform}
+.flint.show{opacity:1}
+.flint canvas{display:block;width:48px;height:48px;image-rendering:pixelated;transform-origin:25px 27px;filter:drop-shadow(2px 3px 0 rgb(0 0 0/.35))}
+.ring{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .15s;display:flex;align-items:center;gap:8px}
+.ring.show{opacity:1}
+.ring svg{width:44px;height:44px;margin:-22px 0 0 -22px;overflow:visible;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:rgb(190 140 255/.28);stroke-width:3}
+.ring .bar{fill:none;stroke:#c99bff;stroke-width:3;stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:113.1}
+.ring span{margin-top:-22px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:#e8d6ff;background:rgb(30 10 60/.75);padding:5px 8px;border-radius:6px;white-space:nowrap;transition:opacity .2s}
+
+.travel{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;opacity:0;image-rendering:pixelated}
+.toast{position:fixed;left:50%;bottom:28px;z-index:55;translate:-50% 20px;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border:1px solid var(--border);border-radius:10px;background:var(--raised);box-shadow:0 18px 50px rgb(0 0 0/.35);font-size:13px;color:var(--muted)}
+.toast.show{opacity:1;translate:-50% 0;pointer-events:auto}
+.toast b{color:var(--ink);font-weight:600}
+.toast button{border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer}
+
+.signoff{display:flex;justify-content:space-between;gap:16px;max-width:64rem;margin:0 auto;padding:18px 32px 28px;font-size:13px;color:var(--muted)}
+
+.tweaks{position:fixed;right:16px;top:16px;z-index:60;width:248px;font-size:12px;background:var(--raised);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px rgb(0 0 0/.25)}
+.tweaks summary{cursor:pointer;padding:10px 12px;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.tweaks .body{display:grid;gap:10px;padding:2px 12px 12px}
+.tweaks label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;color:var(--muted)}
+.tweaks label input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.tweaks output{font:11px var(--mono);color:var(--ink)}
+.tweaks .pair{display:flex;align-items:center;gap:6px}
+.tweaks input[type=number]{width:42px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--ink);font:11px var(--mono)}
+.tweaks .row{display:flex;flex-wrap:wrap;gap:6px}
+.tweaks .row button{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer}
+.tweaks .stat{margin:0;font:11px var(--mono);color:var(--quiet)}
+.tweaks .check{display:flex;gap:6px;justify-content:flex-start}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:700px){.tweaks{top:auto;bottom:12px;right:12px;width:min(248px,calc(100vw - 24px))}.intro{padding:32px 16px 24px}.signoff{padding-inline:16px;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="intro">
+    <div class="kicker">Prototype · footer portal</div>
+    <p>Hover the obsidian frame to pick up the flint and steel, strike it until it catches, then press and hold the lit portal to step through to email.</p>
+  </header>
+
+  <footer class="site-footer">
+    <div class="footer-head">
+      <h2>Say hello</h2>
+      <p class="caption" id="caption" aria-live="polite">An unlit portal. Maybe strike it?</p>
+    </div>
+    <div class="stage" id="stage">
+      <canvas class="fx fx-back" id="fx-back"></canvas>
+      <div class="world"><div class="root" id="root"></div></div>
+      <canvas class="fx fx-front" id="fx-front"></canvas>
+      <button class="hit" id="hit" type="button" aria-label="Unlit portal. Press Enter to strike the flint and steel." aria-describedby="caption"></button>
+      <button class="cat-hit" id="cat-hit" type="button" aria-label="Pet the cat"></button>
+    </div>
+    <div class="signoff"><span>Pushkar Desai</span><span>Bengaluru, IN</span></div>
+  </footer>
+</div>
+
+<div class="flint" id="flint" aria-hidden="true"><canvas width="16" height="16" id="flint-art"></canvas></div>
+<div class="ring" id="ring" aria-hidden="true">
+  <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle class="bar" id="ring-bar" cx="22" cy="22" r="18"/></svg>
+  <span id="ring-label">Hold to step through</span>
+</div>
+<canvas class="travel" id="travel" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"><span>Opening your mail app. Or write to <b>pushkarjdesai@gmail.com</b></span><button type="button" id="copy">Copy</button></div>
+
+<details class="tweaks" open>
+  <summary>Tweaks</summary>
+  <div class="body">
+    <label>Strikes needed <span class="pair"><input type="number" id="t-min" min="1" max="9" value="2"> to <input type="number" id="t-max" min="1" max="9" value="4"></span></label>
+    <label>Hold to enter <output id="o-hold">1.4s</output><input type="range" id="t-hold" min="600" max="3000" step="100" value="1400"></label>
+    <label>Swirl speed <output id="o-swirl">1.0×</output><input type="range" id="t-swirl" min="0.2" max="3" step="0.1" value="1"></label>
+    <label>Tilt follow <output id="o-tilt">14°</output><input type="range" id="t-tilt" min="0" max="30" step="1" value="14"></label>
+    <label>Block size <output id="o-block">44px</output><input type="range" id="t-block" min="22" max="56" step="2" value="44"></label>
+    <label class="check"><input type="checkbox" id="t-sound" checked> Sound effects</label>
+    <label class="check"><input type="checkbox" id="t-hum" checked> Portal hum</label>
+    <div class="row"><button type="button" id="t-reset">Reset</button><button type="button" id="t-light">Light now</button><button type="button" id="t-theme">Theme</button></div>
+    <p class="stat">strikes <b id="s-count">0</b> / <b id="s-need">?</b> · <span id="s-state">unlit</span></p>
+  </div>
+</details>
+
+<script>
+(() => {
+const EMAIL = 'pushkarjdesai@gmail.com'
+const PERSPECTIVE = 1400
+const params = new URLSearchParams(location.search)
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+const cfg = { minStrikes: 2, maxStrikes: 4, holdMs: 1400, swirl: 1, tilt: 14, block: 44, sound: true, hum: true }
+
+const $ = id => document.getElementById(id)
+const stage = $('stage'), root = $('root'), hit = $('hit'), caption = $('caption')
+const backCanvas = $('fx-back'), frontCanvas = $('fx-front')
+const bctx = backCanvas.getContext('2d'), fctx = frontCanvas.getContext('2d')
+const flintEl = $('flint'), flintArt = $('flint-art'), ring = $('ring'), ringBar = $('ring-bar'), ringLabel = $('ring-label')
+const travelCanvas = $('travel'), tctx = travelCanvas.getContext('2d')
+const toast = $('toast'), page = $('page')
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, t) => a + (b - a) * t
+const smooth = t => t * t * (3 - 2 * t)
+const rand = (a, b) => a + Math.random() * (b - a)
+const randInt = (a, b) => Math.floor(rand(a, b + 1))
+const pick = list => list[Math.floor(Math.random() * list.length)]
+
+function seeded(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6D2B79F5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/* ---------- procedural block textures ---------- */
+
+const TILE = 16
+const PALETTE = {
+  obsidian: ['#07050c', '#0c0815', '#120c1f', '#19112b'],
+  obsidianFleck: ['#2c1f4d', '#3f2c6e', '#5a4198'],
+  grass: ['#47732a', '#517f2f', '#5b8b35', '#66973b', '#72a343'],
+  dirt: ['#553822', '#63432a', '#714e32', '#7d5939', '#8a6542'],
+  stone: ['#5c5c61', '#68686d', '#747479', '#808085', '#8c8c91'],
+}
+
+function smoothField(r) {
+  const raw = Float32Array.from({ length: TILE * TILE }, r)
+  const out = new Float32Array(TILE * TILE)
+  for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+    let sum = 0, n = 0
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const xx = x + i, yy = y + j
+      if (xx < 0 || yy < 0 || xx >= TILE || yy >= TILE) continue
+      sum += raw[yy * TILE + xx]; n++
+    }
+    out[y * TILE + x] = sum / n * 0.7 + raw[y * TILE + x] * 0.3
+  }
+  let lo = Infinity, hi = -Infinity
+  for (const v of out) { lo = Math.min(lo, v); hi = Math.max(hi, v) }
+  return out.map(v => (v - lo) / (hi - lo || 1))
+}
+
+const shadeOf = (list, v) => list[Math.min(list.length - 1, Math.floor(v * list.length))]
+
+const OBSIDIAN_RAMP = ['#050309', '#0a0612', '#100a1c', '#171028', '#201637', '#2b1e48']
+
+function paintObsidian(ctx, ox, oy, r) {
+  const field = smoothField(r)
+  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(ox + x, oy + y, 1, 1) }
+  const facets = Array.from({ length: 4 + Math.floor(r() * 3) }, () => {
+    const angle = r() * Math.PI * 2
+    return { x: r() * TILE, y: r() * TILE, tilt: r() * 2 - 1, dx: Math.cos(angle), dy: Math.sin(angle) }
+  })
+  const cellAt = (x, y) => {
+    let d1 = Infinity, d2 = Infinity, best = facets[0]
+    for (const f of facets) {
+      const d = Math.hypot(x + 0.5 - f.x, y + 0.5 - f.y)
+      if (d < d1) { d2 = d1; d1 = d; best = f } else if (d < d2) d2 = d
+    }
+    return { f: best, edge: d2 - d1 }
+  }
+  const top = OBSIDIAN_RAMP.length - 1
+  for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+    const { f, edge } = cellAt(x, y)
+    const slope = ((x + 0.5 - f.x) * f.dx + (y + 0.5 - f.y) * f.dy) / TILE
+    let v = 1.6 + f.tilt * 1.5 + slope * 2.2 * f.tilt + (field[y * TILE + x] - 0.5) * 1.2
+    if (edge < 0.9) v = f.tilt > 0.15 ? v + 1.4 : 0
+    if (x === 0 || y === 0) v += 1.2
+    if (x === TILE - 1 || y === TILE - 1) v = Math.min(v, 0)
+    else if (x === TILE - 2 || y === TILE - 2) v -= 0.8
+    px(x, y, OBSIDIAN_RAMP[clamp(Math.round(v), 0, top)])
+  }
+  for (const f of facets) {
+    if (f.tilt < 0.35) continue
+    const gx = clamp(Math.round(f.x - f.dx * 2), 1, TILE - 3), gy = clamp(Math.round(f.y - f.dy * 2), 1, TILE - 3)
+    px(gx, gy, f.tilt > 0.75 ? '#9a86d6' : '#5e4a96')
+    if (f.tilt > 0.6) px(gx + 1, gy, '#3d2d68')
+  }
+  const flecks = 2 + Math.floor(r() * 3)
+  for (let k = 0; k < flecks; k++) {
+    let x = 1 + Math.floor(r() * (TILE - 3)), y = 1 + Math.floor(r() * (TILE - 3))
+    const len = 1 + Math.floor(r() * 3)
+    for (let i = 0; i < len && x < TILE - 2 && y < TILE - 2; i++) {
+      px(x, y, PALETTE.obsidianFleck[r() < 0.5 ? 0 : 1])
+      x++; if (r() < 0.6) y++
+    }
+  }
+}
+
+function paintTile(ctx, ox, oy, kind, r) {
+  if (kind === 'obsidian') return paintObsidian(ctx, ox, oy, r)
+  const field = smoothField(r)
+  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(ox + x, oy + y, 1, 1) }
+  for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+    const v = field[y * TILE + x]
+    if (kind === 'obsidian') px(x, y, shadeOf(PALETTE.obsidian, v))
+    else if (kind === 'grass') px(x, y, r() < 0.05 ? '#82b54d' : shadeOf(PALETTE.grass, v))
+    else if (kind === 'stone') px(x, y, shadeOf(PALETTE.stone, v))
+    else px(x, y, r() < 0.035 ? '#8f8a84' : shadeOf(PALETTE.dirt, v))
+  }
+  if (kind === 'obsidian') {
+    const streaks = 3 + Math.floor(r() * 3)
+    for (let s = 0; s < streaks; s++) {
+      let x = Math.floor(r() * TILE), y = Math.floor(r() * TILE)
+      const len = 1 + Math.floor(r() * 3)
+      for (let i = 0; i < len; i++) {
+        px(x, y, i === 0 && r() < 0.5 ? PALETTE.obsidianFleck[2] : PALETTE.obsidianFleck[r() < 0.5 ? 0 : 1])
+        x = (x + 1) % TILE; y = (y + (r() < 0.6 ? 1 : 0)) % TILE
+      }
+    }
+  }
+  if (kind === 'grassSide') {
+    for (let x = 0; x < TILE; x++) {
+      const depth = 3 + (r() < 0.45 ? 1 : 0) + (r() < 0.15 ? 1 : 0)
+      for (let y = 0; y < depth; y++) px(x, y, y === depth - 1 ? '#416a25' : shadeOf(PALETTE.grass, r()))
+    }
+  }
+  if (kind === 'stone') {
+    for (let c = 0; c < 3; c++) {
+      let x = Math.floor(r() * TILE), y = Math.floor(r() * TILE)
+      for (let i = 0; i < 4; i++) { px(x, y, '#4a4a4f'); x += r() < 0.5 ? 1 : 0; y += 1; if (x >= TILE || y >= TILE) break }
+    }
+  }
+}
+
+const textureCache = new Map()
+function texture(kind, cols, rows, seed, faceName = 'front') {
+  const key = `${kind}:${cols}:${rows}:${seed}:${faceName}`
+  if (textureCache.has(key)) return textureCache.get(key)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(cols * TILE); canvas.height = Math.round(rows * TILE)
+  const ctx = canvas.getContext('2d')
+  const r = seeded(seed * 7919 + kind.length * 131)
+  if (kind.startsWith('cat:')) {
+    paintCat(ctx, kind, canvas.width, canvas.height, r)
+    applyRelief(ctx, canvas.width, canvas.height, kind, faceName)
+    const url = canvas.toDataURL()
+    textureCache.set(key, url)
+    return url
+  }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const tileKind = kind === 'grassSide' && j > 0 ? 'dirt' : kind
+    paintTile(ctx, i * TILE, j * TILE, tileKind, r)
+  }
+  applyRelief(ctx, canvas.width, canvas.height, kind, faceName)
+  const url = canvas.toDataURL()
+  textureCache.set(key, url)
+  return url
+}
+
+/* ---------- per-pixel relief: each texel lit as a tiny raised tile ---------- */
+
+const SUN = (() => { const v = [-0.48, -0.82, 0.3], l = Math.hypot(...v); return v.map(c => c / l) })()
+const FACE_FRAMES = {
+  front: { u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1] },
+  back: { u: [-1, 0, 0], v: [0, 1, 0], n: [0, 0, -1] },
+  right: { u: [0, 0, -1], v: [0, 1, 0], n: [1, 0, 0] },
+  left: { u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] },
+  top: { u: [1, 0, 0], v: [0, 0, 1], n: [0, -1, 0] },
+  bottom: { u: [1, 0, 0], v: [0, 0, -1], n: [0, 1, 0] },
+}
+const RELIEF = {
+  obsidian: { depth: 1.6, shadow: 0.62 },
+  stone: { depth: 1.5, shadow: 0.8 },
+  dirt: { depth: 2.2, shadow: 0.74 },
+  grassSide: { depth: 2.2, shadow: 0.72 },
+  grass: { depth: 1.5, shadow: 0.74 },
+}
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const SUN_TINT = [1.09, 1.01, 0.86]
+const SKY_TINT = [0.86, 0.94, 1.1]
+function faceTint(facing) {
+  const target = facing >= 0 ? SUN_TINT : SKY_TINT
+  const amount = facing >= 0 ? facing : Math.min(1, 0.35 + -facing)
+  return target.map(c => lerp(1, c, amount))
+}
+
+function applyRelief(ctx, w, h, kind, faceName) {
+  const frame = FACE_FRAMES[faceName]
+  if (kind.startsWith('cat:') && frame) return tintOnly(ctx, w, h, dot3(SUN, frame.n))
+  const spec = RELIEF[kind]
+  if (!spec || !frame) return
+  const light = [dot3(SUN, frame.u), dot3(SUN, frame.v), dot3(SUN, frame.n)]
+  const img = ctx.getImageData(0, 0, w, h)
+  const d = img.data
+  const height = new Float32Array(w * h)
+  let lo = Infinity, hi = -Infinity
+  for (let i = 0; i < w * h; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]
+    let v = 0.3 * r + 0.55 * g + 0.15 * b
+    if (kind === 'grassSide' && g > r * 1.15 && g > b * 1.3) v += 60
+    height[i] = v; lo = Math.min(lo, v); hi = Math.max(hi, v)
+  }
+  for (let i = 0; i < height.length; i++) height[i] = (height[i] - lo) / (hi - lo || 1) * spec.depth
+  const raw = height.slice()
+  const R = (x, y) => raw[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)]
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let sum = 0
+    for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) sum += R(x + k, y + j)
+    height[y * w + x] = raw[y * w + x] * 0.4 + (sum / 9) * 0.6
+  }
+  const H = (x, y) => height[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)]
+  const gain = new Float32Array(w * h)
+
+  const ambient = 0.42
+  const flat = ambient + Math.max(0, light[2])
+  const ceiling = light[2] > 0 ? 1.45 : 1.25
+  const planar = Math.hypot(light[0], light[1])
+  const stepX = planar > 0.01 ? light[0] / planar : 0, stepY = planar > 0.01 ? light[1] / planar : 0
+  const rise = planar > 0.01 ? light[2] / planar : Infinity
+
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x
+    const nx = -(H(x + 1, y) - H(x - 1, y)) * 0.5, ny = -(H(x, y + 1) - H(x, y - 1)) * 0.5
+    const len = Math.hypot(nx, ny, 1)
+    const lit = ambient + Math.max(0, (nx * light[0] + ny * light[1] + light[2]) / len)
+    let k = clamp(lit / flat, 0.55, ceiling)
+    if (light[2] > 0.05 && rise < 6) {
+      for (let t = 1; t <= 4; t++) {
+        const sx = Math.round(x + stepX * t), sy = Math.round(y + stepY * t)
+        if (sx < 0 || sy < 0 || sx >= w || sy >= h) break
+        if (H(sx, sy) > height[i] + rise * t + 0.25) { k *= spec.shadow; break }
+      }
+    }
+    gain[i] = k
+  }
+  let mean = 0
+  for (const k of gain) mean += k
+  mean /= gain.length
+  const tint = faceTint(light[2])
+  for (let i = 0; i < gain.length; i++) {
+    const k = gain[i] / mean
+    d[i * 4] = clamp(d[i * 4] * k * tint[0], 0, 255)
+    d[i * 4 + 1] = clamp(d[i * 4 + 1] * k * tint[1], 0, 255)
+    d[i * 4 + 2] = clamp(d[i * 4 + 2] * k * tint[2], 0, 255)
+  }
+  ctx.putImageData(img, 0, 0)
+}
+
+function tintOnly(ctx, w, h, facing) {
+  const img = ctx.getImageData(0, 0, w, h), d = img.data
+  const tint = faceTint(facing)
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] = clamp(d[i + c] * tint[c], 0, 255)
+  ctx.putImageData(img, 0, 0)
+}
+
+/* ---------- cat: an original blocky cat in the site's sticker coat ---------- */
+
+const CAT_INK = {
+  C: ['#efe6d4', '#e8dec9', '#f3ebdc'], S: ['#d6c9b0', '#cdbfa5'],
+  D: ['#58535e', '#4c4752', '#635e69'], P: ['#d8a2b8'], N: ['#d9869d'], E: ['#a9da6e'], K: ['#2b2731'], W: ['#f8f2e6'],
+}
+const CAT_FACES = {
+  'head:front': ['DDDDDD', 'DDCCDD', 'CECCEC', 'CCCCCC', 'CCCCCC'],
+  'muzzle:front': ['CNC', 'CCC'],
+  'earL:front': ['DD', 'DP'], 'earR:front': ['DD', 'PD'],
+}
+
+function paintCat(ctx, kind, w, h, r) {
+  const [, part, face] = kind.split(':')
+  const fixed = CAT_FACES[`${part}:${face}`]
+  const tone = key => { const list = CAT_INK[key]; return list[Math.floor(r() * list.length)] }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let key = 'C'
+    if (fixed) key = fixed[y]?.[x] ?? 'C'
+    else if (face === 'bottom') key = 'S'
+    else if (part === 'tail') key = Math.floor(((face === 'top' ? y : x)) / 2) % 2 ? 'D' : 'S'
+    else if (part === 'leg') key = y === h - 1 ? 'W' : 'C'
+    else if (part === 'ear' || part === 'earL' || part === 'earR') key = 'D'
+    else if (face === 'top') key = part === 'muzzle' ? 'C' : 'D'
+    else if (face === 'back') key = part === 'muzzle' ? 'C' : y < Math.ceil(h * 0.6) ? 'D' : 'C'
+    else if (face === 'left' || face === 'right') key = part === 'muzzle' ? 'C' : y < Math.ceil(h * 0.4) ? 'D' : 'C'
+    ctx.fillStyle = tone(key)
+    ctx.fillRect(x, y, 1, 1)
+  }
+}
+
+const CAT = { x: -2.85, z: 1.3, ry: 55, scale: 1.55 }
+const T = 1 / 16
+let cat = null
+
+function catTex(part) {
+  return Object.fromEntries(['front', 'back', 'left', 'right', 'top', 'bottom'].map(f => [f, `cat:${part}:${f}`]))
+}
+
+function eyeOverlay(parent, B, color) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 6; canvas.height = 5
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = color
+  ctx.fillRect(1, 2, 1, 1); ctx.fillRect(4, 2, 1, 1)
+  return el('cat-overlay', parent, {
+    width: `${6 * T * B}px`, height: `${5 * T * B}px`, backgroundImage: `url(${canvas.toDataURL()})`,
+    transform: `translate3d(0px, ${-2.5 * T * B}px, ${3 * T * B + 0.4}px) translate(-50%, -50%)`,
+  })
+}
+
+function buildCat(B, ground) {
+  const root = el('group', floaty, { transform: `translate3d(${CAT.x * B}px, 0px, ${CAT.z * B}px) rotateY(${CAT.ry}deg) scale3d(${CAT.scale}, ${CAT.scale}, ${CAT.scale})` })
+  cuboid(root, { x: 0, y: -2.5 * T, z: -1 * T, w: 6 * T, h: 5 * T, d: 7 * T, tex: catTex('body') })
+  cuboid(root, { x: 0, y: -6.5 * T, z: 1.5 * T, w: 5 * T, h: 5 * T, d: 3 * T, tex: catTex('chest') })
+  for (const side of [-1, 1]) cuboid(root, { x: side * 1.5 * T, y: -2.5 * T, z: 2.5 * T, w: 2 * T, h: 5 * T, d: 2 * T, tex: catTex('leg') })
+
+  const tail = el('group', root, { transform: `translate3d(${1.5 * T * B}px, ${-1 * T * B}px, ${-4.5 * T * B}px)` })
+  cuboid(tail, { x: 0, y: 0, z: -4.5 * T, w: 2 * T, h: 2 * T, d: 9 * T, tex: catTex('tail') })
+
+  const head = el('group', root)
+  cuboid(head, { x: 0, y: -2.5 * T, z: 0.5 * T, w: 6 * T, h: 5 * T, d: 5 * T, tex: catTex('head') })
+  cuboid(head, { x: 0, y: -1 * T, z: 3.5 * T, w: 3 * T, h: 2 * T, d: 1 * T, tex: catTex('muzzle') })
+  const ears = [-1, 1].map(side => {
+    const ear = el('group', head, { transform: `translate3d(${side * 2 * T * B}px, ${-5 * T * B}px, ${0.5 * T * B}px)` })
+    cuboid(ear, { x: 0, y: -1 * T, z: 0, w: 2 * T, h: 2 * T, d: 1 * T, tex: catTex(side < 0 ? 'earL' : 'earR') })
+    return ear
+  })
+  const lids = eyeOverlay(head, B, CAT_INK.S[0])
+  lids.classList.add('lids')
+  eyeOverlay(head, B, '#c792ff').classList.add('shine')
+
+  const W = 8 * B, D = 4 * B
+  el('cat-shadow', ground, { width: `${1.3 * B}px`, height: `${0.95 * B}px`, transform: `translate(${CAT.x * B + W / 2 - 0.65 * B + 0.22 * B}px, ${CAT.z * B + D / 2 - 0.47 * B - 0.16 * B}px)` })
+
+  cat = {
+    root, head, tail, ears, lids, B,
+    yaw: 0, pitch: 0, tailYaw: 50, tailLift: 0,
+    blinkAt: performance.now() + 2500, blinkUntil: 0, happyUntil: 0, earAt: performance.now() + 4000, earUntil: 0, earSide: 0,
+  }
+}
+
+function catLocalToWorld(lx, ly, lz) {
+  const a = CAT.ry * Math.PI / 180, B = cfg.block
+  lx *= CAT.scale; ly *= CAT.scale; lz *= CAT.scale
+  return [CAT.x * B + lx * Math.cos(a) + lz * Math.sin(a), ly, CAT.z * B - lx * Math.sin(a) + lz * Math.cos(a)]
+}
+
+function updateCat(t, dt, now) {
+  if (!cat) return
+  const B = cfg.block
+  const headWorld = catLocalToWorld(0, -11 * T * B, 1.5 * T * B)
+  const headScreen = project(headWorld[0], headWorld[1] + bob, headWorld[2])
+  let targetYaw = Math.sin(t * 0.37) * 22 + Math.sin(t * 0.13) * 10, targetPitch = Math.sin(t * 0.29) * 5
+  const r = stageRect()
+  let look = null
+  if (pointer.inside && pointer.x >= 0) look = { x: pointer.x - r.left, y: pointer.y - r.top }
+  else if (state !== 'unlit') { const q = project(0, -2.5 * B + bob, 0); if (q) look = q }
+  if (look && headScreen && !reducedMotion) {
+    targetYaw = clamp((look.x - headScreen.x) * 0.16, -75, 75) - CAT.ry
+    targetPitch = clamp(-(look.y - headScreen.y) * 0.09, -22, 28)
+  }
+  const happy = now < cat.happyUntil
+  if (happy) { targetPitch = 14; targetYaw = Math.sin(t * 3) * 8 - 10 }
+  const ease = 1 - Math.exp(-dt * 6)
+  cat.yaw = lerp(cat.yaw, clamp(targetYaw, -70, 70), ease)
+  cat.pitch = lerp(cat.pitch, targetPitch, ease)
+  const tilt = happy ? Math.sin(t * 2.4) * 10 : 0
+  cat.head.style.transform = `translate3d(0px, ${-9 * T * B}px, ${1.5 * T * B}px) rotateY(${cat.yaw}deg) rotateX(${cat.pitch}deg) rotateZ(${tilt}deg)`
+
+  const swish = reducedMotion ? 0 : Math.sin(t * 1.15) * 16 + Math.sin(t * 2.9) * 5
+  cat.tailYaw = lerp(cat.tailYaw, (happy ? 20 : 52) + swish, ease)
+  cat.tailLift = lerp(cat.tailLift, happy ? -55 : 0, ease)
+  cat.tail.style.transform = `translate3d(${1.5 * T * B}px, ${-1 * T * B}px, ${-4.5 * T * B}px) rotateY(${cat.tailYaw}deg) rotateX(${cat.tailLift}deg)`
+
+  if (now > cat.blinkAt) { cat.blinkUntil = now + 130; cat.blinkAt = now + rand(2600, 6000) }
+  cat.lids.classList.toggle('closed', happy || now < cat.blinkUntil)
+
+  if (now > cat.earAt) { cat.earUntil = now + 160; cat.earSide = Math.random() < 0.5 ? 0 : 1; cat.earAt = now + rand(3500, 8000) }
+  cat.ears.forEach((ear, i) => {
+    const flick = now < cat.earUntil && i === cat.earSide ? (i ? 22 : -22) : 0
+    const side = i ? 1 : -1
+    ear.style.transform = `translate3d(${side * 2 * T * B}px, ${-5 * T * B}px, ${0.5 * T * B}px) rotateZ(${flick}deg)`
+  })
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  for (const lx of [-3.5, 3.5]) for (const ly of [-16, 0]) for (const lz of [-5, 4.5]) {
+    const [x, y, z] = catLocalToWorld(lx * T * B, ly * T * B, lz * T * B)
+    const q = project(x, y + bob, z)
+    if (!q) continue
+    minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y)
+  }
+  const catHit = $('cat-hit')
+  catHit.hidden = travel > 0.05
+  catHit.style.transform = `translate(${minX - 6}px, ${minY - 6}px)`
+  catHit.style.width = `${maxX - minX + 12}px`
+  catHit.style.height = `${maxY - minY + 12}px`
+  cat.screen = headScreen
+}
+
+const HEART = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']
+function petCat() {
+  if (!cat) return
+  ensureAudio()
+  const now = performance.now()
+  const fresh = now > cat.happyUntil - 600
+  cat.happyUntil = now + 1700
+  if (fresh) sound.purr()
+  const at = cat.screen
+  if (!at) return
+  for (let i = 0; i < 3; i++) {
+    screenParticles.push({ kind: 'heart', x: at.x + rand(-14, 14), y: at.y - rand(8, 18), vx: rand(-12, 12), vy: rand(-42, -26), life: -i * 0.18, max: 1.3, phase: rand(0, 6.28) })
+  }
+}
+
+/* ---------- CSS 3D scene ---------- */
+
+const SHADE = { top: 0, front: 0.2, left: 0.3, right: 0.46, back: 0.56, bottom: 0.7 }
+const PURPLE = '178 92 255'
+const SHEEN = {
+  front: 'linear-gradient(128deg, rgb(255 255 255/.07), rgb(255 255 255/0) 34%, rgb(210 190 255/.035) 62%, rgb(255 255 255/0) 78%)',
+  top: 'linear-gradient(160deg, rgb(255 255 255/.09), rgb(255 255 255/.02))',
+  left: 'linear-gradient(110deg, rgb(255 255 255/.05), rgb(255 255 255/0) 50%)',
+}
+let faceSeed = 1
+let floaty, portalCanvas, pctx, portalImage, revealMap
+
+function el(cls, parent, style = {}) {
+  const node = document.createElement('div')
+  node.className = cls
+  Object.assign(node.style, style)
+  parent.append(node)
+  return node
+}
+
+function face(parent, { w, h, transform, background, glow }) {
+  const node = el('face', parent, {
+    width: `${w + 1}px`, height: `${h + 1}px`,
+    transform: `${transform} translate(-50%, -50%)`,
+    background,
+  })
+  if (glow) {
+    const span = document.createElement('span')
+    span.className = 'glow'
+    span.style.background = glow.bg
+    span.style.setProperty('--g', glow.strength ?? 1)
+    node.append(span)
+  }
+}
+
+function cuboid(parent, c) {
+  const B = cfg.block
+  const W = c.w * B, H = c.h * B, D = c.d * B
+  const at = `translate3d(${c.x * B}px, ${c.y * B}px, ${c.z * B}px)`
+  const faces = {
+    front: { w: W, h: H, rot: '', dist: D / 2, cols: c.w, rows: c.h },
+    back: { w: W, h: H, rot: 'rotateY(180deg)', dist: D / 2, cols: c.w, rows: c.h },
+    right: { w: D, h: H, rot: 'rotateY(90deg)', dist: W / 2, cols: c.d, rows: c.h },
+    left: { w: D, h: H, rot: 'rotateY(-90deg)', dist: W / 2, cols: c.d, rows: c.h },
+    top: { w: W, h: D, rot: 'rotateX(90deg)', dist: H / 2, cols: c.w, rows: c.d },
+    bottom: { w: W, h: D, rot: 'rotateX(-90deg)', dist: H / 2, cols: c.w, rows: c.d },
+  }
+  for (const [name, f] of Object.entries(faces)) {
+    if (c.skip?.includes(name)) continue
+    const kind = c.tex[name] ?? c.tex.side
+    const s = SHADE[name]
+    const sheen = kind === 'obsidian' && SHEEN[name] ? `${SHEEN[name]}, ` : ''
+    const occlusion = c.ao?.[name] ? `${c.ao[name]}, ` : ''
+    face(parent, {
+      w: f.w, h: f.h,
+      transform: `${at} ${f.rot} translateZ(${f.dist}px)`,
+      background: `${sheen}${occlusion}linear-gradient(rgb(0 0 0/${s}), rgb(0 0 0/${s})), url(${texture(kind, f.cols, f.rows, faceSeed++, name)}) 0 0/100% 100%`,
+      glow: c.glow?.[name],
+    })
+  }
+}
+
+const innerGlow = (direction) => ({ bg: `linear-gradient(${direction}, rgb(${PURPLE}/0) 17%, rgb(${PURPLE}/.8) 30%, rgb(${PURPLE}/.8) 70%, rgb(${PURPLE}/0) 83%)` })
+const edgeGlow = (at, size) => ({ bg: `radial-gradient(ellipse ${size} at ${at}, rgb(${PURPLE}/.6), rgb(${PURPLE}/0) 72%)` })
+const AO_INK = '6 8 22'
+const aoFrom = (side, depth, strength = 0.5) => `linear-gradient(to ${side}, rgb(${AO_INK}/${strength}), rgb(${AO_INK}/0) ${depth}%)`
+const aoEnds = (strength = 0.45) => `linear-gradient(to right, rgb(${AO_INK}/${strength}), rgb(${AO_INK}/0) 20%, rgb(${AO_INK}/0) 80%, rgb(${AO_INK}/${strength}))`
+const aoUnderLayer = aoFrom('bottom', 40, 0.48)
+const aoPillarBase = aoFrom('top', 10, 0.55)
+const aoInnerCorners = `linear-gradient(to bottom, rgb(${AO_INK}/0) 20%, rgb(${AO_INK}/.5) 20%, rgb(${AO_INK}/0) 28%, rgb(${AO_INK}/0) 72%, rgb(${AO_INK}/.5) 80%, rgb(${AO_INK}/0) 80%)`
+const flatGlow = { bg: `linear-gradient(rgb(${PURPLE}/.72), rgb(${PURPLE}/.72))` }
+
+function build() {
+  const B = cfg.block
+  faceSeed = 1
+  root.replaceChildren()
+
+  el('floor-shadow', root, { width: `${11 * B}px`, height: `${6 * B}px`, transform: `translate3d(${0.8 * B}px, ${5.5 * B}px, ${-0.6 * B}px) rotateX(90deg) translate(-50%, -50%)` })
+  el('floor-glow', root, { width: `${9 * B}px`, height: `${6 * B}px`, transform: `translate3d(0px, ${5.49 * B}px, 0px) rotateX(90deg) translate(-50%, -50%)` })
+
+  floaty = el('group', root)
+
+  cuboid(floaty, { x: 0, y: 0.5, z: 0, w: 8, h: 1, d: 4, tex: { top: 'grass', side: 'grassSide', bottom: 'dirt' } })
+  const underLayer = { front: aoUnderLayer, back: aoUnderLayer, left: aoUnderLayer, right: aoUnderLayer }
+  cuboid(floaty, { x: 0, y: 1.5, z: 0, w: 6, h: 1, d: 3, tex: { side: 'dirt', bottom: 'dirt' }, skip: ['top'], ao: underLayer })
+  cuboid(floaty, { x: 0.5, y: 2.5, z: 0, w: 4, h: 1, d: 2, tex: { side: 'stone', bottom: 'stone' }, skip: ['top'], ao: underLayer })
+  cuboid(floaty, { x: 0, y: 3.5, z: 0.5, w: 2, h: 1, d: 1, tex: { side: 'stone', bottom: 'stone' }, skip: ['top'], ao: underLayer })
+
+  const ground = buildGround(B)
+
+  const obsidian = { side: 'obsidian', top: 'obsidian', bottom: 'obsidian' }
+  cuboid(floaty, { x: -1.5, y: -2.5, z: 0, w: 1, h: 5, d: 1, tex: obsidian, ao: { front: aoPillarBase, back: aoPillarBase, left: aoPillarBase, right: aoInnerCorners }, glow: {
+    right: innerGlow('to bottom'),
+    front: edgeGlow('100% 50%', '130% 42%'),
+    back: edgeGlow('0% 50%', '130% 42%'),
+  } })
+  cuboid(floaty, { x: 1.5, y: -2.5, z: 0, w: 1, h: 5, d: 1, tex: obsidian, ao: { front: aoPillarBase, back: aoPillarBase, right: aoPillarBase, left: aoInnerCorners }, glow: {
+    left: innerGlow('to bottom'),
+    front: edgeGlow('0% 50%', '130% 42%'),
+    back: edgeGlow('100% 50%', '130% 42%'),
+  } })
+  cuboid(floaty, { x: 0, y: -4.5, z: 0, w: 2, h: 1, d: 1, tex: obsidian, skip: ['left', 'right'], ao: { bottom: aoEnds() }, glow: {
+    bottom: flatGlow,
+    front: edgeGlow('50% 100%', '70% 130%'),
+    back: edgeGlow('50% 100%', '70% 130%'),
+  } })
+  cuboid(floaty, { x: 0, y: -0.5, z: 0, w: 2, h: 1, d: 1, tex: obsidian, skip: ['left', 'right'], ao: { top: aoEnds(), front: aoFrom('top', 45), back: aoFrom('top', 45) }, glow: {
+    top: flatGlow,
+    front: edgeGlow('50% 0%', '70% 130%'),
+    back: edgeGlow('50% 0%', '70% 130%'),
+  } })
+
+  portalCanvas = document.createElement('canvas')
+  portalCanvas.className = 'portal-plane'
+  portalCanvas.width = 2 * TILE; portalCanvas.height = 3 * TILE
+  Object.assign(portalCanvas.style, { width: `${2 * B}px`, height: `${3 * B}px`, transform: `translate3d(0px, ${-2.5 * B}px, 0px) translate(-50%, -50%)` })
+  floaty.append(portalCanvas)
+  pctx = portalCanvas.getContext('2d')
+  portalImage = pctx.createImageData(portalCanvas.width, portalCanvas.height)
+  buildRevealMap()
+
+  for (const side of [1, -1]) {
+    el('bloom', floaty, { width: `${7 * B}px`, height: `${7 * B}px`, transform: `translate3d(0px, ${-2.5 * B}px, ${side * (0.5 * B + 2)}px) translate(-50%, -50%)` })
+  }
+
+  plantGrass(B, ground)
+  buildCat(B, ground)
+
+  stage.style.height = `${Math.max(430, Math.round(B * 14.5))}px`
+  resize()
+}
+
+function buildGround(B) {
+  const W = 8 * B, D = 4 * B
+  const ground = el('ground', floaty, { width: `${W}px`, height: `${D}px`, transform: `translate3d(0px, -0.6px, 0px) rotateX(90deg) translate(-50%, -50%)` })
+  el('ground-glow', ground, { width: `${7 * B}px`, height: `${3.6 * B}px`, transform: `translate(${W / 2 - 3.5 * B}px, ${D / 2 - 1.8 * B}px)` })
+  const kx = 0.58, kz = -0.36
+  for (const reach of ['near', 'far']) {
+    const shadows = el(`shadow-wrap ${reach}`, ground)
+    for (const zOff of [-0.5 * B, 0.5 * B]) {
+      const e = -2 * B + 5 * B * kx + W / 2
+      const f = 5 * B * kz + D / 2 + zOff
+      el('frame-shadow', shadows, { width: `${4 * B}px`, height: `${5 * B}px`, borderWidth: `${B}px`, transform: `matrix(1, 0, ${-kx}, ${-kz}, ${e}, ${f})` })
+    }
+  }
+  el('ao', ground, { width: `${4.8 * B}px`, height: `${1.8 * B}px`, transform: `translate(${W / 2 - 2.4 * B}px, ${D / 2 - 0.9 * B}px)` })
+  return ground
+}
+
+/* ---------- tall grass ---------- */
+
+const BLADE_COLORS = ['#2c4f17', '#3a6620', '#4a7e29', '#5c9533', '#71ab40', '#89c450']
+const TUFT_VARIANTS = 6
+
+function tuftTexture(variant, tall) {
+  const key = `tuft:${variant}:${tall}`
+  if (textureCache.has(key)) return textureCache.get(key)
+  const W = 16, H = tall ? 26 : 16
+  const canvas = document.createElement('canvas')
+  canvas.width = W; canvas.height = H
+  const ctx = canvas.getContext('2d')
+  const r = seeded(900 + variant * 37 + (tall ? 5 : 0))
+  const blades = 7 + Math.floor(r() * 4)
+  for (let b = 0; b < blades; b++) {
+    const baseX = 1.5 + r() * 13
+    const height = Math.round(H * (0.4 + r() * 0.6))
+    const lean = (r() - 0.5) * 0.7
+    const curl = (r() - 0.5) * 0.04
+    const thick = r() < 0.35
+    for (let dy = 0; dy < height; dy++) {
+      const t = dy / height
+      const x = Math.round(baseX + lean * dy + curl * dy * dy)
+      if (x < 0 || x >= W) break
+      const shade = Math.min(BLADE_COLORS.length - 1, Math.floor(t * (BLADE_COLORS.length - 0.2) + (r() - 0.5) * 0.8))
+      ctx.fillStyle = BLADE_COLORS[Math.max(0, shade)]
+      ctx.fillRect(x, H - 1 - dy, thick && t < 0.5 ? 2 : 1, 1)
+    }
+  }
+  const url = canvas.toDataURL()
+  textureCache.set(key, url)
+  return url
+}
+
+function tuftSpots(B) {
+  const r = seeded(77)
+  const spots = []
+  const add = (x, z, scale, tall = false) => spots.push({ x, z, scale, tall, variant: Math.floor(r() * TUFT_VARIANTS), turn: (r() - 0.5) * 30 })
+  for (const side of [1, -1]) {
+    for (let x = -2.35; x <= 2.35; x += 0.34 + r() * 0.12) {
+      const nearPillar = Math.abs(Math.abs(x) - 1.5) < 0.7
+      add(x * B, side * (0.6 + r() * 0.38) * B, 0.62 + r() * 0.4, nearPillar && r() < 0.55)
+    }
+    for (let i = 0; i < 5; i++) add(side * (2.2 + r() * 0.55) * B, (r() - 0.5) * 1.5 * B, 0.7 + r() * 0.4, r() < 0.4)
+  }
+  let tries = 0
+  while (tries++ < 300 && spots.length < 62) {
+    const x = (r() - 0.5) * 7.2 * B, z = (r() - 0.5) * 3.4 * B
+    if (Math.abs(x) < 2.6 * B && Math.abs(z) < 1.05 * B) continue
+    add(x, z, 0.45 + r() * 0.35)
+  }
+  return spots
+}
+
+function plantGrass(B, ground) {
+  const W = 8 * B, D = 4 * B
+  for (const spot of tuftSpots(B)) {
+    if (Math.hypot(spot.x - CAT.x * B, spot.z - CAT.z * B) < 0.85 * B) continue
+    const w = B * spot.scale
+    const h = w * (spot.tall ? 26 / 16 : 1)
+    const url = tuftTexture(spot.variant, spot.tall)
+    const portalDist = Math.hypot(Math.max(0, Math.abs(spot.x) - B), spot.z)
+    const glow = clamp(1 - portalDist / (2.4 * B)) * 0.32
+    el('tuft-spot', ground, { width: `${w * 1.1}px`, height: `${w * 0.7}px`, transform: `translate(${spot.x + W / 2 - w * 0.55 + w * 0.12}px, ${spot.z + D / 2 - w * 0.35 - w * 0.08}px)` })
+    for (const angle of [45, -45]) {
+      const plane = el('tuft', floaty, { width: `${w}px`, height: `${h}px`, transform: `translate3d(${spot.x}px, ${-h / 2 - 0.4}px, ${spot.z}px) rotateY(${angle + spot.turn}deg) translate(-50%, -50%)` })
+      const blades = el('tuft-blades', plane, { backgroundImage: `url(${url})` })
+      blades.style.setProperty('--dur', `${(2.4 + Math.random() * 1.8).toFixed(2)}s`)
+      blades.style.setProperty('--delay', `${(-Math.random() * 4).toFixed(2)}s`)
+      blades.style.setProperty('--sway', `${(3 + Math.random() * 4).toFixed(1)}deg`)
+      const tint = el('tuft-tint', blades)
+      tint.style.setProperty('--mask', `url(${url})`)
+      tint.style.setProperty('--g', glow.toFixed(2))
+    }
+  }
+}
+
+/* ---------- portal surface ---------- */
+
+const PORTAL_COLORS = [
+  [30, 6, 74, 200], [46, 10, 112, 208], [69, 16, 156, 216], [96, 24, 198, 224],
+  [124, 46, 230, 232], [154, 82, 245, 240], [189, 133, 255, 248], [227, 196, 255, 255],
+]
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - 0.5)
+
+function buildRevealMap() {
+  const w = portalCanvas.width, h = portalCanvas.height
+  const r = seeded(42)
+  revealMap = new Float32Array(w * h)
+  let hi = 0
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = Math.hypot((x - w / 2) * 1.4, h - y) / h + r() * 0.22
+    revealMap[y * w + x] = v; hi = Math.max(hi, v)
+  }
+  for (let i = 0; i < revealMap.length; i++) revealMap[i] /= hi
+}
+
+function portalField(u, v, cu, cv, t) {
+  const du = u - cu, dv = v - cv
+  const r = Math.hypot(du, dv), a = Math.atan2(dv, du)
+  let n = Math.sin(u * 1.9 + t * 1.3 + Math.sin(v * 1.4 - t * 0.8) * 1.7)
+  n += Math.sin(v * 2.3 - t * 1.6 + Math.sin(u * 2.1 + t * 0.7) * 1.5)
+  n += Math.sin((u + v) * 1.6 + t * 2.1) * 0.55
+  n += Math.sin(a * 2 + r * 4.6 - t * 2.7) * 0.95
+  return n / 3.6
+}
+
+function paintPattern(img, w, h, t, scale, reveal, opaque = false) {
+  const d = img.data
+  const cu = w / scale / 2, cv = h / scale / 2
+  const levels = PORTAL_COLORS.length
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, o = i * 4
+    let edge = false
+    if (reveal !== undefined && reveal < 1) {
+      const gap = reveal * 1.15 - revealMap[i]
+      if (gap < 0) { d[o + 3] = 0; continue }
+      edge = gap < 0.07
+    }
+    const n = portalField(x / scale, y / scale, cu, cv, t)
+    const level = clamp(Math.floor((n * 0.5 + 0.5) * levels + BAYER[(y & 3) * 4 + (x & 3)] * 0.9), 0, levels - 1)
+    const c = edge ? [246, 232, 255, 255] : PORTAL_COLORS[level]
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = opaque ? 255 : c[3]
+  }
+}
+
+/* ---------- flint and steel pixel art ---------- */
+
+const FLINT_HOTSPOT = { x: 25, y: 27 }
+function drawFlintAndSteel() {
+  const N = 16
+  const grid = Array(N * N).fill(null)
+  const flintPoly = [[0.8, 11.2], [3.6, 7.9], [7.6, 8.6], [8.7, 11.6], [6.2, 15.3], [1.8, 15.2]]
+  const inPoly = (x, y) => {
+    let inside = false
+    for (let i = 0, j = flintPoly.length - 1; i < flintPoly.length; j = i++) {
+      const [xi, yi] = flintPoly[i], [xj, yj] = flintPoly[j]
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside
+    }
+    return inside
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const cx = x + 0.5, cy = y + 0.5
+    const dx = cx - 10.6, dy = cy - 5.6
+    const r = Math.hypot(dx, dy)
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI
+    if (r >= 2.3 && r <= 4.7 && !(ang > 105 && ang < 168)) {
+      const light = (-dx - dy) / r
+      grid[y * N + x] = light > 0.95 ? '#f4f6fa' : light > 0.25 ? '#c3c9d2' : light > -0.55 ? '#8b929c' : '#565c66'
+    } else if (inPoly(cx, cy)) {
+      grid[y * N + x] = cy < 10 ? '#86818a' : cx + cy < 15 ? '#5b575f' : '#3b383e'
+    }
+  }
+  const outlined = grid.slice()
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (grid[y * N + x]) continue
+    const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => {
+      const xx = x + i, yy = y + j
+      return xx >= 0 && yy >= 0 && xx < N && yy < N && grid[yy * N + xx]
+    })
+    if (near) outlined[y * N + x] = '#141318'
+  }
+  const ctx = flintArt.getContext('2d')
+  ctx.clearRect(0, 0, N, N)
+  outlined.forEach((c, i) => { if (c) { ctx.fillStyle = c; ctx.fillRect(i % N, Math.floor(i / N), 1, 1) } })
+}
+
+/* ---------- audio ---------- */
+
+const audio = { ctx: null }
+function ensureAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return }
+  const Ctx = window.AudioContext || window.webkitAudioContext
+  if (!Ctx) return
+  const ctx = new Ctx()
+  const master = ctx.createGain(); master.gain.value = 0.7; master.connect(ctx.destination)
+  const sfx = ctx.createGain(); sfx.gain.value = cfg.sound ? 1 : 0; sfx.connect(master)
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+  const data = noise.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+
+  const humGain = ctx.createGain(); humGain.gain.value = 0
+  const humFilter = ctx.createBiquadFilter(); humFilter.type = 'lowpass'; humFilter.frequency.value = 240; humFilter.Q.value = 5
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.35
+  const lfoDepth = ctx.createGain(); lfoDepth.gain.value = 70
+  lfo.connect(lfoDepth).connect(humFilter.frequency); lfo.start()
+  const oscs = [[48, 'sawtooth'], [48.7, 'sawtooth'], [96.4, 'triangle']].map(([f, type]) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(humFilter); o.start(); return o
+  })
+  humFilter.connect(humGain).connect(master)
+  Object.assign(audio, { ctx, master, sfx, noise, humGain, humFilter, oscs })
+}
+
+function noiseBurst({ at = 0, duration, filter, freq, q = 1, peak, attack = 0.004, sweepTo }) {
+  const { ctx, sfx, noise } = audio
+  const t = ctx.currentTime + at
+  const src = ctx.createBufferSource(); src.buffer = noise
+  const f = ctx.createBiquadFilter(); f.type = filter; f.frequency.setValueAtTime(freq, t); f.Q.value = q
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + duration * 0.55)
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(peak, t + attack)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+  src.connect(f).connect(g).connect(sfx)
+  src.start(t, Math.random(), duration + 0.05)
+}
+
+function tone({ at = 0, type = 'sine', from, to, duration, peak }) {
+  const { ctx, sfx } = audio
+  const t = ctx.currentTime + at
+  const o = ctx.createOscillator(); o.type = type
+  o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + duration)
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+  o.connect(g).connect(sfx); o.start(t); o.stop(t + duration + 0.05)
+}
+
+const sound = {
+  strike() {
+    if (!audio.ctx) return
+    noiseBurst({ duration: 0.09, filter: 'bandpass', freq: rand(2600, 4800), q: 1.1, peak: 0.55 })
+    noiseBurst({ at: 0.012, duration: 0.05, filter: 'highpass', freq: 6000, peak: 0.25 })
+    tone({ type: 'triangle', from: rand(2000, 2600), to: 700, duration: 0.035, peak: 0.12 })
+  },
+  fizzle() {
+    if (!audio.ctx) return
+    noiseBurst({ at: 0.05, duration: 0.35, filter: 'lowpass', freq: 1800, sweepTo: 500, peak: 0.08, attack: 0.03 })
+  },
+  ignite() {
+    if (!audio.ctx) return
+    noiseBurst({ duration: 1.3, filter: 'lowpass', freq: 300, sweepTo: 5200, q: 0.8, peak: 0.45, attack: 0.08 })
+    tone({ from: 95, to: 38, duration: 0.7, peak: 0.4 })
+    tone({ at: 0.25, type: 'triangle', from: 320, to: 640, duration: 0.9, peak: 0.05 })
+  },
+  purr() {
+    if (!audio.ctx) return
+    const { ctx, sfx, noise } = audio
+    const t = ctx.currentTime
+    const src = ctx.createBufferSource(); src.buffer = noise
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = 1.2
+    const amp = ctx.createGain(); amp.gain.value = 0.55
+    const lfo = ctx.createOscillator(); lfo.type = 'triangle'; lfo.frequency.value = 26
+    const depth = ctx.createGain(); depth.gain.value = 0.45
+    lfo.connect(depth).connect(amp.gain)
+    const env = ctx.createGain()
+    env.gain.setValueAtTime(0.0001, t)
+    env.gain.exponentialRampToValueAtTime(0.5, t + 0.15)
+    env.gain.setValueAtTime(0.5, t + 1.1)
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 1.6)
+    src.connect(lp).connect(amp).connect(env).connect(sfx)
+    src.start(t, Math.random(), 1.7); lfo.start(t); lfo.stop(t + 1.7)
+  },
+  travel() {
+    if (!audio.ctx) return
+    noiseBurst({ duration: 1.4, filter: 'bandpass', freq: 400, sweepTo: 3000, q: 2, peak: 0.3, attack: 0.2 })
+    tone({ type: 'sine', from: 180, to: 720, duration: 1.2, peak: 0.12 })
+  },
+}
+
+function updateAudio(nearness, travel) {
+  if (!audio.ctx) return
+  const t = audio.ctx.currentTime
+  const lit = state === 'lit' || state === 'igniting'
+  const target = cfg.hum && lit ? lerp(0.025, 0.075, nearness) * litLevel + travel * 0.08 : 0
+  audio.humGain.gain.setTargetAtTime(target, t, 0.25)
+  audio.humFilter.frequency.setTargetAtTime(240 + travel * 1400, t, 0.1)
+  audio.oscs.forEach((o, i) => o.frequency.setTargetAtTime([48, 48.7, 96.4][i] * (1 + travel * 0.9), t, 0.1))
+  audio.sfx.gain.setTargetAtTime(cfg.sound ? 1 : 0, t, 0.02)
+}
+
+/* ---------- state ---------- */
+
+let state = 'unlit'
+let strikes = 0, strikesNeeded = 0
+let litLevel = 0, reveal = 0, igniteAt = 0
+let travel = 0, holding = false, traveled = false
+let pointer = { x: -1, y: -1, inside: false, type: 'mouse' }
+let inZone = false, nearness = 0
+const cam = { rx: -17, ry: -24 }
+let M = new DOMMatrix(), bob = 0, stageW = 0, stageH = 0, dpr = 1
+const worldParticles = [], screenParticles = []
+
+const FAIL_LINES = [
+  'Sparks, but nothing caught. Again?',
+  'Almost. Give it another strike.',
+  'The obsidian is stubborn. Once more.',
+]
+
+function rollStrikes() {
+  const lo = Math.min(cfg.minStrikes, cfg.maxStrikes), hi = Math.max(cfg.minStrikes, cfg.maxStrikes)
+  strikesNeeded = randInt(lo, hi)
+}
+
+function setCaption(html) { caption.innerHTML = html }
+
+function setState(next) {
+  state = next
+  hit.classList.toggle('is-lit', state === 'lit')
+  hit.setAttribute('aria-label', state === 'lit'
+    ? 'Lit portal. Press and hold Enter to step through and email Pushkar.'
+    : 'Unlit portal. Press Enter to strike the flint and steel.')
+  $('s-state').textContent = state
+  updateCursorVisibility()
+}
+
+function reset() {
+  strikes = 0; litLevel = 0; reveal = 0; travel = 0; holding = false; traveled = false
+  worldParticles.length = 0; screenParticles.length = 0
+  portalCanvas.classList.remove('on')
+  rollStrikes()
+  setState('unlit')
+  setCaption('An unlit portal. Maybe strike it?')
+  updateStats()
+}
+
+function updateStats() {
+  $('s-count').textContent = strikes
+  $('s-need').textContent = strikesNeeded
+}
+
+/* ---------- projection ---------- */
+
+function computeMatrix() {
+  const B = cfg.block
+  const k = smooth(clamp(travel))
+  const zoom = reducedMotion ? 0 : k
+  M = new DOMMatrix()
+    .translate(0, lerp(0.15 * B, 0, zoom), zoom * 980)
+    .rotateAxisAngle(1, 0, 0, lerp(cam.rx, -3, zoom))
+    .rotateAxisAngle(0, 1, 0, lerp(cam.ry, 0, zoom))
+    .translate(0, 2.5 * B * zoom, 0)
+  root.style.transform = M.toString()
+  floaty.style.transform = `translate3d(0px, ${bob}px, 0px)`
+}
+
+function project(x, y, z) {
+  const p = M.transformPoint(new DOMPoint(x, y, z))
+  const depth = PERSPECTIVE - p.z
+  if (depth <= 1) return null
+  const s = PERSPECTIVE / depth
+  return { x: stageW / 2 + p.x * s, y: stageH / 2 + p.y * s, s }
+}
+
+function updateHitbox() {
+  const B = cfg.block
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  for (const x of [-2 * B, 2 * B]) for (const y of [-5 * B, 0]) for (const z of [-0.5 * B, 0.5 * B]) {
+    const p = project(x, y + bob, z)
+    if (!p) continue
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y)
+  }
+  const pad = 46
+  const left = clamp(minX - pad, 0, stageW), top = clamp(minY - pad, 0, stageH)
+  const right = clamp(maxX + pad, 0, stageW), bottom = clamp(maxY + pad, 0, stageH)
+  hit.style.transform = `translate(${left}px, ${top}px)`
+  hit.style.width = `${right - left}px`
+  hit.style.height = `${bottom - top}px`
+}
+
+/* ---------- particles ---------- */
+
+const PORTAL_PARTICLE_COLORS = ['#b26bff', '#9447ff', '#d4a6ff', '#7a2ee0', '#e7cfff']
+const FLAME_COLORS = ['#fff4c2', '#ffd35c', '#ff9d2e', '#ff6a1f', '#d63d12']
+const MOTE_COUNT = 46
+const MOTE_COLORS = { dark: ['#fff2cf', '#ffe6ad', '#ece6ff', '#d6ecff'], light: ['#6e5c3c', '#5d5574', '#7a6c50', '#55664b'] }
+const MOTE_PORTAL_COLOR = { dark: '#c99dff', light: '#7a3fd0' }
+
+function spawnMote(anywhere = false) {
+  const B = cfg.block
+  const max = rand(7, 13)
+  worldParticles.push({
+    kind: 'mote', x: rand(-5.5, 5.5) * B, y: rand(-7, 3) * B, z: rand(-3, 3) * B,
+    vx: 0, vy: 0, vz: 0, life: anywhere ? rand(0, max * 0.8) : 0, max,
+    size: rand(2.2, 4.2), tone: Math.floor(rand(0, 4)), phase: rand(0, 6.28), twinkle: rand(1.2, 3.4), base: rand(0.5, 1),
+  })
+}
+
+function spawnPortalParticle(burst = false) {
+  const B = cfg.block
+  const inward = !burst && Math.random() < 0.35
+  const sx = rand(-B, B), sy = rand(-4 * B, -B), sz = rand(-0.08, 0.08) * B
+  if (inward) {
+    const a = rand(0, Math.PI * 2), r = rand(1.4, 2.6) * B
+    worldParticles.push({ kind: 'in', x: sx + Math.cos(a) * r, y: sy + Math.sin(a) * r * 0.7, z: rand(-1.6, 1.6) * B, tx: sx, ty: sy, tz: sz, life: 0, max: rand(1.1, 1.9), size: rand(2, 3.4), color: pick(PORTAL_PARTICLE_COLORS) })
+    const p = worldParticles[worldParticles.length - 1]; p.ox = p.x; p.oy = p.y; p.oz = p.z
+    return
+  }
+  const speed = burst ? rand(40, 150) : rand(8, 34)
+  const side = Math.random() < 0.5 ? -1 : 1
+  worldParticles.push({ kind: 'out', x: sx, y: sy, z: sz, vx: rand(-0.4, 0.4) * speed, vy: rand(-0.6, 0.2) * speed - 6, vz: side * speed, life: 0, max: burst ? rand(0.6, 1.2) : rand(1.2, 2.4), size: rand(2, burst ? 4.5 : 3.6), color: pick(PORTAL_PARTICLE_COLORS), phase: rand(0, 6.28) })
+}
+
+function spawnFlame() {
+  const B = cfg.block
+  worldParticles.push({ kind: 'flame', x: rand(-0.95, 0.95) * B, y: -B - 1, z: rand(-0.35, 0.35) * B, vx: rand(-6, 6), vy: rand(-95, -40), vz: rand(-4, 4), life: 0, max: rand(0.3, 0.65), size: rand(5, 10) })
+}
+
+function spawnSparks(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const a = rand(-Math.PI * 0.95, -Math.PI * 0.05) + (Math.random() < 0.5 ? Math.PI * 0.4 : 0)
+    const speed = rand(120, 520)
+    screenParticles.push({ kind: 'spark', x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed * 0.8, life: 0, max: rand(0.18, 0.55), color: pick(['#fffbe0', '#ffe08a', '#ffb347', '#ff8a2b']) })
+  }
+}
+
+function spawnSmoke(x, y) {
+  for (let i = 0; i < 5; i++) {
+    screenParticles.push({ kind: 'smoke', x: x + rand(-6, 6), y: y + rand(-4, 4), vx: rand(-14, 14), vy: rand(-38, -16), life: 0, max: rand(0.6, 1.1), r: rand(3, 6) })
+  }
+}
+
+function stepParticles(dt, t) {
+  for (let i = worldParticles.length - 1; i >= 0; i--) {
+    const p = worldParticles[i]
+    p.life += dt
+    if (p.life >= p.max) { worldParticles.splice(i, 1); continue }
+    if (p.kind === 'mote') {
+      const B = cfg.block
+      p.vx = Math.sin(t * 0.31 + p.phase) * 7 + Math.sin(t * 0.13 + p.phase * 2) * 4
+      p.vy = -3.5 + Math.cos(t * 0.27 + p.phase) * 3
+      p.vz = Math.cos(t * 0.21 + p.phase * 1.7) * 5
+      if (litLevel > 0) {
+        const dx = -p.x, dy = -2.5 * B - p.y, dz = -p.z
+        const dist = Math.hypot(dx, dy, dz)
+        p.near = clamp(1 - dist / (3.2 * B)) * litLevel
+        const pull = p.near * 22 * (1 + travel * 4)
+        p.vx += dx / dist * pull; p.vy += dy / dist * pull; p.vz += dz / dist * pull
+      } else p.near = 0
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
+      continue
+    }
+    if (p.kind === 'in') {
+      const e = smooth(p.life / p.max)
+      p.x = lerp(p.ox, p.tx, e) + Math.sin(p.life * 6 + p.ox) * 3
+      p.y = lerp(p.oy, p.ty, e)
+      p.z = lerp(p.oz, p.tz, e)
+    } else if (p.kind === 'out') {
+      p.vx += Math.sin(t * 2 + p.phase) * 14 * dt
+      p.vy -= 6 * dt
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
+      p.vz *= 1 - 0.6 * dt
+    } else {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
+      p.vx += rand(-40, 40) * dt
+    }
+  }
+  for (let i = screenParticles.length - 1; i >= 0; i--) {
+    const p = screenParticles[i]
+    p.life += dt
+    if (p.life >= p.max) { screenParticles.splice(i, 1); continue }
+    if (p.life < 0) continue
+    p.px = p.x; p.py = p.y
+    if (p.kind === 'heart') { p.vx = Math.sin(p.life * 5 + p.phase) * 14 }
+    else if (p.kind === 'spark') { p.vy += 1500 * dt; p.vx *= 1 - 1.2 * dt }
+    else { p.vx *= 1 - 1.5 * dt; p.r += 14 * dt }
+    p.x += p.vx * dt; p.y += p.vy * dt
+  }
+}
+
+function drawParticles() {
+  const light = document.documentElement.dataset.theme === 'light'
+  const now = performance.now() / 1000
+  for (const ctx of [bctx, fctx]) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, stageW, stageH)
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'
+  }
+  for (const p of worldParticles) {
+    const q = project(p.x, p.y + bob, p.z)
+    if (!q) continue
+    const ctx = p.z < 0 ? bctx : fctx
+    const life = p.life / p.max
+    let color = p.color, alpha, size = p.size * q.s
+    if (p.kind === 'mote') {
+      const palette = light ? 'light' : 'dark'
+      color = p.near > 0.35 ? MOTE_PORTAL_COLOR[palette] : MOTE_COLORS[palette][p.tone]
+      const fade = Math.min(1, life * 6, (1 - life) * 6)
+      alpha = fade * p.base * (0.6 + 0.4 * Math.sin(now * p.twinkle + p.phase)) * (light ? 0.8 : 1)
+      ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'
+      if (!light && size > 3.4) {
+        const halo = size * 3
+        ctx.globalAlpha = alpha * 0.05
+        ctx.fillStyle = color
+        ctx.fillRect(Math.round(q.x - halo / 2), Math.round(q.y - halo / 2), Math.round(halo), Math.round(halo))
+      }
+    } else if (p.kind === 'flame') {
+      color = FLAME_COLORS[Math.min(FLAME_COLORS.length - 1, Math.floor(life * FLAME_COLORS.length))]
+      alpha = 1 - life * 0.7
+      size *= 1 - life * 0.6
+    } else {
+      alpha = Math.min(1, life * 5) * (1 - life) * (light ? 1 : 0.95)
+    }
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = color
+    ctx.fillRect(Math.round(q.x - size / 2), Math.round(q.y - size / 2), Math.max(1, Math.round(size)), Math.max(1, Math.round(size)))
+  }
+  for (const p of screenParticles) {
+    const life = p.life / p.max
+    if (p.kind === 'heart') {
+      if (p.life < 0) continue
+      fctx.globalCompositeOperation = 'source-over'
+      fctx.globalAlpha = Math.min(1, life * 8) * (1 - life * life)
+      const cell = 2.4
+      HEART.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c !== 'X') return
+        fctx.fillStyle = y === 1 && x === 1 ? '#ffe1ec' : light ? '#d9467f' : '#ff8fb8'
+        fctx.fillRect(Math.round(p.x + (x - 2.5) * cell), Math.round(p.y + (y - 2.5) * cell), Math.ceil(cell), Math.ceil(cell))
+      }))
+      continue
+    }
+    if (p.kind === 'spark') {
+      fctx.globalCompositeOperation = light ? 'source-over' : 'lighter'
+      fctx.globalAlpha = 1 - life
+      fctx.strokeStyle = p.color
+      fctx.lineWidth = 1.6
+      fctx.beginPath(); fctx.moveTo(p.px ?? p.x, p.py ?? p.y); fctx.lineTo(p.x, p.y); fctx.stroke()
+      fctx.fillStyle = p.color
+      fctx.fillRect(p.x - 1, p.y - 1, 2, 2)
+    } else {
+      fctx.globalCompositeOperation = 'source-over'
+      fctx.globalAlpha = 0.28 * (1 - life)
+      fctx.fillStyle = light ? '#8a8790' : '#9a97a3'
+      fctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2)
+    }
+  }
+  bctx.globalAlpha = fctx.globalAlpha = 1
+}
+
+/* ---------- interactions ---------- */
+
+function stageRect() { return stage.getBoundingClientRect() }
+
+function updateCursorVisibility() {
+  const mouse = pointer.type === 'mouse'
+  const showFlint = inZone && mouse && (state === 'unlit' || state === 'igniting')
+  flintEl.classList.toggle('show', showFlint)
+  ring.classList.toggle('show', inZone && mouse && state === 'lit' && !traveled)
+}
+
+function placeCursor(x, y) {
+  flintEl.style.transform = `translate(${x - FLINT_HOTSPOT.x}px, ${y - FLINT_HOTSPOT.y}px)`
+  ring.style.transform = `translate(${x}px, ${y}px)`
+}
+
+function swing() {
+  flintArt.animate([
+    { transform: 'rotate(0deg)' },
+    { transform: 'rotate(-34deg) translate(-2px, 1px)', offset: 0.35, easing: 'cubic-bezier(.3,1.6,.6,1)' },
+    { transform: 'rotate(8deg)', offset: 0.72 },
+    { transform: 'rotate(0deg)' },
+  ], { duration: 230, easing: 'ease-out' })
+}
+
+function strike(x, y) {
+  if (state !== 'unlit') return
+  strikes++
+  updateStats()
+  swing()
+  const r = stageRect()
+  setTimeout(() => {
+    spawnSparks(x - r.left, y - r.top, randInt(12, 22))
+    sound.strike()
+    if (strikes >= strikesNeeded) {
+      setTimeout(ignite, 110)
+    } else {
+      spawnSmoke(x - r.left, y - r.top)
+      sound.fizzle()
+      setCaption(FAIL_LINES[(strikes - 1) % FAIL_LINES.length])
+    }
+  }, 70)
+}
+
+function ignite() {
+  setState('igniting')
+  igniteAt = performance.now()
+  reveal = 0
+  portalCanvas.classList.add('on')
+  sound.ignite()
+  setCaption('It caught&hellip;')
+}
+
+function finishTravel() {
+  traveled = true
+  holding = false
+  sound.travel()
+  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Hello from your portal')}`
+  toast.classList.add('show')
+  clearTimeout(finishTravel.timer)
+  finishTravel.timer = setTimeout(() => toast.classList.remove('show'), 6000)
+  setCaption(`Welcome through. If nothing opened, write to <a href="mailto:${EMAIL}">${EMAIL}</a>`)
+  updateCursorVisibility()
+}
+
+addEventListener('pointermove', e => {
+  pointer.x = e.clientX; pointer.y = e.clientY; pointer.type = e.pointerType
+  const r = stageRect()
+  pointer.inside = e.clientY >= r.top && e.clientY <= r.bottom
+  placeCursor(e.clientX, e.clientY)
+}, { passive: true })
+
+hit.addEventListener('pointerenter', e => { inZone = true; pointer.type = e.pointerType; updateCursorVisibility() })
+hit.addEventListener('pointerleave', () => { inZone = false; holding = false; updateCursorVisibility() })
+hit.addEventListener('contextmenu', e => e.preventDefault())
+hit.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return
+  e.preventDefault()
+  pointer.type = e.pointerType
+  ensureAudio()
+  placeCursor(e.clientX, e.clientY)
+  if (state === 'unlit') {
+    if (e.pointerType !== 'mouse') {
+      flintEl.classList.add('show')
+      clearTimeout(hit.touchTimer)
+      hit.touchTimer = setTimeout(() => flintEl.classList.remove('show'), 700)
+    }
+    strike(e.clientX, e.clientY)
+  } else if (state === 'lit' && !traveled) {
+    holding = true
+    hit.setPointerCapture(e.pointerId)
+  }
+})
+const release = () => { holding = false; if (traveled && travel <= 0.02) traveled = false }
+hit.addEventListener('pointerup', release)
+hit.addEventListener('pointercancel', release)
+
+const isActivateKey = e => e.key === 'Enter' || e.key === ' '
+hit.addEventListener('keydown', e => {
+  if (!isActivateKey(e)) return
+  e.preventDefault()
+  if (e.repeat) return
+  ensureAudio()
+  if (state === 'unlit') {
+    const r = hit.getBoundingClientRect()
+    strike(r.left + r.width / 2, r.top + r.height * 0.82)
+  } else if (state === 'lit' && !traveled) holding = true
+})
+hit.addEventListener('keyup', e => { if (isActivateKey(e)) { e.preventDefault(); release() } })
+hit.addEventListener('blur', release)
+
+$('cat-hit').addEventListener('click', petCat)
+
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(EMAIL); $('copy').textContent = 'Copied' }
+  catch { $('copy').textContent = 'Copy failed' }
+  setTimeout(() => { $('copy').textContent = 'Copy' }, 1600)
+})
+
+/* ---------- tweaks ---------- */
+
+function bindRange(id, outId, key, format, onChange) {
+  const input = $(id), out = $(outId)
+  const apply = () => { cfg[key] = Number(input.value); out.textContent = format(cfg[key]); onChange?.() }
+  input.addEventListener('input', apply); apply()
+}
+bindRange('t-hold', 'o-hold', 'holdMs', v => `${(v / 1000).toFixed(1)}s`)
+bindRange('t-swirl', 'o-swirl', 'swirl', v => `${v.toFixed(1)}×`)
+bindRange('t-tilt', 'o-tilt', 'tilt', v => `${v}°`)
+bindRange('t-block', 'o-block', 'block', v => `${v}px`, () => { if (floaty) { const wasLit = state === 'lit'; build(); if (wasLit) portalCanvas.classList.add('on') } })
+for (const id of ['t-min', 't-max']) $(id).addEventListener('change', () => {
+  cfg.minStrikes = clamp(Number($('t-min').value) || 1, 1, 9)
+  cfg.maxStrikes = clamp(Number($('t-max').value) || 1, 1, 9)
+  if (state === 'unlit') { rollStrikes(); updateStats() }
+})
+$('t-sound').addEventListener('change', e => { cfg.sound = e.target.checked })
+$('t-hum').addEventListener('change', e => { cfg.hum = e.target.checked })
+$('t-reset').addEventListener('click', reset)
+$('t-light').addEventListener('click', () => { ensureAudio(); if (state === 'unlit') { strikes = strikesNeeded; updateStats(); ignite() } })
+$('t-theme').addEventListener('click', () => {
+  const root = document.documentElement
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
+})
+
+/* ---------- loop ---------- */
+
+function resize() {
+  dpr = Math.min(2, devicePixelRatio || 1)
+  stageW = stage.clientWidth; stageH = stage.clientHeight
+  for (const c of [backCanvas, frontCanvas]) { c.width = Math.round(stageW * dpr); c.height = Math.round(stageH * dpr) }
+  travelCanvas.width = Math.ceil(innerWidth / 9); travelCanvas.height = Math.ceil(innerHeight / 9)
+  travelImage = tctx.createImageData(travelCanvas.width, travelCanvas.height)
+}
+let travelImage
+addEventListener('resize', resize)
+
+let primed = false
+let last = performance.now(), portalClock = 0, portalTick = 0, spawnDebt = 0
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000)
+  last = now
+  const t = now / 1000
+
+  const r = stageRect()
+  let tx = Math.sin(t * 0.35) * 0.18, ty = 0
+  if (pointer.inside && pointer.x >= 0) {
+    tx = clamp((pointer.x - r.left) / r.width - 0.5, -0.5, 0.5) * 2
+    ty = clamp((pointer.y - r.top) / r.height - 0.5, -0.5, 0.5) * 2
+  }
+  const follow = reducedMotion ? 0 : cfg.tilt
+  const ease = 1 - Math.exp(-dt * 4)
+  cam.ry = lerp(cam.ry, -24 + tx * follow, ease)
+  cam.rx = lerp(cam.rx, clamp(-17 - ty * follow * 0.35, -28, -8), ease)
+  bob = reducedMotion ? 0 : Math.sin(t * 1.1) * 5
+
+  if (state === 'igniting') {
+    const e = (now - igniteAt) / 1000
+    if (e < 0.75) { spawnDebt += dt * 120; while (spawnDebt > 1) { spawnFlame(); spawnDebt-- } }
+    reveal = clamp((e - 0.18) / 0.85)
+    litLevel = smooth(reveal)
+    if (reveal > 0.02 && !ignite.burst) { ignite.burst = true; for (let i = 0; i < 46; i++) spawnPortalParticle(true) }
+    if (reveal >= 1) { ignite.burst = false; setState('lit'); setCaption('It&rsquo;s open. Press and hold the portal to step through.') }
+  }
+  if (state === 'lit') {
+    litLevel = lerp(litLevel, 1, ease)
+    spawnDebt += dt * (26 + travel * 60)
+    while (spawnDebt > 1) { spawnPortalParticle(); spawnDebt-- }
+  }
+
+  if (pinnedTravel !== null) {
+    travel = pinnedTravel
+  } else if (state === 'lit' && holding && !traveled) {
+    travel = clamp(travel + dt / (cfg.holdMs / 1000))
+    if (travel >= 1) finishTravel()
+  } else {
+    travel = clamp(travel - dt * (traveled ? 0.9 : 2.2))
+    if (traveled && travel === 0 && !holding) traveled = false
+  }
+
+  const flicker = 0.9 + Math.sin(t * 7.3) * 0.04 + Math.sin(t * 13.1) * 0.03 + Math.sin(t * 2.1) * 0.03
+  root.style.setProperty('--lit', (litLevel * flicker).toFixed(3))
+  computeMatrix()
+  updateHitbox()
+
+  if (state !== 'unlit') {
+    portalClock += dt * cfg.swirl * (1 + travel * 3.5)
+    portalTick += dt
+    if (portalTick > 1 / 24 || state === 'igniting') {
+      portalTick = 0
+      paintPattern(portalImage, portalCanvas.width, portalCanvas.height, portalClock, 10, state === 'igniting' ? reveal : undefined)
+      pctx.putImageData(portalImage, 0, 0)
+    }
+  }
+
+  const k = smooth(travel)
+  const lightTheme = document.documentElement.dataset.theme === 'light'
+  travelCanvas.style.opacity = (lightTheme ? Math.min(1, k * 1.15) : k * 0.94).toFixed(3)
+  if (k > 0.001) {
+    paintPattern(travelImage, travelCanvas.width, travelCanvas.height, portalClock * 0.8, 7, undefined, lightTheme)
+    tctx.putImageData(travelImage, 0, 0)
+    if (!reducedMotion) {
+      const w = k * k
+      page.style.transform = `perspective(900px) rotateX(${Math.sin(t * 3.1) * 2.4 * w}deg) rotateY(${Math.cos(t * 2.3) * 3 * w}deg) scale(${1 + 0.05 * w}) skewX(${Math.sin(t * 2.7) * 2 * w}deg)`
+      page.style.filter = `saturate(${1 + k}) hue-rotate(${-12 * k}deg)${lightTheme ? ` brightness(${1 - 0.45 * k})` : ''}`
+    }
+  } else if (page.style.transform) {
+    page.style.transform = ''; page.style.filter = ''
+  }
+
+  ringBar.style.strokeDashoffset = (113.1 * (1 - travel)).toFixed(1)
+  ringLabel.style.opacity = travel > 0.05 ? 0 : 1
+  ring.classList.toggle('show', inZone && pointer.type === 'mouse' && state === 'lit' && !traveled)
+
+  nearness = lerp(nearness, inZone ? 1 : 0, ease)
+  updateAudio(nearness, k)
+  updateCat(t, dt, now)
+
+  if (!reducedMotion) {
+    let motes = 0
+    for (const p of worldParticles) if (p.kind === 'mote') motes++
+    while (motes++ < MOTE_COUNT) spawnMote(!primed)
+    primed = true
+  }
+  stepParticles(dt, t)
+  drawParticles()
+  requestAnimationFrame(frame)
+}
+
+drawFlintAndSteel()
+resize()
+build()
+rollStrikes()
+setState('unlit')
+updateStats()
+
+if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme')
+if (params.get('state') === 'lit') {
+  strikes = strikesNeeded; updateStats()
+  portalCanvas.classList.add('on'); reveal = 1; litLevel = 1; setState('lit')
+}
+const pinnedTravel = params.has('travel') ? Number(params.get('travel')) : null
+if (params.has('flint')) { inZone = true; placeCursor(innerWidth / 2, stage.getBoundingClientRect().top + 200); updateCursorVisibility() }
+
+if (params.has('autolight')) setTimeout(() => $('t-light').click(), Number(params.get('autolight')))
+
+requestAnimationFrame(frame)
+})()
+</script>
+</body>
+</html>

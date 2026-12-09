@@ -34,7 +34,7 @@
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Instrument+Serif:ital@1&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;text=p&amp;display=block">
   <link rel="stylesheet" href="styles.css">
   <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.playground-grid,.about-objects,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
@@ -49,6 +49,7 @@
   <script src="pixel-plasma.js" defer></script>
   <script src="app.js" defer></script>
   <script src="footer-halftone.js" defer></script>
+  <script src="footer-portal.js" defer></script>
   <script src="tactile-button.js" defer></script>
   <script src="sticker-motion.js" defer></script>
   <script src="dither-shadow.js" defer></script>
@@ -151,7 +152,7 @@
         </button>
       </section>
     </main>
-    <footer class="site-footer" id="site-footer" data-footer-style="plain" aria-labelledby="footer-title">
+    <footer class="site-footer" id="site-footer" data-footer-style="poster" aria-labelledby="footer-title">
       <div class="footer-feature">
         <button class="footer-halftone-control" type="button" aria-label="Disrupt the halftone artwork" hidden>
           <canvas aria-hidden="true"></canvas>
@@ -166,7 +167,10 @@
           </div>
         </template>
         <div class="footer-statement">
-          <h2 id="footer-title">Still curious. Still building.</h2>
+          <h2 id="footer-title">
+            <span class="footer-title-text">Still curious. Still building.</span>
+            <a class="footer-poster-hello" href="mailto:pushkarjdesai@gmail.com">Say Hello</a>
+          </h2>
           <a class="footer-hello" href="mailto:pushkarjdesai@gmail.com">Say hello</a>
         </div>
       </div>

@@ -36,13 +36,9 @@
       const slot = document.createElement('span');
       slot.className = 'inline-sticker-slot';
       slot.append(createStickerArt(sticker, 'inline-sticker'));
-      tail.append(document.createTextNode(text.slice(lastWordStart, end)), slot);
-      cursor = end;
-      // Keep punctuation with the sticker while preserving the original copy.
-      if (/^[,.;:!?]/.test(text.slice(cursor))) {
-        tail.append(document.createTextNode(text[cursor]));
-        cursor += 1;
-      }
+      const punctuation = text.slice(end).match(/^[,.;:!?]+/)?.[0] ?? '';
+      cursor = end + punctuation.length;
+      tail.append(document.createTextNode(text.slice(lastWordStart, cursor)), slot);
       fragment.append(tail);
     }
     fragment.append(document.createTextNode(text.slice(cursor)));
@@ -84,7 +80,9 @@
     link.querySelector('.contact-handle').textContent = contact.handle;
     return link;
   }));
-  document.querySelector('.footer-hello').href = `mailto:${content.email}`;
+  document.querySelectorAll('.footer-hello, .footer-poster-hello').forEach(link => {
+    link.href = `mailto:${content.email}`;
+  });
 
   const profile = document.querySelector('#profile-details');
   const education = document.createElement('div');
@@ -540,7 +538,7 @@
       .observe(document.querySelector('.desk'));
   }
   const footer = document.querySelector('#site-footer');
-  const selectedFooter = ['orbit', 'aurora', 'halftone', 'black-hole'].includes(content.footerStyle) ? content.footerStyle : 'plain';
+  const selectedFooter = ['poster', 'portal', 'orbit', 'aurora', 'halftone', 'black-hole'].includes(content.footerStyle) ? content.footerStyle : 'plain';
   const canSpinFooter = selectedFooter === 'black-hole' || selectedFooter === 'orbit';
   const hasFooterCanvas = canSpinFooter || selectedFooter === 'aurora';
   footer.dataset.footerStyle = selectedFooter;
