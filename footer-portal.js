@@ -33,10 +33,13 @@ ring.innerHTML = '<svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22"
 const ringBar = ring.querySelector('.bar'), ringLabel = ring.querySelector('span')
 const travelCanvas = make('canvas', 'portal-travel', document.body, { 'aria-hidden': 'true' })
 const tctx = travelCanvas.getContext('2d')
-const toast = make('div', 'portal-toast', document.body, { role: 'status' })
-toast.innerHTML = '<span>Opening your mail app. Or write to <b></b></span><button type="button">Copy</button>'
-toast.querySelector('b').textContent = EMAIL
-const copyButton = toast.querySelector('button')
+const arrival = make('dialog', 'portal-arrival', document.body, { 'aria-label': 'Portal destination' })
+const mailLink = make('a', '', arrival, { href: `mailto:${EMAIL}?subject=${encodeURIComponent('Hello from your portal')}` })
+mailLink.textContent = EMAIL
+const copyButton = make('button', '', arrival, { type: 'button' })
+copyButton.textContent = 'Copy email'
+const backButton = make('button', '', arrival, { type: 'button' })
+backButton.textContent = 'Go back'
 const page = document.querySelector('#portfolio')
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -931,6 +934,12 @@ function tone({ at = 0, type = 'sine', from, to, duration, peak }) {
 }
 
 const sound = {
+  menuClick() {
+    ensureAudio()
+    if (!audio.ctx) return
+    noiseBurst({ duration: 0.055, filter: 'bandpass', freq: 1600, sweepTo: 620, q: 0.9, peak: 0.23, attack: 0.002 })
+    tone({ type: 'triangle', from: 420, to: 145, duration: 0.065, peak: 0.16 })
+  },
   strike() {
     if (!audio.ctx) return
     noiseBurst({ duration: 0.09, filter: 'bandpass', freq: rand(2600, 4800), q: 1.1, peak: 0.55 })
@@ -990,6 +999,9 @@ let strikes = 0, strikesNeeded = 0
 const IGNITE = { duration: 2, delay: 0.35, flames: 1.45, flameRate: 75 }
 let litLevel = 0, reveal = 0, igniteAt = 0
 let travel = 0, holding = false, traveled = false
+let holdStartedAt = 0, travelAtHoldStart = 0
+const returnDurationMs = reducedMotion ? 160 : 800
+let returnStartedAt = null
 let pointer = { x: -1, y: -1, inside: false, type: 'mouse' }
 let inZone = false, nearness = 0
 const cam = { rx: -17, ry: -24 }
@@ -1265,7 +1277,7 @@ function updateCursorVisibility() {
   const mouse = pointer.type === 'mouse'
   const showFlint = inZone && mouse && (state === 'unlit' || state === 'igniting')
   flintEl.classList.toggle('show', showFlint)
-  ring.classList.toggle('show', inZone && mouse && state === 'lit' && !traveled)
+  ring.classList.toggle('show', inZone && mouse && state === 'lit' && !arrival.open)
 }
 
 function placeCursor(x, y) {
@@ -1313,12 +1325,12 @@ function finishTravel() {
   traveled = true
   holding = false
   sound.travel()
-  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Hello from your portal')}`
-  toast.classList.add('show')
-  clearTimeout(finishTravel.timer)
-  finishTravel.timer = setTimeout(() => toast.classList.remove('show'), 6000)
-  setCaption(`Welcome through. If nothing opened, write to <a href="mailto:${EMAIL}">${EMAIL}</a>`)
+  audio.humGain?.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.1)
+  arrival.style.setProperty('--menu-stone', `url(${texture('stone', 4, 2, 12, 'front', false)})`)
+  setCaption('Portal crossed.')
+  arrival.showModal()
   updateCursorVisibility()
+  window.location.href = mailLink.href
 }
 
 addEventListener('pointermove', e => {
@@ -1345,11 +1357,17 @@ hit.addEventListener('pointerdown', e => {
     }
     strike(e.clientX, e.clientY)
   } else if (state === 'lit' && !traveled) {
-    holding = true
+    startHold()
     hit.setPointerCapture(e.pointerId)
   }
 })
-const release = () => { holding = false; if (traveled && travel <= 0.02) traveled = false }
+function startHold() {
+  holding = true
+  holdStartedAt = performance.now()
+  travelAtHoldStart = travel
+}
+
+const release = () => { holding = false }
 hit.addEventListener('pointerup', release)
 hit.addEventListener('pointercancel', release)
 
@@ -1362,17 +1380,38 @@ hit.addEventListener('keydown', e => {
   if (state === 'unlit') {
     const r = hit.getBoundingClientRect()
     strike(r.left + r.width / 2, r.top + r.height * 0.82)
-  } else if (state === 'lit' && !traveled) holding = true
+  } else if (state === 'lit' && !traveled) startHold()
 })
 hit.addEventListener('keyup', e => { if (isActivateKey(e)) { e.preventDefault(); release() } })
 hit.addEventListener('blur', release)
 
 catHit.addEventListener('click', petCat)
 
+arrival.addEventListener('keydown', e => {
+  if (e.repeat && isActivateKey(e)) e.preventDefault()
+})
+arrival.addEventListener('click', e => {
+  if (e.target.closest('button, a')) sound.menuClick()
+}, { capture: true })
+function returnToFooter() {
+  if (!traveled) return
+  returnStartedAt = performance.now()
+  traveled = false
+  arrival.inert = true
+  setCaption('Hold the portal to email me.')
+  syncRunning()
+}
+
+backButton.addEventListener('click', returnToFooter)
+arrival.addEventListener('cancel', e => {
+  e.preventDefault()
+  returnToFooter()
+})
+
 copyButton.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(EMAIL); copyButton.textContent = 'Copied' }
   catch { copyButton.textContent = 'Copy failed' }
-  setTimeout(() => { copyButton.textContent = 'Copy' }, 1600)
+  setTimeout(() => { copyButton.textContent = 'Copy email' }, 1600)
 })
 
 /* ---------- loop ---------- */
@@ -1395,6 +1434,7 @@ function resize() {
   for (const c of [backCanvas, frontCanvas]) { c.width = Math.round(stageW * dpr); c.height = Math.round(stageH * dpr) }
   travelCanvas.width = Math.ceil(innerWidth / 9); travelCanvas.height = Math.ceil(innerHeight / 9)
   travelImage = tctx.createImageData(travelCanvas.width, travelCanvas.height)
+  if (traveled) drawTravelPattern()
 }
 let travelImage
 let resizeFrame = null
@@ -1406,8 +1446,8 @@ let primed = false
 let last = performance.now(), portalClock = 0, portalTick = 0, spawnDebt = 0
 let running = false, stageVisible = false
 function syncRunning() {
-  const shouldRun = built && ((stageVisible && !document.hidden) || travel > 0)
-  stage.classList.toggle('is-running', shouldRun)
+  const shouldRun = built && !document.hidden && (traveled ? !reducedMotion : stageVisible || travel > 0)
+  stage.classList.toggle('is-running', shouldRun && !traveled)
   if (shouldRun === running) return
   running = shouldRun
   if (running) { last = performance.now(); scheduleFrame() }
@@ -1418,7 +1458,8 @@ let frameQueued = false
 function scheduleFrame() {
   if (frameQueued) return
   frameQueued = true
-  const wait = lite ? LITE_FRAME_MS - (performance.now() - last) - 4 : 0
+  const frameMs = traveled ? 1000 / 24 : lite ? LITE_FRAME_MS : 0
+  const wait = frameMs - (performance.now() - last) - 4
   if (wait > 1) setTimeout(() => requestAnimationFrame(frame), wait)
   else requestAnimationFrame(frame)
 }
@@ -1438,6 +1479,12 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000)
   last = now
   const t = now / 1000
+  if (traveled) {
+    portalClock += dt * cfg.swirl
+    drawTravelPattern()
+    scheduleFrame()
+    return
+  }
 
   const r = stageRect()
   let tx = Math.sin(t * 0.35) * 0.18, ty = 0
@@ -1465,12 +1512,19 @@ function frame(now) {
     while (spawnDebt > 1) { spawnPortalParticle(); spawnDebt-- }
   }
 
-  if (state === 'lit' && holding && !traveled) {
-    travel = clamp(travel + dt / (cfg.holdMs / 1000))
+  if (returnStartedAt !== null) {
+    travel = 1 - clamp((now - returnStartedAt) / returnDurationMs)
+    if (travel === 0) {
+      returnStartedAt = null
+      arrival.close()
+      arrival.inert = false
+      hit.focus({ preventScroll: true })
+    }
+  } else if (state === 'lit' && holding && !traveled) {
+    travel = clamp(travelAtHoldStart + Math.max(0, now - holdStartedAt) / cfg.holdMs)
     if (travel >= 1) finishTravel()
-  } else {
-    travel = clamp(travel - dt * (traveled ? 0.9 : 2.2))
-    if (traveled && travel === 0 && !holding) traveled = false
+  } else if (!traveled) {
+    travel = clamp(travel - dt * 2.2)
   }
 
   writeLit(state === 'lit' ? 1 : litLevel)
@@ -1479,7 +1533,7 @@ function frame(now) {
   updateHitbox()
 
   if (state !== 'unlit') {
-    portalClock += dt * cfg.swirl * (1 + travel * 3.5)
+    portalClock += dt * cfg.swirl * (returnStartedAt === null ? 1 + travel * 3.5 : 1)
     portalTick += dt
     if (portalTick > 1 / 24 || state === 'igniting') {
       portalTick = 0
@@ -1490,10 +1544,9 @@ function frame(now) {
 
   const k = smooth(travel)
   const lightTheme = document.documentElement.dataset.theme === 'light'
-  travelCanvas.style.opacity = (lightTheme ? Math.min(1, k * 1.15) : k * 0.94).toFixed(3)
+  travelCanvas.style.opacity = (lightTheme ? Math.min(1, k * 1.15) : k).toFixed(3)
   if (k > 0.001) {
-    paintPattern(travelImage, travelCanvas.width, travelCanvas.height, portalClock * 0.8, 7, undefined, lightTheme)
-    tctx.putImageData(travelImage, 0, 0)
+    drawTravelPattern(lightTheme)
     if (!reducedMotion) {
       const w = k * k
       page.style.transformOrigin = `50% ${scrollY + innerHeight / 2}px`
@@ -1506,9 +1559,14 @@ function frame(now) {
 
   ringBar.style.strokeDashoffset = (113.1 * (1 - travel)).toFixed(1)
   ringLabel.style.opacity = travel > 0.05 ? 0 : 1
-  ring.classList.toggle('show', inZone && pointer.type === 'mouse' && state === 'lit' && !traveled)
+  ring.classList.toggle('show', inZone && pointer.type === 'mouse' && state === 'lit' && !arrival.open)
 
   nearness = lerp(nearness, inZone ? 1 : 0, ease)
+  if (traveled) {
+    syncRunning()
+    if (running) scheduleFrame()
+    return
+  }
   updateAudio(nearness, k)
   updateCat(t, dt, now)
 
@@ -1522,6 +1580,11 @@ function frame(now) {
   drawParticles()
   if (travel === 0 && !(stageVisible && !document.hidden)) { running = false; stage.classList.remove('is-running'); return }
   scheduleFrame()
+}
+
+function drawTravelPattern(lightTheme = document.documentElement.dataset.theme === 'light') {
+  paintPattern(travelImage, travelCanvas.width, travelCanvas.height, portalClock * 0.8, 7, undefined, lightTheme)
+  tctx.putImageData(travelImage, 0, 0)
 }
 
 cfg.block = blockForWidth()
