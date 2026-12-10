@@ -715,6 +715,8 @@ function buildGround(B) {
 
 const BLADE_COLORS = ['#2c4f17', '#3a6620', '#4a7e29', '#5c9533', '#71ab40', '#89c450']
 const TUFT_VARIANTS = 6
+// Parallel cards never intersect, so the compositor sorts them cheaply instead of splitting crossed planes every frame.
+const TUFT_FACING = 24
 
 function tuftTexture(variant, tall) {
   const key = `tuft:${variant}:${tall}`
@@ -776,17 +778,15 @@ function plantGrass(B, ground) {
     const portalDist = Math.hypot(Math.max(0, Math.abs(spot.x) - B), spot.z)
     const glow = clamp(1 - portalDist / (2.4 * B)) * 0.32
     el('tuft-spot', ground, { width: `${w * 1.1}px`, height: `${w * 0.7}px`, transform: `translate(${spot.x + W / 2 - w * 0.55 + w * 0.12}px, ${spot.z + D / 2 - w * 0.35 - w * 0.08}px)` })
-    for (const angle of [45, -45]) {
-      const plane = el('tuft', floaty, { width: `${w}px`, height: `${h}px`, transform: `translate3d(${spot.x}px, ${-h / 2 - 0.4}px, ${spot.z}px) rotateY(${angle + spot.turn}deg) translate(-50%, -50%)` })
-      const blades = el('tuft-blades', plane, { backgroundImage: `url(${url})` })
-      blades.style.setProperty('--dur', `${(2.4 + Math.random() * 1.8).toFixed(2)}s`)
-      blades.style.setProperty('--delay', `${(-Math.random() * 4).toFixed(2)}s`)
-      blades.style.setProperty('--sway', `${(3 + Math.random() * 4).toFixed(1)}deg`)
-      if (glow < 0.04) continue
-      const tint = el('tuft-tint', blades)
-      tint.style.setProperty('--mask', `url(${url})`)
-      tint.style.setProperty('--g', glow.toFixed(2))
-    }
+    const plane = el('tuft', floaty, { width: `${w}px`, height: `${h}px`, transform: `translate3d(${spot.x}px, ${-h / 2 - 0.4}px, ${spot.z}px) rotateY(${TUFT_FACING}deg) translate(-50%, -50%)` })
+    const blades = el('tuft-blades', plane, { backgroundImage: `url(${url})` })
+    blades.style.setProperty('--dur', `${(2.4 + Math.random() * 1.8).toFixed(2)}s`)
+    blades.style.setProperty('--delay', `${(-Math.random() * 4).toFixed(2)}s`)
+    blades.style.setProperty('--sway', `${(3 + Math.random() * 4).toFixed(1)}deg`)
+    if (glow < 0.04) continue
+    const tint = el('tuft-tint', blades)
+    tint.style.setProperty('--mask', `url(${url})`)
+    tint.style.setProperty('--g', glow.toFixed(2))
   }
 }
 
