@@ -372,6 +372,9 @@ function paintCat(ctx, kind, w, h, r) {
 
 const CAT = { x: -2.85, z: 1.3, ry: 55, scale: 1.55 }
 const T = 1 / 16
+const PET_REACTIONS = ['nuzzle', 'paw', 'chin']
+const CAT_ACTION_MS = { groom: 3400, nuzzle: 1650, paw: 1350, chin: 1900 }
+const groomingDelay = () => rand(40, 75)
 let cat = null
 
 function catTex(part) {
@@ -394,7 +397,9 @@ function buildCat(B, ground) {
   const root = el('group', floaty, { transform: `translate3d(${CAT.x * B}px, 0px, ${CAT.z * B}px) rotateY(${CAT.ry}deg) scale3d(${CAT.scale}, ${CAT.scale}, ${CAT.scale})` })
   cuboid(root, { x: 0, y: -2.5 * T, z: -1 * T, w: 6 * T, h: 5 * T, d: 7 * T, tex: catTex('body') })
   cuboid(root, { x: 0, y: -6.5 * T, z: 1.5 * T, w: 5 * T, h: 5 * T, d: 3 * T, tex: catTex('chest') })
-  for (const side of [-1, 1]) cuboid(root, { x: side * 1.5 * T, y: -2.5 * T, z: 2.5 * T, w: 2 * T, h: 5 * T, d: 2 * T, tex: catTex('leg') })
+  const paw = el('group cat-paw', root, { transform: `translate3d(${-1.5 * T * B}px, ${-5 * T * B}px, ${2.5 * T * B}px)` })
+  cuboid(paw, { x: 0, y: 2.5 * T, z: 0, w: 2 * T, h: 5 * T, d: 2 * T, tex: catTex('leg') })
+  cuboid(root, { x: 1.5 * T, y: -2.5 * T, z: 2.5 * T, w: 2 * T, h: 5 * T, d: 2 * T, tex: catTex('leg') })
 
   const tail = el('group', root, { transform: `translate3d(${1.5 * T * B}px, ${-1 * T * B}px, ${-4.5 * T * B}px)` })
   cuboid(tail, { x: 0, y: 0, z: -4.5 * T, w: 2 * T, h: 2 * T, d: 9 * T, tex: catTex('tail') })
@@ -415,9 +420,11 @@ function buildCat(B, ground) {
   el('cat-shadow', ground, { width: `${1.3 * B}px`, height: `${0.95 * B}px`, transform: `translate(${CAT.x * B + W / 2 - 0.65 * B + 0.22 * B}px, ${CAT.z * B + D / 2 - 0.47 * B - 0.16 * B}px)` })
 
   cat = {
-    root, head, tail, ears, lids, B,
+    root, head, tail, ears, lids, paw, B,
+    action: null, actionAt: 0, groomIn: groomingDelay(), nextPet: randInt(0, PET_REACTIONS.length - 1),
+    pawAngle: 0, tilt: 0, lastPurrAt: -Infinity,
     yaw: 0, pitch: 0, tailYaw: 50, tailLift: 0,
-    blinkAt: performance.now() + 2500, blinkUntil: 0, happyUntil: 0, earAt: performance.now() + 4000, earUntil: 0, earSide: 0,
+    blinkAt: performance.now() + 2500, blinkUntil: 0, earAt: performance.now() + 4000, earUntil: 0, earSide: 0,
   }
 }
 
@@ -441,21 +448,59 @@ function updateCat(t, dt, now) {
     targetYaw = clamp((look.x - headScreen.x) * 0.16, -75, 75) - CAT.ry
     targetPitch = clamp(-(look.y - headScreen.y) * 0.09, -22, 28)
   }
-  const happy = now < cat.happyUntil
-  if (happy) { targetPitch = 14; targetYaw = Math.sin(t * 3) * 8 - 10 }
+  if (cat.action && now - cat.actionAt >= CAT_ACTION_MS[cat.action]) cat.action = null
+  if (!cat.action && !reducedMotion && stageVisible && travel === 0) {
+    cat.groomIn -= dt
+    if (cat.groomIn <= 0) playCatAction('groom', now)
+  }
+  const phase = cat.action ? clamp((now - cat.actionAt) / CAT_ACTION_MS[cat.action]) : 0
+  const stroke = Math.sin(phase * Math.PI * 6)
+  let tilt = 0, pawAngle = 0, tailLift = 0, tailYaw = 52
+  switch (cat.action) {
+    case 'groom':
+      pawAngle = 136 + 8 * stroke
+      targetPitch = -34 - 12 * stroke
+      targetYaw = -18
+      tilt = -12
+      break
+    case 'nuzzle':
+      tilt = 24 * Math.sin(phase * Math.PI * 2)
+      targetYaw = -18 + tilt
+      targetPitch = 12
+      tailLift = -55
+      tailYaw = 20
+      break
+    case 'paw':
+      pawAngle = 95 * Math.sin(phase * Math.PI)
+      targetPitch = -9
+      tilt = 12
+      tailYaw = 35 + 25 * stroke
+      break
+    case 'chin':
+      targetPitch = 32
+      targetYaw = -12
+      tailLift = -62
+      tailYaw = 16
+      break
+  }
   const ease = 1 - Math.exp(-dt * 6)
   cat.yaw = lerp(cat.yaw, clamp(targetYaw, -70, 70), ease)
   cat.pitch = lerp(cat.pitch, targetPitch, ease)
-  const tilt = happy ? Math.sin(t * 2.4) * 10 : 0
-  cat.head.style.transform = `translate3d(0px, ${-9 * T * B}px, ${1.5 * T * B}px) rotateY(${cat.yaw}deg) rotateX(${cat.pitch}deg) rotateZ(${tilt}deg)`
+  cat.tilt = lerp(cat.tilt, reducedMotion ? 0 : tilt, ease)
+  cat.head.style.transform = `translate3d(0px, ${-9 * T * B}px, ${1.5 * T * B}px) rotateY(${cat.yaw}deg) rotateX(${cat.pitch}deg) rotateZ(${cat.tilt}deg)`
+  if (!reducedMotion && (pawAngle || cat.pawAngle)) {
+    cat.pawAngle = lerp(cat.pawAngle, pawAngle, ease)
+    if (cat.pawAngle < 0.1) cat.pawAngle = 0
+    cat.paw.style.transform = `translate3d(${-1.5 * T * B}px, ${-5 * T * B}px, ${2.5 * T * B}px) rotateX(${cat.pawAngle}deg)`
+  }
 
   const swish = reducedMotion ? 0 : Math.sin(t * 1.15) * 16 + Math.sin(t * 2.9) * 5
-  cat.tailYaw = lerp(cat.tailYaw, (happy ? 20 : 52) + swish, ease)
-  cat.tailLift = lerp(cat.tailLift, happy ? -55 : 0, ease)
+  cat.tailYaw = lerp(cat.tailYaw, tailYaw + swish, ease)
+  cat.tailLift = lerp(cat.tailLift, tailLift, ease)
   cat.tail.style.transform = `translate3d(${1.5 * T * B}px, ${-1 * T * B}px, ${-4.5 * T * B}px) rotateY(${cat.tailYaw}deg) rotateX(${cat.tailLift}deg)`
 
   if (now > cat.blinkAt) { cat.blinkUntil = now + 130; cat.blinkAt = now + rand(2600, 6000) }
-  cat.lids.classList.toggle('closed', happy || now < cat.blinkUntil)
+  cat.lids.classList.toggle('closed', cat.action === 'groom' || cat.action === 'nuzzle' || (cat.action === 'chin' && phase < 0.75) || now < cat.blinkUntil)
 
   if (now > cat.earAt) { cat.earUntil = now + 160; cat.earSide = Math.random() < 0.5 ? 0 : 1; cat.earAt = now + rand(3500, 8000) }
   cat.ears.forEach((ear, i) => {
@@ -481,11 +526,22 @@ function updateCat(t, dt, now) {
 const HEART = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']
 function petCat() {
   if (!cat) return
-  ensureAudio()
   const now = performance.now()
-  const fresh = now > cat.happyUntil - 600
-  cat.happyUntil = now + 1700
-  if (fresh) sound.purr()
+  if (cat.action && cat.action !== 'groom' && now - cat.actionAt < 300) return
+  playCatAction(PET_REACTIONS[cat.nextPet], now)
+  cat.nextPet = (cat.nextPet + 1) % PET_REACTIONS.length
+}
+
+function playCatAction(action, now) {
+  cat.action = action
+  cat.actionAt = now
+  cat.groomIn = groomingDelay()
+  if (action === 'groom') return
+  ensureAudio()
+  if (now - cat.lastPurrAt > 1100) {
+    sound.purr()
+    cat.lastPurrAt = now
+  }
   const at = cat.screen
   if (!at) return
   for (let i = 0; i < 3; i++) {
