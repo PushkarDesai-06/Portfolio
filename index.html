@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Instrument+Serif:ital@1&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;text=p&amp;display=block">
   <link rel="stylesheet" href="styles.css">
-  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.playground-grid,.about-objects,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
+  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.about-objects,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     const servedByVercel = location.protocol === 'https:';
@@ -46,11 +46,9 @@
   <script src="loading.js" defer></script>
   <script src="logo-mark.js" defer></script>
   <script src="content.js" defer></script>
-  <script src="pixel-plasma.js" defer></script>
   <script src="app.js" defer></script>
-  <script src="footer-halftone.js" defer></script>
   <script src="footer-portal.js" defer></script>
-  <script src="tactile-button.js" defer></script>
+  <script src="github-heatmap.js" defer></script>
   <script src="sticker-motion.js" defer></script>
   <script src="dither-shadow.js" defer></script>
   <script src="contact-dither.js" defer></script>
@@ -71,7 +69,7 @@
   <div class="site-frame">
     <header class="header">
       <a class="wordmark" href="#top" aria-label="Back to top"><canvas class="wordmark-mark" data-stamp data-stamp-size="32" width="32" height="32" aria-hidden="true"></canvas></a>
-      <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#playground">Playground</a><a href="#about">About</a></nav>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#activity">Activity</a><a href="#about">About</a></nav>
       <div class="header-actions">
         <button class="command-trigger icon-button" type="button" aria-label="Open quick navigation" title="Quick navigation (Ctrl or Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
         <button class="theme-toggle icon-button" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
@@ -109,15 +107,23 @@
         <a class="work-source" href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener noreferrer">More on GitHub</a>
         <noscript><p class="no-script">Use the GitHub link to browse source code, or enable JavaScript to read the case studies here.</p></noscript>
       </section>
-      <section class="section" id="playground" aria-labelledby="playground-title">
-        <div class="section-heading"><h2 id="playground-title">Small details</h2></div>
-        <p class="section-copy">Try a spring-loaded button, switch the dither pattern, or change the workbench mood.</p>
-        <div class="playground-grid">
-          <article class="experiment"><div class="experiment-surface art-surface"><button class="spring-button" type="button" aria-label="Try the tactile button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/></svg><span>Give it a press</span></button><span class="press-feedback" aria-live="polite"></span></div><div class="experiment-caption"><h3>A satisfying click</h3><p>A little weight. A quick response.</p></div></article>
-          <article class="experiment"><div class="experiment-surface art-surface"><button class="pixel-button" type="button" aria-label="Switch the dithered artwork" aria-describedby="pixel-form-label"><canvas id="dither" width="240" height="140" aria-hidden="true"></canvas><span class="pixel-caption"><span id="pixel-form-label" aria-live="polite">01 / 04 · Plasma</span><span aria-hidden="true">↻</span></span></button></div><div class="experiment-caption"><h3>Between the dots</h3><p>Four forms, a single ink.</p></div></article>
-          <article class="experiment"><div class="experiment-surface art-surface"><div class="mood-control" role="group" aria-label="Set the workbench mood"><button type="button" data-mood="focus" aria-pressed="true" aria-label="Focus mood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-mood="play" aria-pressed="false" aria-label="Play mood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 6 6 3-6 2-2 7-3-7-6-2 6-3Z"/></svg></button></div><span class="mood-label">A little focus.</span></div><div class="experiment-caption"><h3>A change of pace</h3><p>Same desk. Different energy.</p></div></article>
-        </div>
-        <noscript><p class="no-script">Enable JavaScript to try the experiments.</p></noscript>
+      <section class="section" id="activity" aria-labelledby="activity-title">
+        <div class="section-heading"><h2 id="activity-title">A year in commits</h2></div>
+        <p class="section-copy">Each dot is a day of public work on GitHub. Point to one to see the date.</p>
+        <figure class="contrib" id="contrib" hidden>
+          <div class="contrib-scroll"><svg class="contrib-chart" role="application" tabindex="0"></svg></div>
+          <div class="contrib-tip" aria-hidden="true">
+            <div class="contrib-tip-card"><div class="contrib-tip-body"><div class="contrib-tip-text"><strong class="contrib-tip-count"></strong><span class="contrib-tip-date"></span></div></div></div>
+            <span class="contrib-tip-arrow"></span>
+          </div>
+          <figcaption class="contrib-meta">
+            <strong id="contrib-total"></strong>
+            <span class="contrib-scale" aria-hidden="true">Less<i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i>More</span>
+            <span class="contrib-readout" id="contrib-readout"></span>
+            <span class="contrib-status" id="contrib-status" aria-live="polite"></span>
+          </figcaption>
+        </figure>
+        <a class="work-source contrib-fallback" id="contrib-fallback" href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener noreferrer">See my activity on GitHub</a>
       </section>
       <section class="section" id="about" aria-labelledby="about-title">
         <div class="about-layout">
@@ -152,31 +158,16 @@
         </button>
       </section>
     </main>
-    <footer class="site-footer" id="site-footer" data-footer-style="poster" aria-labelledby="footer-title">
+    <footer class="site-footer" id="site-footer" data-footer-style="portal" aria-labelledby="footer-title">
       <div class="footer-feature">
-        <button class="footer-halftone-control" type="button" aria-label="Disrupt the halftone artwork" hidden>
-          <canvas aria-hidden="true"></canvas>
-        </button>
-        <template id="footer-scene-template">
-          <div class="footer-scene">
-            <button class="footer-artwork" type="button" aria-label="Spin the footer artwork">
-              <canvas id="footer-dither" width="1000" height="620" aria-hidden="true"></canvas>
-              <span class="escape-star" aria-hidden="true">✦</span>
-              <span class="footer-art-label" aria-hidden="true"></span>
-            </button>
-          </div>
-        </template>
         <div class="footer-statement">
           <h2 id="footer-title">
-            <span class="footer-title-text">Still curious. Still building.</span>
             <a class="footer-poster-hello" href="mailto:pushkarjdesai@gmail.com">Say Hello</a>
           </h2>
-          <a class="footer-hello" href="mailto:pushkarjdesai@gmail.com">Say hello</a>
         </div>
       </div>
       <div class="footer-signoff">
         <p class="footer-signature">
-          <span class="footer-stamp" aria-hidden="true"></span>
           <span data-content="name">Pushkar Desai</span>
         </p>
         <div class="footer-place"><span>Bengaluru, IN</span><time id="local-time"></time></div>
@@ -214,7 +205,7 @@
 <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-heading">
   <div class="command-top art-surface"><h2 id="command-heading">Quick navigation</h2><button class="icon-button command-close" type="button" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
   <nav class="command-links" aria-label="Portfolio sections">
-    <a href="#work">Selected work</a><a href="#playground">Playground</a><a href="#about">Behind the pixels</a><a href="#contact">Get in touch</a>
+    <a href="#work">Selected work</a><a href="#activity">A year in commits</a><a href="#about">Behind the pixels</a><a href="#contact">Get in touch</a>
   </nav>
   <div class="command-footer"><button type="button" class="command-theme">Switch to dark mode</button><kbd>Esc to close</kbd></div>
 </dialog>

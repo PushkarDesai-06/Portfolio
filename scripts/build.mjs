@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { basename, dirname, extname, join } from 'node:path';
 import { transform } from 'esbuild';
 import { injectSiteUrl, siteUrl } from './site-url.mjs';
+import { writeContributions } from './contributions.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
@@ -29,4 +30,9 @@ await cp(join(root, 'assets'), join(output, 'assets'), {
     return extname(path) === '.webp' && !archivedStickers.has(basename(path));
   }
 });
+try {
+  await writeContributions(join(output, 'assets', 'github-contributions.json'));
+} catch (error) {
+  process.stderr.write(`Kept the saved GitHub contributions snapshot: ${error.message}\n`);
+}
 process.stdout.write(`Static portfolio built in dist/ for ${siteUrl()}\n`);
