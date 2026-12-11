@@ -80,7 +80,7 @@
     link.querySelector('.contact-handle').textContent = contact.handle;
     return link;
   }));
-  document.querySelectorAll('.footer-hello, .footer-poster-hello').forEach(link => {
+  document.querySelectorAll('.footer-poster-hello').forEach(link => {
     link.href = `mailto:${content.email}`;
   });
 
@@ -147,10 +147,6 @@
     themeToggle.title = themeToggle.getAttribute('aria-label');
     commandTheme.textContent = themeToggle.title;
     document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
-    drawDither();
-    const theme = getComputedStyle(footer);
-    footerPalette = ['--art-glow', '--art-dots', '--accent'].map(token => theme.getPropertyValue(token).trim());
-    drawFooter();
   }
   function applyNextTheme() {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -425,108 +421,6 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) commandDialog.close();
   });
 
-  const moodControl = document.querySelector('.mood-control');
-  moodControl.dataset.selected = 'focus';
-  moodControl.querySelectorAll('button[data-mood]').forEach(button => button.addEventListener('click', () => {
-    moodControl.querySelectorAll('button[data-mood]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    moodControl.dataset.selected = button.dataset.mood;
-    document.body.dataset.mood = button.dataset.mood;
-    document.querySelector('.mood-label').textContent = button.dataset.mood === 'play' ? 'Room for a little play.' : 'A little focus.';
-  }));
-
-  let form = 0;
-  const forms = ['Plasma', 'Torus', 'Ribbon', 'Cube'];
-  const canvas = document.querySelector('#dither');
-  let context;
-  let ditherInitialized = false;
-  const matrix = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-  let ditherVisible = !('IntersectionObserver' in window);
-  let ditherFrame = 0;
-  let ditherTime = 0;
-  let lastDitherFrame = 0;
-  let ditherInk;
-  let ditherPaper;
-  function cubeLight(x, y) {
-    const edge = 58;
-    const halfWidth = edge * Math.cos(Math.PI / 6);
-    const slope = edge / 2 / halfWidth;
-    const dx = x - 120;
-    const dy = y - 70;
-    if (Math.abs(dx) > halfWidth) return 0;
-    const rise = Math.abs(dx) * slope;
-    if (dy < -edge + rise || dy > edge - rise) return 0;
-    if (dy < -rise) return 0.74 + 0.16 * clampUnit((-dy - rise) / edge);
-    if (dx < 0) return 0.36 + 0.16 * clampUnit((dx + halfWidth) / halfWidth);
-    return 0.1 + 0.12 * clampUnit(1 - dx / halfWidth);
-  }
-  function clampUnit(value) {
-    return Math.min(Math.max(value, 0), 1);
-  }
-  function drawDither() {
-    if (!ditherInitialized) return;
-    const style = getComputedStyle(root);
-    ditherPaper = style.getPropertyValue('--accent').trim();
-    ditherInk = root.dataset.theme === 'light' ? '#eee8f5' : '#211a30';
-    if (form === 0) {
-      window.drawPixelPlasma(context, ditherTime, ditherInk, ditherPaper);
-      return;
-    }
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = ditherPaper;
-    for (let y = 0; y < canvas.height; y += 2) {
-      for (let x = 0; x < canvas.width; x += 2) {
-        const u = (x - 120) / 72;
-        const v = (y - 70) / 55;
-        const radius = Math.hypot(u, v);
-        const ring = Math.pow((radius - 0.62) / 0.25, 2);
-        const light = form === 1
-          ? ring < 1 ? (0.12 + 0.6 * Math.max(0, -u * 0.4 - v * 0.3 + Math.sqrt(1 - ring) * 0.7)) : 0
-          : form === 2
-            ? Math.exp(-Math.pow(v - Math.sin(u * 3) * 0.35, 2) * 14 - u * u * 0.8) * 0.7
-            : cubeLight(x, y);
-        if (light > (matrix[(y / 2) % 4][(x / 2) % 4] + 0.5) / 16) context.fillRect(x, y, 2, 2);
-      }
-    }
-  }
-  function animateDither(timestamp) {
-    ditherFrame = 0;
-    if (timestamp - lastDitherFrame >= 1000 / 24) {
-      ditherTime += lastDitherFrame ? Math.min((timestamp - lastDitherFrame) / 1000, 0.1) : 0;
-      lastDitherFrame = timestamp;
-      window.drawPixelPlasma(context, ditherTime, ditherInk, ditherPaper);
-    }
-    ditherFrame = requestAnimationFrame(animateDither);
-  }
-  function syncDitherAnimation() {
-    cancelAnimationFrame(ditherFrame);
-    ditherFrame = 0;
-    lastDitherFrame = 0;
-    if (ditherInitialized && form === 0 && ditherVisible && !document.hidden && !reducedMotion.matches) {
-      ditherFrame = requestAnimationFrame(animateDither);
-    }
-  }
-  function initializeDither() {
-    if (ditherInitialized) return;
-    context = canvas.getContext('2d');
-    ditherInitialized = true;
-    drawDither();
-    syncDitherAnimation();
-  }
-  document.querySelector('.pixel-button').addEventListener('click', () => {
-    initializeDither();
-    form = (form + 1) % forms.length;
-    document.querySelector('#pixel-form-label').textContent = `0${form + 1} / 04 · ${forms[form]}`;
-    drawDither();
-    syncDitherAnimation();
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      ditherVisible = entries[0].isIntersecting;
-      syncDitherAnimation();
-    }).observe(canvas);
-  }
-  document.addEventListener('visibilitychange', syncDitherAnimation);
-  reducedMotion.addEventListener('change', syncDitherAnimation);
   window.addEventListener('storage', event => {
     if (event.key === 'portfolio-theme') {
       root.dataset.theme = event.newValue === 'light' ? 'light' : 'dark';
@@ -537,31 +431,6 @@
     new IntersectionObserver(([entry]) => root.classList.toggle('hero-offscreen', !entry.isIntersecting))
       .observe(document.querySelector('.desk'));
   }
-  const footer = document.querySelector('#site-footer');
-  const selectedFooter = ['poster', 'portal', 'orbit', 'aurora', 'halftone', 'black-hole'].includes(content.footerStyle) ? content.footerStyle : 'plain';
-  const canSpinFooter = selectedFooter === 'black-hole' || selectedFooter === 'orbit';
-  const hasFooterCanvas = canSpinFooter || selectedFooter === 'aurora';
-  footer.dataset.footerStyle = selectedFooter;
-  if (hasFooterCanvas) {
-    const template = footer.querySelector('#footer-scene-template');
-    template.replaceWith(template.content);
-  }
-  if (selectedFooter === 'halftone') {
-    footer.querySelector('.footer-feature').prepend(footer.querySelector('.footer-signature'));
-    footer.querySelector('.footer-links').prepend(footer.querySelector('.footer-hello'));
-    footer.prepend(footer.querySelector('.footer-signoff'));
-  }
-  let footerVisible = !('IntersectionObserver' in window);
-  let footerInitialized = false;
-  if (hasFooterCanvas && 'IntersectionObserver' in window) {
-    const footerObserver = new IntersectionObserver(entries => {
-      footerVisible = entries[0].isIntersecting;
-      root.classList.toggle('footer-in-view', footerVisible);
-      syncFooterSpin();
-    });
-    footerObserver.observe(footer.querySelector('.footer-scene'));
-  }
-
   const bottomBlur = document.querySelector('.bottom-blur');
   const BOTTOM_BLUR_FADE_DISTANCE = 220;
   let bottomBlurFrame = null;
@@ -581,185 +450,14 @@
   window.addEventListener('resize', scheduleBottomBlurSync);
   syncBottomBlur();
 
-  const footerCanvas = document.querySelector('#footer-dither');
-  const footerContext = hasFooterCanvas ? footerCanvas.getContext('2d') : null;
-  const auroraDots = [];
-  const orbitDots = [];
-  const orbitSegments = 256;
-  const orbitEdge = new Float32Array(orbitSegments);
-  const fullTurn = Math.PI * 2;
-  const orbitSize = 480;
-  const aperture = 100;
-  let footerPhase = 0;
-
-  function initializeOrbit() {
-    // Offset alternate rows to form a 45-degree halftone screen.
-    const pitch = 7;
-    for (let row = 0; row * pitch / 2 < orbitSize; row++) {
-      const y = row * pitch / 2 - orbitSize / 2;
-      for (let x = (row % 2) * pitch / 2 - orbitSize / 2; x < orbitSize / 2; x += pitch) {
-        const distance = Math.hypot(x, y);
-        if (distance < aperture - pitch || distance > orbitSize / 2) continue;
-        const angle = (Math.atan2(y, x) / fullTurn + 1) % 1;
-        const segment = angle * orbitSegments;
-        const index = Math.floor(segment);
-        orbitDots.push({ x, y, distance, index, next: (index + 1) % orbitSegments, mix: segment - index });
-      }
-    }
-  }
-
-  function orbitLobe(angle, peak, sharpness) {
-    return Math.exp((Math.cos(angle - peak) - 1) * sharpness);
-  }
-
-  function drawOrbit() {
-    const scale = footerCanvas.width / orbitSize;
-    const center = footerCanvas.width / 2;
-    footerContext.setTransform(scale, 0, 0, scale, center, center);
-    footerContext.fillStyle = root.dataset.theme === 'light' ? '#fffafb' : '#eee6ff';
-    const drift = Math.sin(footerPhase * 2);
-    for (let i = 0; i < orbitSegments; i++) {
-      const angle = i * fullTurn / orbitSegments - footerPhase;
-      orbitEdge[i] = 112 + 4 * Math.cos(3 * angle + footerPhase)
-        + 62 * orbitLobe(angle, 3.25 + .12 * drift, 78)
-        + 66 * orbitLobe(angle, 3.93 - .18 * drift, 32)
-        + (42 + 8 * drift) * orbitLobe(angle, .89 + .12 * drift, 13)
-        + 13 * orbitLobe(angle, 6.02, 30);
-    }
-
-    footerContext.beginPath();
-    for (const dot of orbitDots) {
-      const edge = orbitEdge[dot.index] + (orbitEdge[dot.next] - orbitEdge[dot.index]) * dot.mix;
-      const falloff = Math.max(0, 1 - Math.max(0, dot.distance - edge) / 72);
-      const radius = 3.65 * Math.pow(falloff, 1.65);
-      if (radius < .12) continue;
-      footerContext.moveTo(dot.x + radius, dot.y);
-      footerContext.arc(dot.x, dot.y, radius, 0, fullTurn);
-    }
-    footerContext.fill();
-    footerContext.globalCompositeOperation = 'destination-out';
-    footerContext.beginPath();
-    footerContext.arc(0, 0, aperture, 0, fullTurn);
-    footerContext.fill();
-    footerContext.globalCompositeOperation = 'source-over';
-    footerContext.resetTransform();
-  }
-
-  const blackHoleWidth = 512;
-  const blackHoleHeight = 144;
-  const shadowRadius = 81;
-  const blackHoleSectors = 24;
-  const blackHolePaths = [];
-  let footerPalette;
-
-  function initializeBlackHole() {
-    const scale = 3;
-    footerCanvas.width = blackHoleWidth * scale;
-    footerCanvas.height = blackHoleHeight * scale;
-    for (let i = 0; i < blackHoleSectors; i++) {
-      blackHolePaths.push([new Path2D(), new Path2D(), new Path2D()]);
-    }
-
-    const pitch = 3.7;
-    const rowHeight = pitch * Math.sqrt(3) / 2;
-    for (let row = 0; row * rowHeight < blackHoleHeight; row++) {
-      const y = -row * rowHeight;
-      for (let col = 0; col * pitch < blackHoleWidth; col++) {
-        const x = (col + (row % 2) / 2) * pitch - blackHoleWidth / 2;
-        const radius = Math.hypot(x, y);
-        if (radius < shadowRadius) continue;
-        const rimDistance = (radius - shadowRadius - 5) / 8;
-        const haloDistance = (radius - shadowRadius - 19) / 17;
-        const rim = Math.exp(-(rimDistance ** 2));
-        const halo = Math.exp(-(haloDistance ** 2));
-        const diskRadius = Math.hypot(x / 223, y / 24);
-        const diskEdge = Math.max(0, Math.min(1, (1.10 - diskRadius) / .15));
-        const disk = diskEdge * Math.exp(-(((diskRadius - .76) / .27) ** 2));
-        const density = Math.min(1, rim + .48 * halo + .94 * disk);
-        const threshold = (matrix[row % 4][col % 4] + .5) / 16;
-        if (density < .07 + .36 * threshold) continue;
-        const dotRadius = pitch * (.19 + .31 * density - .06 * threshold);
-        const angle = (Math.atan2(y, x) + fullTurn) % fullTurn;
-        const sector = Math.floor(angle / fullTurn * blackHoleSectors);
-        const tone = density > .77 ? 2 : density > .42 ? 1 : 0;
-        const path = blackHolePaths[sector][tone];
-        path.moveTo(x + dotRadius, y);
-        path.arc(x, y, dotRadius, 0, fullTurn);
-      }
-    }
-  }
-
-  function drawBlackHole() {
-    const scale = footerCanvas.width / blackHoleWidth;
-    footerContext.save();
-    footerContext.setTransform(scale, 0, 0, scale, footerCanvas.width / 2, footerCanvas.height);
-    footerContext.fillStyle = '#100d17';
-    footerContext.beginPath();
-    footerContext.arc(0, 0, shadowRadius, Math.PI, fullTurn);
-    footerContext.fill();
-    blackHolePaths.forEach((paths, sector) => {
-      const angle = (sector + .5) * fullTurn / blackHoleSectors;
-      footerContext.globalAlpha = .82 + .18 * Math.cos(angle + 1.1 + footerPhase);
-      paths.forEach((path, tone) => {
-        footerContext.fillStyle = footerPalette[tone];
-        footerContext.fill(path);
-      });
-    });
-    footerContext.restore();
-  }
-
-  function auroraField(u, v) {
-    const center = 0.29 + 0.075 * Math.sin(v * 7) + 0.025 * Math.sin(v * 16);
-    const envelope = Math.exp(-Math.pow((u - center) / 0.23, 2));
-    const folds = Math.pow(0.5 + 0.5 * Math.sin(u * 39 + Math.sin(v * 6) * 2.3), 2);
-    const heightFade = Math.max(0, Math.sin(Math.PI * Math.min(1, v * 0.98)));
-    const density = envelope * (0.07 + folds * 0.78) * Math.pow(heightFade, 0.6);
-    return { density, tone: folds > 0.88 ? 2 : folds > 0.5 ? 1 : 0 };
-  }
-
-  function initializeAurora() {
-    for (let y = 0; y < footerCanvas.height; y += 3) {
-      for (let x = 0; x < footerCanvas.width; x += 3) {
-        const threshold = (matrix[(y / 3) % 4][(x / 3) % 4] + 0.5) / 16;
-        const field = auroraField(x / footerCanvas.width, y / footerCanvas.height);
-        if (field.density > threshold) auroraDots.push({ x, y, tone: field.tone });
-      }
-    }
-  }
-
-  function drawFooter() {
-    if (!footerInitialized) return;
-    footerContext.clearRect(0, 0, footerCanvas.width, footerCanvas.height);
-    if (selectedFooter === 'orbit') {
-      drawOrbit();
-      return;
-    }
-    if (selectedFooter === 'black-hole') {
-      drawBlackHole();
-      return;
-    }
-    for (const dot of auroraDots) {
-      footerContext.fillStyle = footerPalette[dot.tone];
-      footerContext.fillRect(dot.x, dot.y, 2, 2);
-    }
-  }
-
   const earned = new Set();
   const notificationQueue = [];
   const achievementTitles = {
-    escape: 'Escape Velocity',
     wake: 'Catnap Interrupted',
     peek: 'Peekaboo'
   };
   const notice = document.querySelector('.escape-notice');
   const chime = document.querySelector('#escape-chime');
-  const artLabel = footer.querySelector('.footer-art-label');
-  const spinControl = footer.querySelector('.footer-artwork');
-  if (selectedFooter === 'aurora') {
-    spinControl.disabled = true;
-    spinControl.setAttribute('aria-hidden', 'true');
-    artLabel.textContent = 'Aurora';
-  }
 
   function showNextAchievement() {
     const id = notificationQueue[0];
@@ -784,94 +482,8 @@
     earned.add(id);
     notificationQueue.push(id);
     if (notificationQueue.length === 1) showNextAchievement();
-    if (id === 'escape' && canSpinFooter) {
-      artLabel.textContent = '✦ Escape Velocity';
-      footer.classList.add('star-escaping');
-      setTimeout(() => footer.classList.remove('star-escaping'), 5500);
-    }
   }
   document.addEventListener('cat-achievement', event => unlockAchievement(event.detail));
 
-  let lastReducedMotionClick = 0;
-  const footerSpin = { boost: 0, frame: 0, previous: 0 };
-  const footerSpinPerClick = 6;
-  const footerSpinCeiling = 26;
-  const footerSpinDecay = 1.35;
-  const footerTurnPerBoost = 1.45;
-  function syncFooterSpin() {
-    cancelAnimationFrame(footerSpin.frame);
-    footerSpin.frame = 0;
-    footerSpin.previous = 0;
-    if (footerInitialized && footerVisible && !document.hidden && !reducedMotion.matches && canSpinFooter) {
-      footerSpin.frame = requestAnimationFrame(stepFooterSpin);
-    }
-  }
-  document.addEventListener('visibilitychange', syncFooterSpin);
-  reducedMotion.addEventListener('change', syncFooterSpin);
-  function stepFooterSpin(time) {
-    footerSpin.frame = 0;
-    if (!footerVisible || document.hidden || reducedMotion.matches) return;
-    const delta = time - footerSpin.previous;
-    if (!footerSpin.previous || delta >= 1000 / 30) {
-      const elapsed = footerSpin.previous ? Math.min(delta / 1000, .1) : 0;
-      footerSpin.previous = time;
-      footerPhase = (footerPhase + (.16 + footerSpin.boost * footerTurnPerBoost) * elapsed) % fullTurn;
-      footerSpin.boost *= Math.exp(-footerSpinDecay * elapsed);
-      if (footerSpin.boost < .02) footerSpin.boost = 0;
-      drawFooter();
-    }
-    footerSpin.frame = requestAnimationFrame(stepFooterSpin);
-  }
-  footer.addEventListener('click', event => {
-    const control = event.target.closest('a, button');
-    if (!canSpinFooter || (control && control !== spinControl)) return;
-    if (reducedMotion.matches) {
-      const now = performance.now();
-      footerSpin.boost *= Math.exp(-footerSpinDecay * (now - lastReducedMotionClick) / 1000);
-      lastReducedMotionClick = now;
-    }
-    footerSpin.boost = Math.min(footerSpin.boost + footerSpinPerClick, footerSpinCeiling);
-    if (footerSpin.boost === footerSpinCeiling) unlockAchievement('escape');
-    syncFooterSpin();
-  });
-
-  function initializeFooter() {
-    if (footerInitialized || !footerContext) return;
-    if (selectedFooter === 'orbit') initializeOrbit();
-    else if (selectedFooter === 'black-hole') initializeBlackHole();
-    else initializeAurora();
-    footerInitialized = true;
-    if (selectedFooter === 'orbit') {
-      const resizeOrbit = () => {
-        const size = Math.max(1, Math.round(footerCanvas.clientWidth * Math.min(devicePixelRatio, 2)));
-        if (footerCanvas.width === size && footerCanvas.height === size) return;
-        footerCanvas.width = size;
-        footerCanvas.height = size;
-        drawFooter();
-      };
-      resizeOrbit();
-      new ResizeObserver(resizeOrbit).observe(footerCanvas);
-    } else {
-      drawFooter();
-    }
-    syncFooterSpin();
-  }
   syncTheme();
-  if ('IntersectionObserver' in window) {
-    const artworkObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        if (entry.target === canvas) initializeDither();
-        else initializeFooter();
-        artworkObserver.unobserve(entry.target);
-      }
-    }, { rootMargin: '600px' });
-    artworkObserver.observe(canvas);
-    if (hasFooterCanvas) artworkObserver.observe(footer);
-  } else {
-    initializeDither();
-    if (hasFooterCanvas) initializeFooter();
-  }
-
-  syncDitherAnimation();
 })();
