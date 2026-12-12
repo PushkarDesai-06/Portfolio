@@ -44,6 +44,32 @@ window.portfolioContent = {
     { label: 'Backend', items: ['Spring Boot', 'FastAPI', 'Node.js', 'PostgreSQL', 'Redis'] },
     { label: 'Interfaces & tools', items: ['React', 'Next.js', 'Linux', 'Docker', 'Playwright'] }
   ],
+  openSource: [
+    {
+      repoTitle: 'caelestia-dots/shell', about: 'A fluid, morphing shell for the Linux desktop', url: 'https://github.com/caelestia-dots/shell',
+      repo: { slug: 'caelestia-dots/shell', stars: 13728, forks: 1051 },
+      pulls: [
+        { repo: 'caelestia-dots/shell', number: 2389, state: 'merged', title: 'Kept the utilities panel on screen when the sidebar is turned off' }
+      ]
+    },
+    {
+      repoTitle: 'vicinaehq/vicinae', about: 'A native, fast, extensible desktop launcher', url: 'https://github.com/vicinaehq/vicinae',
+      repo: { slug: 'vicinaehq/vicinae', stars: 10891, forks: 378 },
+      pulls: [
+        { repo: 'vicinaehq/vicinae', number: 2270, state: 'merged', title: 'Stopped disabled extensions from keeping their global shortcuts bound' }
+      ]
+    },
+    {
+      repoTitle: 'Crown-OS', about: 'A Linux desktop built for smooth UI, from the compositor up', url: 'https://github.com/Crown-OS',
+      pulls: [
+        { repo: 'Crown-OS/crownpositor', number: 15, state: 'merged', title: 'Drew minimized windows in the SpaceControl overview' },
+        { repo: 'Crown-OS/crownui', number: 9, state: 'merged', title: 'Added path bar, inline completion and pick-first search options to the widget kit' },
+        { repo: 'Crown-OS/crownos-website', number: 2, state: 'merged', title: 'Built the intro loader, 3D laptop hero and responsive layout' },
+        { repo: 'Crown-OS/crownos-files', number: 9, state: 'open', title: 'Moved the path above the files and made it editable in place' },
+        { repo: 'Crown-OS/crownbar', number: 10, state: 'open', title: 'Kept bar panels and the notification center from overlapping' }
+      ]
+    }
+  ],
   projects: [
     {
       id: 'kreo-linux', name: 'Kreo Hive 65', description: 'Linux support for a keyboard that had none', type: 'Systems / open source', sticker: 'kreo', featured: true, expanded: true,
