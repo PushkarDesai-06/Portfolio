@@ -408,16 +408,15 @@ html.projects-resizing { overflow-anchor: none; }
 
 .oss-header { position: relative; isolation: isolate; }
 .oss-header h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
-.oss-ripple {
+.oss-rain {
   position: absolute;
-  top: -.75rem;
+  top: calc(-.8 * var(--section-space));
   left: var(--gutter);
   z-index: -1;
   width: calc(100% - 2 * var(--gutter));
-  height: calc(100% + 1rem);
-  image-rendering: pixelated;
+  height: calc(100% + .8 * var(--section-space));
   pointer-events: none;
-  mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 .oss-star {
   width: .5em;
