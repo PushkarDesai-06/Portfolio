@@ -69,7 +69,7 @@
   <div class="site-frame">
     <header class="header">
       <a class="wordmark" href="#top" aria-label="Back to top"><canvas class="wordmark-mark" data-stamp data-stamp-size="32" width="32" height="32" aria-hidden="true"></canvas></a>
-      <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#activity">Activity</a><a href="#about">About</a></nav>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#work">Work</a><a class="nav-open-source" href="#open-source">Open source</a><a href="#activity">Activity</a><a href="#about">About</a></nav>
       <div class="header-actions">
         <button class="command-trigger icon-button" type="button" aria-label="Open quick navigation" title="Quick navigation (Ctrl or Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
         <button class="theme-toggle icon-button" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g class="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/><path class="moon-star" d="M18 3v4m-2-2h4"/></svg></span></button>
@@ -106,6 +106,11 @@
         <ul class="project-list" id="project-list" role="list"></ul>
         <a class="work-source" href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener noreferrer">More on GitHub</a>
         <noscript><p class="no-script">Use the GitHub link to browse source code, or enable JavaScript to read the case studies here.</p></noscript>
+      </section>
+      <section class="section" id="open-source" aria-labelledby="open-source-title">
+        <div class="section-heading"><h2 id="open-source-title">Open source</h2></div>
+        <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+        <ul class="project-list oss-list" id="oss-list" role="list"></ul>
       </section>
       <section class="section" id="activity" aria-labelledby="activity-title">
         <div class="section-heading"><h2 id="activity-title">A year in commits</h2></div>
@@ -205,7 +210,7 @@
 <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-heading">
   <div class="command-top art-surface"><h2 id="command-heading">Quick navigation</h2><button class="icon-button command-close" type="button" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
   <nav class="command-links" aria-label="Portfolio sections">
-    <a href="#work">Selected work</a><a href="#activity">A year in commits</a><a href="#about">Behind the pixels</a><a href="#contact">Get in touch</a>
+    <a href="#work">Selected work</a><a href="#open-source">Open source</a><a href="#activity">A year in commits</a><a href="#about">Behind the pixels</a><a href="#contact">Get in touch</a>
   </nav>
   <div class="command-footer"><button type="button" class="command-theme">Switch to dark mode</button><kbd>Esc to close</kbd></div>
 </dialog>

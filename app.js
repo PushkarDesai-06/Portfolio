@@ -247,8 +247,23 @@
     } catch { return null; }
   }
 
+  function createPullLink(pull) {
+    const link = document.createElement('a');
+    link.className = 'oss-pull';
+    link.href = publicLink(`https://github.com/${pull.repo}/pull/${pull.number}`);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.innerHTML = '<span class="oss-state"></span><span class="oss-title"></span><span class="oss-ref"></span>';
+    const state = link.querySelector('.oss-state');
+    state.dataset.state = pull.state;
+    state.textContent = pull.state === 'merged' ? 'Merged' : 'Open';
+    link.querySelector('.oss-title').textContent = pull.title;
+    link.querySelector('.oss-ref').textContent = `${pull.repo.split('/')[1]} #${pull.number}`;
+    return link;
+  }
+
   async function refreshRepoStats() {
-    for (const { repo } of content.projects.filter(project => project.repo)) {
+    for (const { repo } of [...content.projects, ...content.openSource].filter(entry => entry.repo)) {
       const counts = await loadRepoCounts(repo.slug);
       if (!counts) continue;
       document.querySelectorAll(`.repo-stats[data-repo="${repo.slug}"] .repo-stat`).forEach(stat => {
@@ -259,8 +274,7 @@
   }
 
   const projectList = document.querySelector('#project-list');
-  let expandedProject;
-  let projectResize;
+  const ossList = document.querySelector('#oss-list');
   let projectScrollFrame;
 
   // Normalize the critically damped spring's settling tail to end exactly at the target.
@@ -270,7 +284,7 @@
   const projectSpring = progress => springResponse(progress * springEndTime) / springEnd;
   if (CSS.supports('transition-timing-function', 'linear(0, 1)')) {
     const samples = Array.from({ length: 33 }, (_, index) => projectSpring(index / 32).toFixed(5));
-    projectList.style.setProperty('--project-spring', `linear(${samples.join(', ')})`);
+    for (const list of [projectList, ossList]) list.style.setProperty('--project-spring', `linear(${samples.join(', ')})`);
   }
 
   function cancelProjectScroll() {
@@ -306,28 +320,60 @@
     projectScrollFrame = requestAnimationFrame(step);
   }
 
-  function settleProjectResize(openedButton) {
-    const transitions = projectList.getAnimations({ subtree: true })
-      .filter(animation => animation.transitionProperty === 'grid-template-rows');
-    const resize = Promise.allSettled(transitions.map(transition => transition.finished));
-    projectResize = resize;
+  // One panel per list stays open; opening another closes it and keeps the new heading in view.
+  function createAccordion(list) {
+    let expanded;
+    let pendingResize;
 
-    if (openedButton && !reducedMotion.matches) {
-      const headingShift = transitions
-        .map(({ effect }) => effect.target)
-        .filter(panel => panel.inert && panel.compareDocumentPosition(openedButton) & Node.DOCUMENT_POSITION_FOLLOWING)
-        .reduce((total, panel) => total + panel.getBoundingClientRect().height, 0);
-      const panelDuration = Math.max(0, ...transitions.map(({ effect }) => Number(effect.getTiming().duration) || 0));
-      scrollToProjectHeading(openedButton, headingShift, resize, panelDuration || 750);
+    function settleResize(openedButton) {
+      const transitions = list.getAnimations({ subtree: true })
+        .filter(animation => animation.transitionProperty === 'grid-template-rows');
+      const resize = Promise.allSettled(transitions.map(transition => transition.finished));
+      pendingResize = resize;
+
+      if (openedButton && !reducedMotion.matches) {
+        const headingShift = transitions
+          .map(({ effect }) => effect.target)
+          .filter(panel => panel.inert && panel.compareDocumentPosition(openedButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+          .reduce((total, panel) => total + panel.getBoundingClientRect().height, 0);
+        const panelDuration = Math.max(0, ...transitions.map(({ effect }) => Number(effect.getTiming().duration) || 0));
+        scrollToProjectHeading(openedButton, headingShift, resize, panelDuration || 750);
+      }
+
+      resize.then(() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (pendingResize !== resize) return;
+          root.classList.remove('projects-resizing');
+        }));
+      });
     }
 
-    resize.then(() => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (projectResize !== resize) return;
-        root.classList.remove('projects-resizing');
-      }));
-    });
+    function toggle(button, panel) {
+      cancelProjectScroll();
+      root.classList.add('projects-resizing');
+      const previous = expanded;
+      if (previous) {
+        previous.button.setAttribute('aria-expanded', 'false');
+        previous.panel.inert = true;
+        expanded = null;
+      }
+      if (previous?.button !== button) {
+        button.setAttribute('aria-expanded', 'true');
+        panel.inert = false;
+        expanded = { button, panel };
+      }
+      settleResize(expanded?.button);
+    }
+
+    return function bind(button, panel, startOpen = false) {
+      button.setAttribute('aria-expanded', String(startOpen));
+      panel.inert = !startOpen;
+      if (startOpen) expanded = { button, panel };
+      button.addEventListener('click', () => toggle(button, panel));
+    };
   }
+  const bindProject = createAccordion(projectList);
+  const bindContribution = createAccordion(ossList);
 
   projectList.replaceChildren(...content.projects.map(project => {
     const entry = document.createElement('li');
@@ -366,31 +412,36 @@
     panel.id = `project-details-${project.id}`;
     panel.setAttribute('aria-labelledby', name.id);
     button.setAttribute('aria-controls', panel.id);
-
-    button.addEventListener('click', () => {
-      if (projectScrollFrame !== undefined) cancelAnimationFrame(projectScrollFrame);
-      projectScrollFrame = undefined;
-      root.classList.add('projects-resizing');
-      const previous = expandedProject;
-      if (previous) {
-        previous.button.setAttribute('aria-expanded', 'false');
-        previous.panel.inert = true;
-        expandedProject = null;
-      }
-      if (previous?.button !== button) {
-        button.setAttribute('aria-expanded', 'true');
-        panel.inert = false;
-        expandedProject = { button, panel };
-      }
-      settleProjectResize(expandedProject?.button);
-    });
-    if (project.expanded) {
-      button.setAttribute('aria-expanded', 'true');
-      panel.inert = false;
-      expandedProject = { button, panel };
-    }
+    bindProject(button, panel, Boolean(project.expanded));
     heading.append(button);
     entry.append(heading, panel);
+    return entry;
+  }));
+
+  ossList.replaceChildren(...content.openSource.map((project, index) => {
+    const entry = document.createElement('li');
+    entry.innerHTML = '<h3 class="project-heading"><button class="project-row oss-row" type="button"><span class="project-name oss-name"></span><span class="project-open" aria-hidden="true"></span></button></h3><div class="project-details" role="region"><div class="project-details-content oss-details"><p class="oss-about"><a class="oss-repo-link" target="_blank" rel="noopener noreferrer"></a></p><ul class="oss-pulls" role="list"></ul></div></div>';
+    const button = entry.querySelector('.oss-row');
+    const name = entry.querySelector('.oss-name');
+    const panel = entry.querySelector('.project-details');
+    name.id = `oss-name-${index}`;
+    name.textContent = project.repoTitle;
+    panel.id = `oss-details-${index}`;
+    panel.setAttribute('aria-labelledby', name.id);
+    button.setAttribute('aria-labelledby', name.id);
+    button.setAttribute('aria-controls', panel.id);
+    const about = entry.querySelector('.oss-about');
+    about.prepend(document.createTextNode(`${project.about}. `));
+    const repoLink = about.querySelector('.oss-repo-link');
+    repoLink.href = publicLink(project.url);
+    repoLink.textContent = 'View on GitHub';
+    if (project.repo) about.append(createRepoStats(project.repo, 'upstream'));
+    entry.querySelector('.oss-pulls').append(...project.pulls.map(pull => {
+      const item = document.createElement('li');
+      item.append(createPullLink(pull));
+      return item;
+    }));
+    bindContribution(button, panel);
     return entry;
   }));
 

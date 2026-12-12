@@ -406,6 +406,55 @@ html.projects-resizing { overflow-anchor: none; }
 
 .section-copy { padding: 0 var(--gutter) 1.15rem; color: var(--muted); }
 
+.oss-row { grid-template-columns: minmax(0, 1fr) auto; padding-inline: .55rem .25rem; }
+.oss-name { font-family: var(--mono); font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; }
+.oss-row:is(:hover, :focus-visible) .oss-name { color: var(--accent); }
+.oss-details { padding-block-end: .9rem; }
+.oss-about { margin-bottom: .6rem; color: var(--muted); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.oss-about .repo-stats { margin-inline-start: .65rem; vertical-align: -.05em; }
+.oss-repo-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: .22em; }
+.oss-repo-link:hover { color: var(--ink); }
+.repo-stats[data-stats-placement=upstream] { font-size: .75rem; letter-spacing: 0; }
+.oss-pulls { margin: 0; padding: 0; list-style: none; }
+.oss-pulls li + li { border-top: 1px dashed var(--soft-border); }
+.oss-pull {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .9rem;
+  padding: .6rem .55rem;
+  border-radius: 6px;
+  transition: background-color .18s;
+}
+.oss-pull:is(:hover, :focus-visible) { background: var(--hover); }
+.oss-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--accent);
+  font: 500 .6875rem/1.4 var(--mono);
+  letter-spacing: .02em;
+}
+.oss-state::before {
+  width: .45rem;
+  height: .45rem;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+.oss-state[data-state=open] { color: var(--muted); }
+.oss-state[data-state=open]::before { background: transparent; }
+.oss-title { font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
+.oss-ref { color: var(--quiet); font: .75rem/1.4 var(--mono); white-space: nowrap; }
+.oss-pull:hover .oss-ref { color: var(--accent); }
+@media (max-width: 680px) {
+  .oss-pull { grid-template-columns: auto minmax(0, 1fr); gap: .2rem .8rem; }
+  .oss-title { grid-column: 1 / -1; grid-row: 2; }
+  .oss-ref { justify-self: end; }
+}
+
 @media (max-width: 600px) {
   .desk .sticker-keyboard { width: 86%; }
 }
@@ -1050,3 +1099,4 @@ a.no-script { text-decoration: underline; }
   outline:2px solid #f4eaff; outline-offset:0; color:#fff5bf;
 }
 .portal-arrival :is(a,button):active{box-shadow:inset 3px 3px var(--rim-dark),inset -2px -2px var(--rim-light);translate:0 2px}
+@media (max-width: 520px) { .main-nav .nav-open-source { display: none; } }
