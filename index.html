@@ -49,6 +49,7 @@
   <script src="app.js" defer></script>
   <script src="footer-portal.js" defer></script>
   <script src="github-heatmap.js" defer></script>
+  <script src="oss-ripple.js" defer></script>
   <script src="sticker-motion.js" defer></script>
   <script src="dither-shadow.js" defer></script>
   <script src="contact-dither.js" defer></script>
@@ -108,8 +109,11 @@
         <noscript><p class="no-script">Use the GitHub link to browse source code, or enable JavaScript to read the case studies here.</p></noscript>
       </section>
       <section class="section" id="open-source" aria-labelledby="open-source-title">
-        <div class="section-heading"><h2 id="open-source-title">Open source</h2></div>
-        <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+        <div class="oss-header">
+          <canvas class="oss-ripple" aria-hidden="true"></canvas>
+          <div class="section-heading"><h2 id="open-source-title">Open source <svg class="oss-star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg></h2></div>
+          <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+        </div>
         <ul class="project-list oss-list" id="oss-list" role="list"></ul>
       </section>
       <section class="section" id="activity" aria-labelledby="activity-title">
