@@ -37,7 +37,7 @@ window.portfolioContent = {
   highlights: [
     { title: 'Winner, Hack with Vercel', description: 'Implemented fall detection on an ESP32-S3 watch and worked on the internet-connected emergency-alert pipeline.' },
     { title: 'National Semi-Finalist, Flipkart GRiD 8.0', description: 'July 2026' },
-    { title: 'Dean’s List', description: 'Year 1, Scaler School of Technology' }
+    { title: 'Dean’s List', description: 'Year 1 and Year 2, Scaler School of Technology' }
   ],
   stack: [
     { label: 'Languages', items: ['Java', 'Python', 'C++', 'TypeScript', 'SQL'] },
