@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub graph / five directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Instrument+Serif:ital@1&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap">
+<style>
+@font-face{font-family:'Local Bogue Thin';src:local('Bogue Thin'),local('Bogue-Thin')}
+:root{color-scheme:dark;--bg:#08090b;--paper:var(--bg);--surface:#0d0e11;--raised:#141519;--hover:#17191e;--ink:#ececef;--muted:#a0a1ac;--quiet:#858792;--border:#2a2c34;--soft-border:#202229;--accent:#bcaadd;--accent-soft:#251d35;--art-paper:#1a1425;--art-glow:#503969;--art-dots:#a787c6;--sans:'DM Sans',Arial,sans-serif;--serif:'Local Bogue Thin','Newsreader',Georgia,serif;--italic:'Instrument Serif',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--gutter:32px}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f7f5;--paper:#fdfcfb;--surface:#f0f0ee;--raised:#fff;--hover:#e9eaf0;--ink:#27282d;--muted:#62646d;--quiet:#6d6f79;--border:#cfd0d5;--soft-border:#dedfe3;--accent:#795997;--accent-soft:#eee8f5;--art-paper:#f0e8f9;--art-glow:#e0caef;--art-dots:#8e6cb7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased;padding:18px 24px 80px}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.frame{max-width:64rem;margin:0 auto;background:var(--paper);border:1px solid var(--soft-border)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem var(--gutter)}
+.top h1{font:400 clamp(1.6rem,1.2rem + 1.6vw,2.3rem)/1.1 var(--serif);letter-spacing:-.025em}
+.top p{color:var(--muted);font-size:.9rem;margin-top:.3rem;max-width:56ch}
+.toggle{background:var(--surface);border:1px solid var(--soft-border);border-radius:7px;padding:.5rem .8rem;font-size:.8rem;color:var(--muted)}
+.toggle:hover{color:var(--ink);border-color:var(--border)}
+.concept{border-top:1px solid var(--soft-border);padding-block:clamp(2.25rem,5.6vw,3rem)}
+.tag{display:flex;gap:.6rem;align-items:baseline;padding:0 var(--gutter) .35rem;font:.75rem/1.4 var(--mono);color:var(--accent)}
+.tag span{color:var(--quiet)}
+.section-heading{padding:0 var(--gutter) .9rem}
+.section-heading h2{font:400 clamp(1.9rem,1.3rem + 2.5vw,3rem)/1.06 var(--serif);letter-spacing:-.025em}
+.section-copy{padding:0 var(--gutter) 1.15rem;color:var(--muted);max-width:62ch}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin:1.1rem var(--gutter) 0;padding-top:.9rem;border-top:1px dashed var(--soft-border);font-size:.8125rem;color:var(--muted)}
+.notes b{display:block;color:var(--ink);font-weight:600;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.15rem}
+.art-surface{position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 95% at 55% 92%,var(--art-glow),transparent 78%),var(--art-paper)}
+.art-surface::before{position:absolute;inset:6% 4%;z-index:-1;content:'';pointer-events:none;opacity:.66;background:radial-gradient(var(--art-dots) .8px,transparent 1.3px) 0 0/4px 4px;mask-image:radial-gradient(ellipse 58% 66% at 52% 54%,black 6%,transparent 76%)}
+.stage{margin-inline:var(--gutter);overflow-x:auto;scrollbar-width:thin}
+.caption-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.75rem,2.6vw,1.5rem);margin-inline:var(--gutter)}
+.caption-row>div{border-bottom:1px solid var(--soft-border);padding:.85rem 0 1rem}
+.caption-row h3{font:400 1.55rem/1.14 var(--serif);letter-spacing:-.02em}
+.caption-row p{margin-top:.22rem;color:var(--muted);font-size:.875rem}
+.tip{position:fixed;pointer-events:none;z-index:50;padding:.35rem .55rem;border-radius:6px;background:var(--ink);color:var(--bg);font:.75rem/1.3 var(--sans);white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 10px));transition:opacity .12s}
+.tip.on{opacity:1}
+
+.dither-wrap{display:grid;place-items:center;padding:2.4rem 1.25rem 1.6rem;min-width:840px}
+#dither-canvas{image-rendering:pixelated;display:block;cursor:crosshair}
+.dither-legend{display:flex;justify-content:space-between;width:100%;max-width:792px;margin-top:.7rem;font-size:.8125rem;color:var(--quiet)}
+.dither-legend .scale{display:flex;align-items:center;gap:.35rem}
+
+.blocks-wrap{position:relative;display:grid;place-items:center;padding:3.2rem 1rem .6rem;min-width:900px;overflow:hidden}
+#blocks-canvas{image-rendering:pixelated;display:block}
+.blocks-cat{position:absolute;width:54px;height:auto;pointer-events:none;translate:-50% -88%;rotate:-6deg;filter:drop-shadow(0 3px 2px #0003)}
+.grass-edge{height:10px;background:repeating-linear-gradient(90deg,#5d8f3a 0 6px,#6ea443 6px 12px,#4f7d30 12px 18px);border-top:3px solid #7fbc4e;min-width:900px}
+.dirt-edge{height:14px;background:repeating-linear-gradient(90deg,#7a5536 0 8px,#8b6240 8px 14px,#6c4a2e 14px 22px);min-width:900px}
+
+.notebook{padding:1.6rem 1.4rem 1.2rem;min-width:760px;background:
+ linear-gradient(90deg,transparent 46px,color-mix(in srgb,var(--accent) 35%,transparent) 46px 47px,transparent 47px),
+ repeating-linear-gradient(transparent 0 21px,color-mix(in srgb,var(--ink) 7%,transparent) 21px 22px),var(--raised);border:1px solid var(--soft-border);box-shadow:0 1px 0 var(--soft-border),0 6px 0 -3px var(--raised),0 6px 0 -2px var(--soft-border)}
+.notebook-head{display:flex;justify-content:space-between;align-items:baseline;padding-left:58px;margin-bottom:.6rem}
+.notebook-head h3{font:italic 400 1.6rem/1 var(--italic)}
+.notebook-head p{font:italic 1.05rem var(--italic);color:var(--muted)}
+#ink-svg{display:block;overflow:visible}
+#ink-svg .cell{cursor:pointer}
+
+.ed-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.75rem,2.6vw,1.5rem);margin-inline:var(--gutter)}
+.ed-stats div{border-top:1px solid var(--soft-border);padding-top:.7rem}
+.ed-stats strong{display:block;font:400 clamp(2.2rem,1.6rem + 2.4vw,3.4rem)/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ed-stats span{display:block;margin-top:.35rem;color:var(--muted);font-size:.875rem}
+.ed-strip{position:relative;margin:1.6rem var(--gutter) 0;height:120px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--border);cursor:crosshair}
+.ed-strip i{flex:1;min-width:3px;background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:2px 2px 0 0;transition:background .12s,transform .2s cubic-bezier(.2,.8,.2,1);transform-origin:bottom}
+.ed-strip i.peak{background:var(--accent)}
+.ed-strip i.on{background:var(--ink);transform:scaleY(1.06)}
+.ed-readout{display:flex;justify-content:space-between;margin:.55rem var(--gutter) 0;font:.75rem/1.4 var(--mono);color:var(--quiet)}
+.ed-readout b{color:var(--ink);font-weight:500}
+
+.term{margin-inline:var(--gutter);border-radius:10px;overflow:hidden;background:#100d16;border:1px solid #2a2338;box-shadow:0 18px 40px -24px #2b1d45}
+.term-bar{display:flex;align-items:center;gap:6px;padding:.6rem .8rem;border-bottom:1px solid #241e30;font:.72rem var(--mono);color:#8d84a3}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:#2f2840}
+.term-bar span{margin-left:.6rem}
+.term pre{margin:0;padding:1rem 1.1rem 1.2rem;font:13px/1.35 var(--mono);color:#cfc8e0;overflow-x:auto;min-height:15.5rem}
+.term .p{color:#bcaadd}.term .d{color:#6f6886}.term .l1{color:#5f4f7f}.term .l2{color:#8a72b3}.term .l3{color:#b79ce6}.term .l4{color:#efe6ff}
+.term .cursor{display:inline-block;width:.6em;background:#bcaadd;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+@media(max-width:700px){:root{--gutter:20px}body{padding:0 10px 60px}.notes,.caption-row{grid-template-columns:1fr}.ed-stats{grid-template-columns:repeat(2,1fr)}.top{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top">
+    <div>
+      <h1>GitHub graph, five directions</h1>
+      <p>Each one replaces the Small details row. All five use your real last year (Dec 2025 to today). Hover the graphs.</p>
+    </div>
+    <button class="toggle" id="theme" type="button">Switch to dark</button>
+  </div>
+
+  <section class="concept">
+    <div class="tag">01 <span>Dither field</span></div>
+    <div class="section-heading"><h2>A year in commits</h2></div>
+    <p class="section-copy">Every day is a 4×4 Bayer tile. More commits means more ink, so the graph reads like the dithered artwork elsewhere on the page.</p>
+    <div class="stage"><div class="art-surface dither-wrap">
+      <canvas id="dither-canvas"></canvas>
+      <div class="dither-legend"><span id="dither-total"></span><span class="scale">Less <span id="dither-scale"></span> More</span></div>
+    </div></div>
+    <div class="caption-row" id="dither-captions"></div>
+    <div class="notes"><div><b>Fits</b>The pixel plasma, dither shadows and halftone footer all speak this language already.</div><div><b>Interaction</b>Hover a tile for the day. Could re-dither with a new pattern on click, like the old pixel button.</div><div><b>Effort</b>Low. One canvas and the existing three-card caption row.</div></div>
+  </section>
+
+  <section class="concept">
+    <div class="tag">02 <span>Block skyline</span></div>
+    <div class="section-heading"><h2>Built block by block</h2></div>
+    <p class="section-copy">A strip of pixel blocks, one per day. Column height is commits that day, busy days turn into amethyst. The cat sits on your biggest day.</p>
+    <div class="stage"><div class="art-surface blocks-wrap">
+      <canvas id="blocks-canvas"></canvas>
+      <img class="blocks-cat" id="blocks-cat" src="../assets/stickers/cat-curious-purple.webp" alt="">
+    </div><div class="grass-edge"></div><div class="dirt-edge"></div></div>
+    <div class="caption-row" id="blocks-captions"></div>
+    <div class="notes"><div><b>Fits</b>Previews the Minecraft portal footer so the page has a thread running through it.</div><div><b>Interaction</b>Columns could rise in on scroll, and petting the cat could hop it to the next tallest day.</div><div><b>Effort</b>Medium. Canvas only, no 3D library. Must stay blocky, never smooth.</div></div>
+  </section>
+
+  <section class="concept">
+    <div class="tag">03 <span>Ink notebook</span></div>
+    <div class="section-heading"><h2>The commit journal</h2></div>
+    <p class="section-copy">A habit tracker page from a sketchbook. Each day is a wobbly hand-inked circle with hatching, matching the ink-hatched stickers.</p>
+    <div class="stage"><div class="notebook">
+      <div class="notebook-head"><h3>commits, kept daily</h3><p id="ink-total"></p></div>
+      <svg id="ink-svg"></svg>
+    </div></div>
+    <div class="caption-row" id="ink-captions"></div>
+    <div class="notes"><div><b>Fits</b>Closest to the illustration style of the keyboard, tablet and coffee stickers.</div><div><b>Interaction</b>Circles could draw themselves in with a stroke animation as the section scrolls in.</div><div><b>Effort</b>Low to medium. Pure SVG, seeded wobble so it looks the same every visit.</div></div>
+  </section>
+
+  <section class="concept">
+    <div class="tag">04 <span>Editorial numbers</span></div>
+    <div class="section-heading"><h2>Lately on GitHub</h2></div>
+    <p class="section-copy">Quiet and typographic. Big serif figures, then one strip of weekly bars you can scrub through. Feels like the project list rows.</p>
+    <div class="ed-stats" id="ed-stats"></div>
+    <div class="ed-strip" id="ed-strip"></div>
+    <div class="ed-readout"><span id="ed-read">Scrub the weeks</span><span>Dec 2025 → Dec 2026</span></div>
+    <div class="notes"><div><b>Fits</b>Most restrained option. Lets the hero stickers and footer stay the stars.</div><div><b>Interaction</b>Scrub to read any week. Numbers can count up once on first view.</div><div><b>Effort</b>Low. Plain DOM and CSS, great on mobile because bars just get thinner.</div></div>
+  </section>
+
+  <section class="concept">
+    <div class="tag">05 <span>Terminal heatmap</span></div>
+    <div class="section-heading"><h2>git log, visualised</h2></div>
+    <p class="section-copy">For the Backend and Linux side. A shell types out the command, then the year renders in block glyphs. Replays when it scrolls into view.</p>
+    <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>pushkar@workbench: ~/github</span></div><pre id="term"></pre></div>
+    <div class="notes"><div><b>Fits</b>Leans on the systems identity. A deliberate contrast to the soft illustrated sections.</div><div><b>Interaction</b>Typing reveal, plus a blinking cursor. Could accept a real command or two as an easter egg.</div><div><b>Effort</b>Low. Text only, accessible as a pre with a summary label.</div></div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const START = '2025-12-07';
+const COUNTS = [3,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,1,0,0,13,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,3,0,0,0,0,0,1,1,3,0,0,1,0,0,0,0,0,0,0,2,2,0,0,0,0,1,4,6,0,0,0,0,1,2,3,0,0,0,0,0,3,2,2,13,0,0,5,0,0,4,0,0,0,0,0,0,0,0,0,0,3,6,0,1,2,13,2,3,1,0,0,2,0,0,2,7,2,0,0,0,0,0,0,3,1,0,8,1,1,0,0,1,0,4,7,9,5,0,1,0,2,3,1,2,7,0,0,5,0,0,2,2,0,3,12,0,1,5,3,2,2,0,2,0,3,2,0,0,2,0,0,0,0,3,2,0,1,3,0,0,3,1,1,0,1,0,0,1,1,0,0,0,0,0,1,3,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,5,1,3,3,0,0,0,0,2,1,1,0,0,0,0,0,1,0,2,3,1,5,0,0,0,0,0,1,0,1,1,2,12,0,1,0,1,0,1,1,0,15,3,2,5,10,4,18,4,5,0,0,15,1,2,0,0,2,0,1,0,0,0,0,0,7,2,0,4,6,2,0,3,12,5,2,4,0,2,6,12,16,10,3,2,6,31,20,0,3,3,1,0,3,7,1,4,7,4,11,7,5,0,3,0,27,0,3,21,8,5,7,27,6,6,0,3,1,19];
+
+const days = COUNTS.map((count, i) => {
+  const date = new Date(START + 'T00:00:00');
+  date.setDate(date.getDate() + i);
+  return { date, count, week: Math.floor(i / 7), weekday: i % 7 };
+});
+const WEEKS = Math.ceil(days.length / 7);
+const levelOf = c => c === 0 ? 0 : c <= 2 ? 1 : c <= 5 ? 2 : c <= 11 ? 3 : 4;
+const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const fmtLong = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+const stats = (() => {
+  const total = COUNTS.reduce((a, b) => a + b, 0);
+  const active = COUNTS.filter(Boolean).length;
+  let longest = 0, run = 0;
+  for (const c of COUNTS) { run = c ? run + 1 : 0; longest = Math.max(longest, run); }
+  let current = 0;
+  for (let i = COUNTS.length - 1; i >= 0 && COUNTS[i]; i--) current++;
+  const best = days.reduce((a, b) => b.count > a.count ? b : a);
+  const weekly = Array.from({ length: WEEKS }, (_, w) => COUNTS.slice(w * 7, w * 7 + 7).reduce((a, b) => a + b, 0));
+  return { total, active, longest, current, best, weekly };
+})();
+
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const tip = document.getElementById('tip');
+const showTip = (x, y, text) => { tip.textContent = text; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on'); };
+const hideTip = () => tip.classList.remove('on');
+const dayLabel = d => `${d.count ? plural(d.count, 'contribution') : 'No contributions'} on ${fmtLong(d.date)}`;
+
+function captions(id, items) {
+  document.getElementById(id).innerHTML = items.map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+}
+const commonCaptions = [
+  [`${stats.total} contributions`, `across ${stats.active} active days this year`],
+  [`${stats.longest} day streak`, `longest run, current one is ${stats.current} days`],
+  [`${stats.best.count} on ${fmt(stats.best.date)}`, 'the busiest single day'],
+];
+
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const DITHER_FILL = [0, 3, 7, 11, 16];
+function ditherTile(ctx, ox, oy, level, ink, dots) {
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const on = level ? BAYER[y][x] < DITHER_FILL[level] : BAYER[y][x] === 0;
+    if (!on) continue;
+    ctx.fillStyle = level ? ink : dots;
+    ctx.globalAlpha = level ? 1 : .45;
+    ctx.fillRect(ox + x, oy + y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawDither() {
+  const cv = document.getElementById('dither-canvas');
+  const pitch = 5;
+  cv.width = WEEKS * pitch - 1; cv.height = 7 * pitch - 1;
+  cv.style.width = cv.width * 3 + 'px';
+  const ctx = cv.getContext('2d');
+  const ink = css('--accent'), dots = css('--art-dots');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const d of days) ditherTile(ctx, d.week * pitch, d.weekday * pitch, levelOf(d.count), ink, dots);
+  document.getElementById('dither-total').textContent = `${stats.total} contributions in the last year`;
+  document.getElementById('dither-scale').innerHTML = DITHER_FILL.map((_, level) => {
+    const c = document.createElement('canvas'); c.width = c.height = 4;
+    ditherTile(c.getContext('2d'), 0, 0, level, ink, dots);
+    return `<img src="${c.toDataURL()}" width="12" height="12" style="image-rendering:pixelated" alt="">`;
+  }).join('');
+  cv.onmousemove = e => {
+    const r = cv.getBoundingClientRect();
+    const w = Math.floor((e.clientX - r.left) / r.width * cv.width / pitch);
+    const wd = Math.floor((e.clientY - r.top) / r.height * cv.height / pitch);
+    const d = days[w * 7 + wd];
+    d ? showTip(e.clientX, e.clientY, dayLabel(d)) : hideTip();
+  };
+  cv.onmouseleave = hideTip;
+}
+
+function drawBlocks() {
+  const cv = document.getElementById('blocks-canvas');
+  const cw = 8, dx = 3, dy = 3, unit = 2.4, maxH = 76;
+  const ox = 4, oy = maxH + 7 * dy + 6;
+  cv.width = WEEKS * cw + 7 * dx + 8; cv.height = oy + 8;
+  cv.style.width = cv.width * 2 + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const palette = {
+    stone: dark ? ['#4a4458', '#2c2836', '#221f2a'] : ['#e4dcee', '#c3b8d1', '#a99dba'],
+    grass: ['#7fbc4e', '#86603d', '#5f412a'],
+    amethyst: ['#d4b6f5', '#9a6dd0', '#6c46a0'],
+  };
+  let rnd = 7;
+  const noise = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+  const shade = (hex, f) => {
+    const n = parseInt(hex.slice(1), 16);
+    const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  };
+  const poly = (pts, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.fill();
+  };
+  let peak = null;
+  for (let wd = 0; wd < 7; wd++) {
+    const depth = 6 - wd;
+    for (let w = WEEKS - 1; w >= 0; w--) {
+      const d = days[w * 7 + wd];
+      if (!d) continue;
+      const h = Math.min(maxH, Math.round(d.count * unit)) + 2;
+      const x = ox + w * cw + depth * dx, y = oy - depth * dy;
+      const lv = levelOf(d.count);
+      const [top, front, side] = lv >= 4 ? palette.amethyst : lv >= 1 ? palette.grass : palette.stone;
+      poly([[x + cw, y], [x + cw + dx, y - dy], [x + cw + dx, y - dy - h], [x + cw, y - h]], side);
+      for (let py = y - h; py < y; py += 2) for (let px = x; px < x + cw; px += 2) {
+        ctx.fillStyle = shade(front, .82 + noise() * .3);
+        ctx.fillRect(px, py, 2, Math.min(2, y - py));
+      }
+      if (lv >= 1 && lv < 4 && h > 3) { ctx.fillStyle = palette.grass[0]; ctx.fillRect(x, y - h, cw, 2); }
+      if (lv >= 4) for (let k = 6; k < h; k += 6) { ctx.fillStyle = 'rgba(40,10,70,.25)'; ctx.fillRect(x, y - h + k, cw, 1); }
+      poly([[x, y - h], [x + dx, y - h - dy], [x + cw + dx, y - h - dy], [x + cw, y - h]], shade(top, .95 + noise() * .1));
+      if (!peak || d.count > peak.d.count) peak = { d, x: x + cw / 2 + dx / 2, y: y - h - dy / 2 };
+    }
+  }
+  const cat = document.getElementById('blocks-cat');
+  const place = () => {
+    const r = cv.getBoundingClientRect(), wr = cv.parentElement.getBoundingClientRect();
+    const k = r.width / cv.width;
+    cat.style.left = (r.left - wr.left + peak.x * k) + 'px';
+    cat.style.top = (r.top - wr.top + peak.y * k + 6) + 'px';
+    cat.title = dayLabel(peak.d);
+  };
+  requestAnimationFrame(place);
+  addEventListener('resize', place);
+}
+
+function drawInk() {
+  const svg = document.getElementById('ink-svg');
+  const pitch = 11, left = 46, top = 18;
+  const W = left + WEEKS * pitch + 4, H = top + 7 * pitch + 8;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', '100%');
+  let seed = 11;
+  const r = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const wobble = (cx, cy, rad) => {
+    const n = 9, pts = [];
+    const start = r() * Math.PI * 2;
+    for (let i = 0; i <= n + 1; i++) {
+      const a = start + i / n * Math.PI * 2;
+      const rr = rad * (.86 + r() * .28);
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ` Q${pts[i][0].toFixed(2)},${pts[i][1].toFixed(2)} ${mx.toFixed(2)},${my.toFixed(2)}`;
+    }
+    return d;
+  };
+  const hatch = (cx, cy, rad, angle) => {
+    const out = [];
+    for (let o = -rad + 1.4; o < rad; o += 1.7) {
+      const half = Math.sqrt(Math.max(0, rad * rad - o * o)) * .8;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const jx = (r() - .5) * .5;
+      out.push(`M${(cx - c * half - s * o + jx).toFixed(2)},${(cy - s * half + c * o).toFixed(2)}L${(cx + c * half - s * o).toFixed(2)},${(cy + s * half + c * o).toFixed(2)}`);
+    }
+    return out.join('');
+  };
+  let html = '';
+  ['', 'M', '', 'W', '', 'F', ''].forEach((t, i) => { if (t) html += `<text x="${left - 12}" y="${top + i * pitch + 8}" font-family="Instrument Serif" font-style="italic" font-size="9" fill="var(--quiet)" text-anchor="end">${t}</text>`; });
+  days.forEach((d, i) => {
+    const cx = left + d.week * pitch + pitch / 2, cy = top + d.weekday * pitch + pitch / 2;
+    const lv = levelOf(d.count);
+    let g;
+    if (!lv) g = `<circle cx="${cx}" cy="${cy}" r=".7" fill="var(--quiet)" opacity=".55"/>`;
+    else {
+      const rad = 4.1, ring = `<path d="${wobble(cx, cy, rad)}" fill="none" stroke="var(--ink)" stroke-width=".7" stroke-linecap="round"/>`;
+      const fills = [
+        '',
+        `<path d="${hatch(cx, cy, rad, -.8)}" stroke="var(--ink)" stroke-width=".45" opacity=".8"/>`,
+        `<path d="${hatch(cx, cy, rad, -.8)}${hatch(cx, cy, rad, .8)}" stroke="var(--ink)" stroke-width=".45" opacity=".85"/>`,
+        `<path d="${wobble(cx, cy, rad * .9)}" fill="var(--accent)" opacity=".9"/>`,
+      ];
+      g = fills[lv - 1] + ring;
+    }
+    html += `<g class="cell" data-i="${i}"><rect x="${cx - pitch / 2}" y="${cy - pitch / 2}" width="${pitch}" height="${pitch}" fill="transparent"/>${g}</g>`;
+    if (d.weekday === 0 && d.date.getDate() <= 7) {
+      html += `<text x="${left + d.week * pitch}" y="${top - 7}" font-family="Instrument Serif" font-style="italic" font-size="10" fill="var(--muted)">${d.date.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3)}</text>`;
+    }
+  });
+  svg.innerHTML = html;
+  svg.onmousemove = e => {
+    const g = e.target.closest('.cell');
+    g ? showTip(e.clientX, e.clientY, dayLabel(days[+g.dataset.i])) : hideTip();
+  };
+  svg.onmouseleave = hideTip;
+  document.getElementById('ink-total').textContent = `${stats.total} marks, ${stats.active} days`;
+}
+
+function drawEditorial() {
+  const busiestWeek = stats.weekly.indexOf(Math.max(...stats.weekly));
+  document.getElementById('ed-stats').innerHTML = [
+    [stats.total, 'contributions this year'],
+    [stats.active, 'days with a commit'],
+    [stats.longest, 'day longest streak'],
+    [stats.best.count, `on ${fmt(stats.best.date)}, the busiest day`],
+  ].map(([n, l]) => `<div><strong>${n}</strong><span>${l}</span></div>`).join('');
+  const strip = document.getElementById('ed-strip');
+  const max = Math.max(...stats.weekly);
+  strip.innerHTML = stats.weekly.map((v, i) => `<i style="height:${Math.max(2, v / max * 100)}%" class="${i === busiestWeek ? 'peak' : ''}"></i>`).join('');
+  const read = document.getElementById('ed-read');
+  const bars = [...strip.children];
+  strip.onmousemove = e => {
+    const r = strip.getBoundingClientRect();
+    const i = Math.min(WEEKS - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * WEEKS)));
+    bars.forEach((b, j) => b.classList.toggle('on', i === j));
+    read.innerHTML = `Week of <b>${fmt(days[i * 7].date)}</b> · <b>${plural(stats.weekly[i], 'contribution')}</b>`;
+  };
+  strip.onmouseleave = () => { bars.forEach(b => b.classList.remove('on')); read.textContent = 'Scrub the weeks'; };
+}
+
+function drawTerminal() {
+  const pre = document.getElementById('term');
+  const glyph = [' ·', ' ░', ' ▒', ' ▓', ' █'];
+  const lines = [];
+  let header = '     ';
+  let lastMonth = -1;
+  for (let w = 0; w < WEEKS; w++) {
+    const d = days[w * 7];
+    const m = d.date.getMonth();
+    if (m !== lastMonth && header.length <= 5 + w * 2) {
+      header = header.padEnd(5 + w * 2) + d.date.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3);
+      lastMonth = m;
+    }
+  }
+  lines.push(`<span class="d">${header}</span>`);
+  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((name, wd) => {
+    let row = `<span class="d">${wd % 2 ? name : '   '}  </span>`;
+    for (let w = 0; w < WEEKS; w++) {
+      const d = days[w * 7 + wd];
+      if (!d) { row += '  '; continue; }
+      const lv = levelOf(d.count);
+      row += `<span class="${lv ? 'l' + lv : 'd'}">${glyph[lv]}</span>`;
+    }
+    lines.push(row);
+  });
+  lines.push('');
+  lines.push(`<span class="d">     ${stats.total} contributions · ${stats.active} active days · longest streak ${stats.longest}d</span>`);
+  const cmd = 'git log --author=pushkar --since="1 year ago" | heatmap';
+  const prompt = '<span class="p">❯</span> ';
+  let i = 0;
+  const tick = () => {
+    if (i <= cmd.length) {
+      pre.innerHTML = prompt + cmd.slice(0, i) + '<span class="cursor"> </span>';
+      i++;
+      setTimeout(tick, 28 + Math.random() * 40);
+      return;
+    }
+    let n = 0;
+    const reveal = () => {
+      pre.innerHTML = prompt + cmd + '\n\n' + lines.slice(0, n).join('\n') + (n >= lines.length ? '\n\n' + prompt + '<span class="cursor"> </span>' : '');
+      if (n++ < lines.length) setTimeout(reveal, 70);
+    };
+    setTimeout(reveal, 260);
+  };
+  new IntersectionObserver((entries, obs) => {
+    if (entries[0].isIntersecting) { obs.disconnect(); tick(); }
+  }, { threshold: .4 }).observe(pre);
+}
+
+captions('dither-captions', commonCaptions);
+captions('blocks-captions', [
+  [`${stats.best.count} blocks high`, `the tallest column, ${fmt(stats.best.date)}`],
+  [`${stats.active} columns built`, `out of ${days.length} days`],
+  [`${stats.current} day streak`, 'still stacking right now'],
+]);
+captions('ink-captions', commonCaptions);
+
+const drawThemed = () => { drawDither(); drawBlocks(); };
+const themeBtn = document.getElementById('theme');
+themeBtn.onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  themeBtn.textContent = root.dataset.theme === 'light' ? 'Switch to dark' : 'Switch to light';
+  drawThemed();
+};
+if (new URLSearchParams(location.search).get('theme') === 'dark') themeBtn.click();
+drawThemed(); drawInk(); drawEditorial(); drawTerminal();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+html, body { width: 1584px; height: 396px; overflow: hidden; background: var(--paper); }
+.banner {
+  position: relative;
+  isolation: isolate;
+  width: 1584px;
+  height: 396px;
+  overflow: hidden;
+}
+.focus { font: 500 20px/1 var(--sans); color: var(--muted); letter-spacing: .01em; }
+.name-line { --name-size: 88px; display: flex; align-items: center; gap: calc(var(--name-size) * .14); }
+.name-line h1 {
+  font: 400 var(--name-size)/.99 var(--serif);
+  font-variation-settings: 'opsz' 24;
+  letter-spacing: -.039em;
+  color: var(--ink);
+}
+.name-line img { width: calc(var(--name-size) * .7); height: auto; rotate: -8deg; filter: drop-shadow(0 4px 3px #0002); }
+.url { color: var(--quiet); font: 500 18px/1 var(--sans); letter-spacing: .01em; }
+.sticker-img { position: absolute; height: auto; filter: drop-shadow(0 8px 6px #0003); }
+.dots {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(var(--art-dots) .8px, transparent 1.3px) 0 0 / 4px 4px;
+}
+.mono { font-family: 'DM Mono', var(--mono); }

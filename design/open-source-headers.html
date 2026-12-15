@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open source header / four animated dithers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
+<style>
+  :root { color-scheme: dark; --bg: #08090b; --surface: #0d0e11; --raised: #141519; --hover: #17191e; --ink: #ececef; --muted: #a0a1ac; --quiet: #858792; --border: #2a2c34; --soft-border: #202229; --accent: #bcaadd; --accent-soft: #251d35; --sans: 'DM Sans', Arial, sans-serif; --serif: 'Local Bogue Thin', 'Newsreader', Georgia, serif; --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; --page-width: 64rem; --gutter: 32px; --section-space: clamp(2.25rem, 5.6vw, 3rem); }
+  :root[data-theme=light] { color-scheme: light; --bg: #f7f7f5; --surface: #f0f0ee; --raised: #fff; --hover: #e9eaf0; --ink: #27282d; --muted: #62646d; --quiet: #6d6f79; --border: #cfd0d5; --soft-border: #dedfe3; --accent: #795997; --accent-soft: #eee8f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+  h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .section { padding-block: var(--section-space); border-top: 1px solid var(--soft-border); }
+  .section-heading { position: relative; padding: 0 var(--gutter) .9rem; }
+  .section-heading h2 { font: 400 clamp(1.9rem, 1.3rem + 2.5vw, 3rem)/1.06 var(--serif); font-variation-settings: 'opsz' 24; letter-spacing: -.025em; }
+  .section-copy { padding: 0 var(--gutter) 1.15rem; color: var(--muted); }
+  .project-list { margin: 0 var(--gutter); padding: 0; list-style: none; border-block: 1px solid var(--soft-border); }
+  .project-list > li + li { border-top: 1px solid var(--soft-border); }
+  .project-heading { font: inherit; }
+  .project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; width: 100%; padding: .875rem .25rem .875rem .55rem; background: transparent; text-align: start; transition: background-color .18s; }
+  .project-row:hover { background: var(--hover); }
+  .oss-name { font: 500 .9375rem/1.3 var(--mono); letter-spacing: -.01em; }
+  .project-row:hover .oss-name { color: var(--accent); }
+  .project-open { min-width: 1.2rem; color: var(--accent); font-size: 1.3rem; line-height: 1; text-align: center; }
+  .project-open::before { content: '+'; }
+  @media (max-width: 700px) { :root { --gutter: 24px; } }
+  @media (max-width: 480px) { :root { --gutter: 20px; } body { padding: 0 14px 4rem !important; } .toolbar strong { font-size: .875rem; } }
+  body { padding: 0 24px 4rem; }
+  .board { max-width: var(--page-width); margin: 0 auto; }
+  .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: .5rem; align-items: center; padding: 1rem var(--gutter); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); }
+  .toolbar strong { margin-inline-end: auto; font-weight: 600; }
+  .toolbar button { white-space: nowrap; padding: .4rem .8rem; border: 1px solid var(--soft-border); border-radius: 7px; background: var(--surface); color: var(--muted); font-size: .8125rem; }
+  .toolbar button:hover { color: var(--ink); border-color: var(--border); }
+  .variant-label { padding: 0 var(--gutter) 1rem; color: var(--accent); font: 500 .75rem/1.4 var(--mono); letter-spacing: .02em; }
+
+  .oss-header { position: relative; isolation: isolate; }
+  .dither {
+    position: absolute;
+    top: -.75rem;
+    left: var(--gutter);
+    z-index: -1;
+    width: calc(100% - 2 * var(--gutter));
+    height: calc(100% + 1rem);
+    image-rendering: pixelated;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent 2%, #000 40%), linear-gradient(#000 70%, transparent);
+    mask-composite: intersect;
+  }
+  .dither[data-field=ripple] { mask-image: linear-gradient(#000 70%, transparent); }
+  .oss-header h2 { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+
+  /* A: pixel merge glyph */
+  .pixel-merge { width: .62em; height: .62em; color: var(--accent); shape-rendering: crispEdges; translate: 0 .04em; }
+  .pixel-merge .blink { animation: pixel-blink 1.6s steps(2, jump-none) infinite; }
+  @keyframes pixel-blink { 50% { opacity: .15; } }
+
+  /* B: emoji pair */
+  .emoji-pair { display: inline-flex; gap: .1em; font: 400 .5em/1 system-ui, sans-serif; }
+  .emoji-pair span { display: inline-block; animation: emoji-bob 2.8s ease-in-out infinite; }
+  .emoji-pair span + span { animation-delay: -1.4s; }
+  @keyframes emoji-bob { 50% { translate: 0 -.18em; rotate: -8deg; } }
+
+  /* C: twinkling star */
+  .twinkle { width: .5em; height: .5em; color: var(--accent); fill: var(--accent-soft); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; animation: twinkle 3.2s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+  @keyframes twinkle { 0%, 70%, 100% { scale: 1; rotate: 0deg; } 80% { scale: 1.3; rotate: 72deg; fill: var(--accent); } }
+
+  /* D: PR count pill */
+  .pr-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border: 1px solid var(--border); border-radius: 999px; background: var(--raised); color: var(--muted); font: 500 .75rem/1 var(--mono); letter-spacing: 0; box-shadow: 0 2px 0 var(--border); rotate: -3deg; }
+  .pr-pill svg { width: 1em; height: 1em; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+  .pr-pill b { color: var(--ink); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) { .pixel-merge .blink, .emoji-pair span, .twinkle { animation: none; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="toolbar"><strong>Open source header</strong><button type="button" id="theme">Toggle theme</button><button type="button" id="pause">Pause</button></div>
+
+  <section class="section">
+    <p class="variant-label">A · Bayer plasma drift + pixel merge glyph</p>
+    <div class="oss-header">
+      <canvas class="dither" data-field="plasma"></canvas>
+      <div class="section-heading"><h2>Open source <svg class="pixel-merge" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1" y="0" width="3" height="3"/><rect x="2" y="3" width="1" height="4"/><rect x="1" y="7" width="3" height="3"/><rect x="4" y="1" width="3" height="1"/><rect x="7" y="2" width="1" height="1"/><rect class="blink" x="6" y="3" width="3" height="3"/></svg></h2></div>
+      <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+    </div>
+    <ul class="project-list oss-list" role="list"></ul>
+  </section>
+
+  <section class="section">
+    <p class="variant-label">B · Dithered branch lines with merge pulses + emoji pair</p>
+    <div class="oss-header">
+      <canvas class="dither" data-field="branches"></canvas>
+      <div class="section-heading"><h2>Open source <span class="emoji-pair" aria-hidden="true"><span>🐧</span><span>✨</span></span></h2></div>
+      <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+    </div>
+    <ul class="project-list oss-list" role="list"></ul>
+  </section>
+
+  <section class="section">
+    <p class="variant-label">C · Dithered ripples from a twinkling star</p>
+    <div class="oss-header">
+      <canvas class="dither" data-field="ripple"></canvas>
+      <div class="section-heading"><h2>Open source <svg class="twinkle" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg></h2></div>
+      <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+    </div>
+    <ul class="project-list oss-list" role="list"></ul>
+  </section>
+
+  <section class="section">
+    <p class="variant-label">D · Halftone dots on a flowing field + PR count pill</p>
+    <div class="oss-header">
+      <canvas class="dither" data-field="halftone"></canvas>
+      <div class="section-heading"><h2>Open source <span class="pr-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8v8M8.2 6.6C12 8 15.5 9 15.6 11"/></svg><b>7</b> PRs</span></h2></div>
+      <p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p>
+    </div>
+    <ul class="project-list oss-list" role="list"></ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const repos = ['caelestia-dots/shell', 'vicinaehq/vicinae', 'Crown-OS'];
+  document.querySelectorAll('.oss-list').forEach(list => {
+    list.innerHTML = repos.map(name => `<li><h3 class="project-heading"><button class="project-row oss-row" type="button" aria-expanded="false"><span class="project-name oss-name">${name}</span><span class="project-open" aria-hidden="true"></span></button></h3></li>`).join('');
+  });
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = reducedMotion;
+  let accent = [0, 0, 0];
+  const readAccent = () => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--accent)';
+    document.body.append(probe);
+    accent = getComputedStyle(probe).color.match(/\d+/g).slice(0, 3).map(Number);
+    probe.remove();
+  };
+  readAccent();
+
+  const bayer = (() => {
+    let matrix = [[0]];
+    for (let level = 0; level < 3; level++) {
+      const size = matrix.length;
+      const next = Array.from({ length: size * 2 }, () => new Array(size * 2));
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const value = matrix[y][x] * 4;
+        next[y][x] = value;
+        next[y][x + size] = value + 2;
+        next[y + size][x] = value + 3;
+        next[y + size][x + size] = value + 1;
+      }
+      matrix = next;
+    }
+    return matrix.flat().map(value => (value + .5) / 64);
+  })();
+
+  const smooth = (edge0, edge1, x) => { const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0))); return t * t * (3 - 2 * t); };
+
+  const fields = {
+    plasma(x, y, t, cols, rows) {
+      const v = Math.sin(x * .07 + t * .9) + Math.sin(y * .16 - t * 1.2) + Math.sin((x + y) * .045 + t * .6) + Math.sin(Math.hypot(x - cols * .75, y - rows * .5) * .12 - t * 1.4);
+      return (v / 4 * .5 + .5) * .95 - .12;
+    },
+    branches(x, y, t, cols, rows) {
+      const main = rows * .64;
+      const hump = (x0, x1, height) => x > x0 && x < x1 ? height * Math.sin(Math.PI * (x - x0) / (x1 - x0)) ** 2 : 0;
+      const paths = [main, main - hump(cols * .42, cols * .78, rows * .34), main - hump(cols * .7, cols * 1.05, rows * .22)];
+      let value = 0;
+      paths.forEach((pathY, index) => {
+        const distance = Math.abs(y - pathY);
+        const head = ((t * 22 + index * cols * .37) % (cols * 1.2)) - cols * .1;
+        const pulse = Math.exp(-((x - head) ** 2) / 60);
+        value = Math.max(value, distance < .9 ? .92 : 0, (.28 + .55 * pulse) * Math.exp(-distance / (2.4 + 3 * pulse)));
+      });
+      for (const nodeX of [cols * .42, cols * .6, cols * .78, cols * .93]) {
+        const r = Math.hypot(x - nodeX, y - main);
+        if (r < 2.6) value = r < 1.4 ? .05 : 1;
+      }
+      return value;
+    },
+    ripple(x, y, t, cols, rows, origin) {
+      const r = Math.hypot(x - origin.x, (y - origin.y) * 1.25);
+      const rings = .5 + .5 * Math.sin(r * .42 - t * 2.6);
+      const reach = Math.max(0, 1 - r / (cols * .7)) ** 1.4;
+      const nearText = smooth(0, 10, Math.abs(y - origin.y)) * .5 + .5;
+      return rings * reach * nearText * smooth(origin.x - 4, origin.x + 22, x) * 1.05;
+    }
+  };
+
+  const variants = [...document.querySelectorAll('.dither')].map(canvas => ({
+    canvas,
+    field: canvas.dataset.field,
+    context: canvas.getContext('2d'),
+    visible: false,
+    icon: canvas.parentElement.querySelector('h2 > :last-child')
+  }));
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    variants.find(variant => variant.canvas === entry.target).visible = entry.isIntersecting;
+  }));
+  variants.forEach(variant => observer.observe(variant.canvas));
+
+  const PIXEL = 3;
+  function drawBayer(variant, t) {
+    const { canvas, context, field } = variant;
+    const box = canvas.getBoundingClientRect();
+    const cols = Math.ceil(box.width / PIXEL);
+    const rows = Math.ceil(box.height / PIXEL);
+    if (canvas.width !== cols || canvas.height !== rows) { canvas.width = cols; canvas.height = rows; variant.image = context.createImageData(cols, rows); }
+    const iconBox = variant.icon.getBoundingClientRect();
+    const origin = { x: (iconBox.left + iconBox.width / 2 - box.left) / PIXEL, y: (iconBox.top + iconBox.height / 2 - box.top) / PIXEL };
+    const quiet = [...canvas.parentElement.querySelectorAll('h2, .section-copy')].map(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element.firstChild);
+      const rect = range.getBoundingClientRect();
+      return [(rect.left - box.left) / PIXEL - 2, (rect.top - box.top) / PIXEL - 1, (rect.right - box.left) / PIXEL + 2, (rect.bottom - box.top) / PIXEL + 1];
+    });
+    const behindText = (x, y) => quiet.some(([left, top, right, bottom]) => x > left && x < right && y > top && y < bottom);
+    const data = variant.image.data;
+    const [r, g, b] = accent;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const value = fields[field](x, y, t, cols, rows, origin) * (behindText(x, y) ? .12 : 1);
+      const on = value > bayer[(y & 7) * 8 + (x & 7)];
+      const i = (y * cols + x) * 4;
+      data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = on ? 150 : 0;
+    }
+    context.putImageData(variant.image, 0, 0);
+  }
+
+  function drawHalftone(variant, t) {
+    const { canvas, context } = variant;
+    const box = canvas.getBoundingClientRect();
+    const ratio = devicePixelRatio || 1;
+    if (canvas.width !== Math.round(box.width * ratio)) { canvas.width = Math.round(box.width * ratio); canvas.height = Math.round(box.height * ratio); }
+    canvas.style.imageRendering = 'auto';
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, box.width, box.height);
+    context.fillStyle = `rgb(${accent.join(' ')} / .62)`;
+    const step = 9;
+    for (let y = step / 2; y < box.height; y += step) for (let x = step / 2; x < box.width; x += step) {
+      const u = x / box.width;
+      const flow = Math.sin(x * .018 - t * 1.1 + Math.sin(y * .05 + t * .5) * 1.8) * .5 + .5;
+      const swell = Math.sin(Math.hypot(x - box.width * .8, y - box.height * .4) * .03 - t * 1.6) * .5 + .5;
+      const value = (flow * .6 + swell * .4) * smooth(.25, .75, u);
+      const radius = step * .48 * value;
+      if (radius < .45) continue;
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
+  const start = performance.now();
+  let pausedAt = 0;
+  let offset = 0;
+  function frame(now) {
+    const t = paused ? pausedAt : (now - start) / 1000 - offset;
+    for (const variant of variants) {
+      if (!variant.visible) continue;
+      if (variant.field === 'halftone') drawHalftone(variant, t);
+      else drawBayer(variant, t);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.querySelector('#theme').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    readAccent();
+  });
+  const pauseButton = document.querySelector('#pause');
+  pauseButton.textContent = paused ? 'Play' : 'Pause';
+  pauseButton.addEventListener('click', () => {
+    const now = (performance.now() - start) / 1000;
+    if (paused) offset = now - pausedAt; else pausedAt = now - offset;
+    paused = !paused;
+    pauseButton.textContent = paused ? 'Play' : 'Pause';
+  });
+})();
+</script>
+</body>
+</html>

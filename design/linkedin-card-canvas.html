@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1584">
+  <title>LinkedIn banner, canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="linkedin-banner.css">
+  <style>
+    .banner {
+      --ruler: 24px;
+      --guide: color-mix(in srgb, var(--accent) 55%, transparent);
+      background:
+        radial-gradient(color-mix(in srgb, var(--art-dots) 35%, transparent) 1px, transparent 1.4px) 8px 8px / 16px 16px,
+        radial-gradient(ellipse 34% 95% at 76% 100%, var(--art-glow), transparent 78%),
+        var(--art-paper);
+    }
+    .overlay { position: absolute; inset: 0; z-index: 2; color: var(--accent); pointer-events: none; }
+    .overlay text { font: 400 9px/1 'DM Mono', var(--mono); fill: var(--quiet); }
+    .ruler-bg { fill: color-mix(in srgb, var(--paper) 72%, var(--art-paper)); }
+    .ruler-edge, .tick { stroke: var(--border); stroke-width: 1; }
+    .ruler-band { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+    .guide { stroke: var(--guide); stroke-width: 1; }
+    .copy { position: absolute; left: 440px; top: 50%; translate: 0 -50%; display: grid; gap: 14px; z-index: 1; }
+    .copy .url { margin-top: 6px; }
+    .selected { position: relative; }
+    .selected::before { position: absolute; inset: -6px -10px -10px; content: ''; border: 1.5px solid var(--accent); }
+    .handle { position: absolute; width: 8px; height: 8px; background: var(--paper); border: 1.5px solid var(--accent); translate: -50% -50%; }
+    .size-pill {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 18px);
+      translate: -50% 0;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: var(--paper);
+      font: 500 11px/1.2 'DM Mono', var(--mono);
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+    .frame { position: absolute; left: 1040px; top: 92px; width: 420px; height: 210px; rotate: -7deg; outline: 1.5px dashed var(--guide); outline-offset: 2px; }
+    .frame .sticker-img { inset: 0; width: 100%; }
+    .frame-name { position: absolute; left: 0; bottom: calc(100% + 8px); font: 500 11px/1 'DM Mono', var(--mono); color: var(--accent); }
+    .cursor { position: absolute; z-index: 3; display: flex; align-items: flex-start; gap: 2px; }
+    .cursor svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 1px #0003); }
+    .cursor span { margin-top: 14px; padding: 3px 8px; border-radius: 10px; background: var(--accent); color: var(--paper); font: 500 11px/1.2 var(--sans); }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <div class="frame">
+      <span class="frame-name">keyboard.webp · −7°</span>
+      <img class="sticker-img" src="../assets/stickers/keyboard-purple.webp" alt="">
+    </div>
+    <header class="copy">
+      <p class="focus">Backend · Linux · Web · Design</p>
+      <div class="name-line">
+        <h1 class="selected">Pushkar Desai<span class="size-pill"></span></h1>
+        <img src="../assets/stickers/cat-smirk-purple.webp" alt="">
+      </div>
+      <p class="url">pushkardesai.com</p>
+    </header>
+    <div class="cursor"><svg viewBox="0 0 18 18"><path d="M2 1.5 15.5 8 9 9.6 6.4 16Z" fill="#795997" stroke="#fdfcfb" stroke-width="1.4" stroke-linejoin="round"/></svg><span>pushkar</span></div>
+    <svg class="overlay" viewBox="0 0 1584 396"></svg>
+  </div>
+  <script>
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const overlay = document.querySelector('.overlay');
+    const banner = document.querySelector('.banner');
+    const ruler = 24;
+
+    const draw = (tag, attrs, text) => {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text !== undefined) node.textContent = text;
+      overlay.append(node);
+      return node;
+    };
+
+    const relativeRect = element => {
+      const outer = banner.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left - outer.left, top: rect.top - outer.top, right: rect.right - outer.left, bottom: rect.bottom - outer.top, width: rect.width, height: rect.height };
+    };
+
+    const placeHandles = selected => {
+      const inset = { x: -10, top: -6, bottom: -10 };
+      const box = { left: inset.x, top: inset.top, right: selected.offsetWidth - inset.x, bottom: selected.offsetHeight - inset.bottom };
+      const xs = [box.left, (box.left + box.right) / 2, box.right];
+      const ys = [box.top, (box.top + box.bottom) / 2, box.bottom];
+      xs.forEach((x, i) => ys.forEach((y, j) => {
+        if (i === 1 && j === 1) return;
+        const handle = document.createElement('span');
+        handle.className = 'handle';
+        handle.style.left = `${x}px`;
+        handle.style.top = `${y}px`;
+        selected.append(handle);
+      }));
+      return box;
+    };
+
+    document.fonts.ready.then(() => {
+      const name = document.querySelector('.selected');
+      const box = placeHandles(name);
+      name.querySelector('.size-pill').textContent = `${Math.round(box.right - box.left)} × ${Math.round(box.bottom - box.top)}`;
+
+      const nameRect = relativeRect(name);
+      const sel = { left: nameRect.left - 10, right: nameRect.right + 10, top: nameRect.top - 6, bottom: nameRect.bottom + 10 };
+      const frame = relativeRect(document.querySelector('.frame img'));
+      const frameCenterX = (frame.left + frame.right) / 2;
+
+      const cursor = document.querySelector('.cursor');
+      cursor.style.left = `${sel.right - 4}px`;
+      cursor.style.top = `${sel.bottom - 2}px`;
+
+      [sel.left, frameCenterX].forEach(x => draw('path', { class: 'guide', d: `M${Math.round(x) + .5} ${ruler}V396` }));
+      [sel.top, sel.bottom].forEach(y => draw('path', { class: 'guide', d: `M${ruler} ${Math.round(y) + .5}H1584` }));
+
+      draw('rect', { class: 'ruler-bg', x: 0, y: 0, width: 1584, height: ruler });
+      draw('rect', { class: 'ruler-bg', x: 0, y: 0, width: ruler, height: 396 });
+      draw('rect', { class: 'ruler-band', x: sel.left, y: 0, width: sel.right - sel.left, height: ruler });
+      draw('rect', { class: 'ruler-band', x: 0, y: sel.top, width: ruler, height: sel.bottom - sel.top });
+
+      for (let x = ruler; x <= 1584; x += 10) {
+        const step = x - ruler;
+        const length = step % 100 === 0 ? 10 : step % 50 === 0 ? 6 : 3;
+        draw('path', { class: 'tick', d: `M${x + .5} ${ruler}v-${length}` });
+        if (step % 100 === 0) draw('text', { x: x + 3, y: 11 }, step);
+      }
+      for (let y = ruler; y <= 396; y += 10) {
+        const step = y - ruler;
+        const length = step % 100 === 0 ? 10 : step % 50 === 0 ? 6 : 3;
+        draw('path', { class: 'tick', d: `M${ruler} ${y + .5}h-${length}` });
+        if (step % 100 === 0 && step > 0) draw('text', { x: 11, y: y + 3, transform: `rotate(-90 11 ${y + 3})`, 'text-anchor': 'end' }, step);
+      }
+      draw('path', { class: 'ruler-edge', d: `M0 ${ruler - .5}H1584M${ruler - .5} 0V396` });
+      draw('rect', { class: 'ruler-bg', x: 0, y: 0, width: ruler - 1, height: ruler - 1 });
+    });
+  </script>
+</body>
+</html>

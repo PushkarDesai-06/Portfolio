@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub heatmaps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Instrument+Serif:ital@1&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap">
+<style>
+@font-face{font-family:'Local Bogue Thin';src:local('Bogue Thin'),local('Bogue-Thin')}
+:root{color-scheme:dark;--bg:#08090b;--paper:var(--bg);--surface:#0d0e11;--raised:#141519;--hover:#17191e;--ink:#ececef;--muted:#a0a1ac;--quiet:#858792;--border:#2a2c34;--soft-border:#202229;--accent:#bcaadd;--accent-soft:#251d35;--art-paper:#1a1425;--art-glow:#503969;--art-dots:#a787c6;--sans:'DM Sans',Arial,sans-serif;--serif:'Local Bogue Thin','Newsreader',Georgia,serif;--italic:'Instrument Serif',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--gutter:32px}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f7f5;--paper:#fdfcfb;--surface:#f0f0ee;--raised:#fff;--hover:#e9eaf0;--ink:#27282d;--muted:#62646d;--quiet:#6d6f79;--border:#cfd0d5;--soft-border:#dedfe3;--accent:#795997;--accent-soft:#eee8f5;--art-paper:#f0e8f9;--art-glow:#e0caef;--art-dots:#8e6cb7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased;padding:18px 24px 80px}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.frame{max-width:64rem;margin:0 auto;background:var(--paper);border:1px solid var(--soft-border)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem var(--gutter)}
+.top h1{font:400 clamp(1.6rem,1.2rem + 1.6vw,2.3rem)/1.1 var(--serif);letter-spacing:-.025em}
+.top p{color:var(--muted);font-size:.9rem;margin-top:.3rem;max-width:56ch}
+.toggle{background:var(--surface);border:1px solid var(--soft-border);border-radius:7px;padding:.5rem .8rem;font-size:.8rem;color:var(--muted)}
+.toggle:hover{color:var(--ink);border-color:var(--border)}
+.concept{border-top:1px solid var(--soft-border);padding-block:clamp(2.25rem,5.6vw,3rem)}
+.tag{display:flex;gap:.6rem;align-items:baseline;padding:0 var(--gutter) .35rem;font:.75rem/1.4 var(--mono);color:var(--accent)}
+.tag span{color:var(--quiet)}
+.section-heading{padding:0 var(--gutter) .9rem}
+.section-heading h2{font:400 clamp(1.9rem,1.3rem + 2.5vw,3rem)/1.06 var(--serif);letter-spacing:-.025em}
+.section-copy{padding:0 var(--gutter) 1.15rem;color:var(--muted);max-width:62ch}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin:1.1rem var(--gutter) 0;padding-top:.9rem;border-top:1px dashed var(--soft-border);font-size:.8125rem;color:var(--muted)}
+.notes b{display:block;color:var(--ink);font-weight:600;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.15rem}
+.art-surface{position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 95% at 55% 92%,var(--art-glow),transparent 78%),var(--art-paper)}
+
+.stage{margin:0 var(--gutter);padding:22px;border:1px solid var(--soft-border);border-radius:8px}
+.scroll{overflow:auto}.chart{display:block;width:100%;min-width:680px}.chart text{fill:var(--muted);font:12px var(--sans)}
+.read,.scale{font-size:13px;color:var(--muted)}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.meta strong{font:400 24px var(--serif)}
+.scale{display:inline-flex;gap:3px;align-items:center}.scale i{width:11px;height:11px}.day:hover{stroke:var(--ink);stroke-width:2}
+.v1 .stage,.v4 .stage{border:0;padding-inline:0}.v2 .stage{background:var(--surface)}.v3 .stage{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center}.v3 .meta{align-items:start;flex-direction:column}.v3 strong{font-size:34px}.v3 .read{grid-column:2}.v4 .scale i{border-radius:50%}.read{margin-top:6px}
+@media(max-width:720px){body{padding:8px}.frame{--gutter:16px}.top{align-items:start}.toggle{flex:none}.notes{grid-template-columns:1fr;gap:8px}.notes b{display:inline;margin-right:8px}.stage{padding:12px}.v3 .stage{display:block}.v3 .meta{flex-direction:row}.concept{padding-block:30px}}
+</style></head><body><main class="frame"><header class="top"><div><h1>A year on GitHub</h1><p>Five heatmaps drawn from the same contribution history.</p></div><button id="theme" class="toggle"></button></header></main><script>
+const START = '2025-12-07';
+const COUNTS = [3,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,1,0,0,13,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,3,0,0,0,0,0,1,1,3,0,0,1,0,0,0,0,0,0,0,2,2,0,0,0,0,1,4,6,0,0,0,0,1,2,3,0,0,0,0,0,3,2,2,13,0,0,5,0,0,4,0,0,0,0,0,0,0,0,0,0,3,6,0,1,2,13,2,3,1,0,0,2,0,0,2,7,2,0,0,0,0,0,0,3,1,0,8,1,1,0,0,1,0,4,7,9,5,0,1,0,2,3,1,2,7,0,0,5,0,0,2,2,0,3,12,0,1,5,3,2,2,0,2,0,3,2,0,0,2,0,0,0,0,3,2,0,1,3,0,0,3,1,1,0,1,0,0,1,1,0,0,0,0,0,1,3,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,5,1,3,3,0,0,0,0,2,1,1,0,0,0,0,0,1,0,2,3,1,5,0,0,0,0,0,1,0,1,1,2,12,0,1,0,1,0,1,1,0,15,3,2,5,10,4,18,4,5,0,0,15,1,2,0,0,2,0,1,0,0,0,0,0,7,2,0,4,6,2,0,3,12,5,2,4,0,2,6,12,16,10,3,2,6,31,20,0,3,3,1,0,3,7,1,4,7,4,11,7,5,0,3,0,27,0,3,21,8,5,7,27,6,6,0,3,1,19];
+
+const days = COUNTS.map((count, i) => {
+  const date = new Date(START + 'T00:00:00');
+  date.setDate(date.getDate() + i);
+  return { date, count, week: Math.floor(i / 7), weekday: i % 7 };
+});
+const WEEKS = Math.ceil(days.length / 7);
+const levelOf = c => c === 0 ? 0 : c <= 2 ? 1 : c <= 5 ? 2 : c <= 11 ? 3 : 4;
+const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const fmtLong = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+const stats = (() => {
+  const total = COUNTS.reduce((a, b) => a + b, 0);
+  const active = COUNTS.filter(Boolean).length;
+  let longest = 0, run = 0;
+  for (const c of COUNTS) { run = c ? run + 1 : 0; longest = Math.max(longest, run); }
+  let current = 0;
+  for (let i = COUNTS.length - 1; i >= 0 && COUNTS[i]; i--) current++;
+  const best = days.reduce((a, b) => b.count > a.count ? b : a);
+  const weekly = Array.from({ length: WEEKS }, (_, w) => COUNTS.slice(w * 7, w * 7 + 7).reduce((a, b) => a + b, 0));
+  return { total, active, longest, current, best, weekly };
+})();
+
+
+const variants=[
+ ['Calendar','The contribution calendar','Square tiles mark each day, with months above and the annual total below.','A full-width portfolio row.','Point to a day for its count.','One grid and caption.'],
+ ['Soft squares','Days at a glance','Rounded tiles sit on a quiet panel beneath the annual count.','A compact activity card.','Tap a tile to update the caption.','One panel around the calendar.'],
+ ['Margin note','Days spent building','An active-day count sits beside a tightly spaced calendar.','A section with a narrow text column.','Scroll across the year on a phone.','A two-column layout.'],
+ ['Dot calendar','A year in dots','Small circles leave more paper between days.','An open section beside serif text.','Point to a dot to read the date.','Circles use the same calendar coordinates.'],
+ ['Tinted field','The daily record','A lavender field holds the calendar and its longest active streak.','A panel alongside the playground artwork.','Tap to keep a date in view.','One gradient behind the grid.']
+];
+const root=document.documentElement;
+function setTheme(value){root.dataset.theme=value;theme.textContent=value==='dark'?'Light theme':'Dark theme'}
+setTheme(new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light');
+theme.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light');
+const colors=[12,35,56,78,100].map(n=>'color-mix(in srgb,var(--accent) '+n+'%,var(--paper))');
+variants.forEach(([tag,title,copy,fits,interaction,effort],i)=>{
+ const section=document.createElement('section');
+ section.className='concept v'+(i+1);
+ const summary=[stats.total+' contributions',stats.total+' contributions',stats.active+' active days',stats.active+' active days',stats.longest+' day streak'][i];
+ const legend='<span class="scale">Less '+colors.map(c=>'<i style="background:'+c+'"></i>').join('')+' More</span>';
+ const meta='<div class="meta"><strong>'+summary+'</strong>'+legend+'</div>';
+ const months=days.filter(d=>d.weekday===0 && (d.date.getDate()<=7 || d.week===0) && d.week<WEEKS-1);
+ const labels=months.map(d=>`<text x="${36+d.week*16}" y="13">${d.date.toLocaleString('en',{month:'short'})}</text>`).join('');
+ const weekdays=['Mon','Wed','Fri'].map((name,j)=>`<text x="0" y="${50+j*32}">${name}</text>`).join('');
+ const cells=days.map((d,index)=>{
+ const size=[13,14,15,11,13][i],x=36+d.week*16,y=23+d.weekday*16;
+ const label=fmtLong(d.date)+' · '+plural(d.count,'contribution');
+ return `<rect class="day" data-index="${index}" x="${x}" y="${y}" width="${size}" height="${size}" rx="${[0,4,1,6,2][i]}" fill="${colors[levelOf(d.count)]}"><title>${label}</title></rect>`;
+ }).join('');
+ const graph=`<div class="scroll"><svg class="chart" viewBox="0 0 ${36+WEEKS*16} 140" role="img" aria-label="Daily GitHub contributions">${labels}${weekdays}${cells}</svg></div>`;
+ section.innerHTML=`<div class="tag">0${i+1}<span>${tag}</span></div><div class="section-heading"><h2>${title}</h2></div><p class="section-copy">${copy}</p><div class="stage ${i===4?'art-surface':''}">${i===0||i===3?graph+meta:meta+graph}<p class="read"></p></div><div class="notes"><div><b>Fits</b>${fits}</div><div><b>Interaction</b>${interaction}</div><div><b>Effort</b>${effort}</div></div>`;
+ document.querySelector('main').append(section);
+ const read=section.querySelector('.read');
+ function show(d){read.textContent=fmtLong(d.date)+' · '+plural(d.count,'contribution')}
+ show(days.at(-1));
+ const inspect=e=>{if(e.target.matches('.day'))show(days[Number(e.target.dataset.index)])};
+ section.onpointerover=inspect;section.onclick=inspect;
+ const scroll=section.querySelector('.scroll');scroll.scrollLeft=scroll.scrollWidth;
+});
+</script></body></html>

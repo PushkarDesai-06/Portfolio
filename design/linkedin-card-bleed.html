@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1584">
+  <title>LinkedIn banner, bleed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="linkedin-banner.css">
+  <style>
+    .banner {
+      background:
+        radial-gradient(ellipse 45% 110% at 88% 100%, var(--art-glow), transparent 80%),
+        var(--art-paper);
+    }
+    .copy { position: absolute; left: 440px; top: 50%; translate: 0 -50%; display: grid; gap: 14px; }
+    .copy .url { margin-top: 6px; }
+    .dots { right: 0; top: 0; width: 760px; height: 396px; opacity: .55; mask-image: radial-gradient(ellipse 70% 80% at 72% 60%, black 10%, transparent 75%); }
+    .keyboard { left: 1070px; top: 92px; width: 660px; rotate: -14deg; }
+    .star { position: absolute; left: 1050px; top: 60px; color: var(--accent); font: 28px/1 var(--sans); opacity: .85; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <header class="copy">
+      <p class="focus">Backend · Linux · Web · Design</p>
+      <div class="name-line">
+        <h1>Pushkar Desai</h1>
+        <img src="../assets/stickers/cat-smirk-purple.webp" alt="">
+      </div>
+      <p class="url">pushkardesai.com</p>
+    </header>
+    <span class="dots"></span>
+    <span class="star" aria-hidden="true">✳</span>
+    <img class="sticker-img keyboard" src="../assets/stickers/keyboard-purple.webp" alt="">
+  </div>
+</body>
+</html>

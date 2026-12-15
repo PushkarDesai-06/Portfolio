@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind the pixels, right side options</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #08090b; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  nav { position: fixed; left: 50%; bottom: 18px; display: flex; gap: 4px; padding: 5px; translate: -50% 0; max-width: calc(100vw - 24px); box-sizing: border-box; overflow-x: auto; border: 1px solid #3a3844; border-radius: 12px; background: #17161c; box-shadow: 0 12px 34px -12px #000a; font: 500 13px/1 'DM Sans', system-ui, sans-serif; white-space: nowrap; }
+  button { padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: #b9b5c6; font: inherit; cursor: pointer; }
+  button:hover { color: #fff; }
+  button[aria-pressed=true] { background: #bcaadd; color: #17161c; }
+  button:focus-visible { outline: 2px solid #bcaadd; outline-offset: -2px; }
+</style>
+</head>
+<body>
+<iframe src="/" title="Portfolio preview"></iframe>
+<nav aria-label="Right side options"></nav>
+<script>
+const ART = '/assets/stickers/'
+const BASE_CSS = `
+  .about-parts { display: none !important; }
+  .about-side { position: relative; align-self: stretch; min-width: 0; margin-inline: calc(-.5 * var(--about-gap)) calc(-1 * var(--gutter)); }
+  .about-side canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (max-width: 720px) { .about-side { height: 21rem; margin-inline: 0; } }`
+const frame = document.querySelector('iframe'), nav = document.querySelector('nav')
+const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+const clamp = (value, low = 0, high = 1) => Math.min(Math.max(value, low), high)
+const loadArt = name => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.src = ART + name })
+
+// Runs a canvas loop while the side is on screen. Returns a stop function.
+function animateCanvas(side, paint) {
+  const page = side.ownerDocument, view = page.defaultView
+  const canvas = side.appendChild(page.createElement('canvas')), context = canvas.getContext('2d')
+  const pointer = { x: 0, y: 0, isInside: false, movedAt: -Infinity }
+  let frameId = 0, isSeen = false, size = { width: 0, height: 0 }
+  const theme = () => page.documentElement.dataset.theme === 'dark' ? 'dark' : page.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  const tick = time => {
+    const ratio = view.devicePixelRatio || 1, width = side.clientWidth, height = side.clientHeight
+    const isResized = width !== size.width || height !== size.height
+    if (isResized) { size = { width, height }; canvas.width = width * ratio; canvas.height = height * ratio }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    context.clearRect(0, 0, width, height)
+    paint({ context, time, width, height, ratio, pointer, theme: theme(), isResized })
+    frameId = isSeen ? view.requestAnimationFrame(tick) : 0
+  }
+  side.addEventListener('pointermove', event => { const box = side.getBoundingClientRect(); Object.assign(pointer, { x: event.clientX - box.left, y: event.clientY - box.top, isInside: true, movedAt: performance.now() }) })
+  side.addEventListener('pointerleave', () => { pointer.isInside = false })
+  const observer = new view.IntersectionObserver(entries => { isSeen = entries.at(-1).isIntersecting; if (isSeen && !frameId) frameId = view.requestAnimationFrame(tick) })
+  observer.observe(side)
+  return () => { observer.disconnect(); view.cancelAnimationFrame(frameId); isSeen = false }
+}
+
+function lookCloser(side) {
+  const PITCH = 6, LENS = 62, ZOOM = 1.3
+  side.style.cursor = 'none'
+  let art = null, scene = null, dots = [], builtFor = '', lens = null
+  Promise.all(['cat-curious-purple.png', 'keyboard-purple.webp', 'coffee-purple.webp'].map(loadArt)).then(images => { art = images })
+  function build(width, height, ratio, theme) {
+    scene = document.createElement('canvas'); scene.width = width * ratio; scene.height = height * ratio
+    const ink = scene.getContext('2d', { willReadFrequently: true }); ink.scale(ratio, ratio)
+    const place = (image, x, y, share, turn) => { const w = width * share, h = w * image.height / image.width; ink.save(); ink.translate(x * width, y * height); ink.rotate(turn); ink.drawImage(image, -w / 2, -h / 2, w, h); ink.restore() }
+    const isWide = width > height * .8, scale = isWide ? .52 : 1
+    place(art[1], isWide ? .34 : .5, isWide ? .68 : .56, .86 * (isWide ? .62 : 1), -.04)
+    place(art[0], isWide ? .68 : .56, isWide ? .38 : .27, .6 * scale, 0)
+    place(art[2], isWide ? .8 : .42, isWide ? .8 : .81, .5 * scale, -.08)
+    const pixels = ink.getImageData(0, 0, scene.width, scene.height).data
+    dots = []
+    for (let row = 0, y = PITCH / 2; y < height; y += PITCH / 2, row++) for (let x = row % 2 ? PITCH / 2 : 0; x < width; x += PITCH) {
+      const at = (Math.floor(y * ratio) * scene.width + Math.floor(x * ratio)) * 4
+      const alpha = pixels[at + 3] / 255
+      if (alpha < .5) continue
+      const light = (pixels[at] * .3 + pixels[at + 1] * .59 + pixels[at + 2] * .11) / 255
+      dots.push(x, y, .45 + 1.6 * (theme === 'light' ? 1 - light : light))
+    }
+  }
+  return animateCanvas(side, ({ context, time, width, height, ratio, pointer, theme, isResized }) => {
+    if (!art) return
+    if (isResized || builtFor !== theme) { build(width, height, ratio, theme); builtFor = theme }
+    const styles = getComputedStyle(side), paper = styles.getPropertyValue('--paper'), accent = styles.getPropertyValue('--accent')
+    const wander = isStill ? { x: width * .52, y: height * .16 } : { x: width * (.5 + .24 * Math.sin(time / 2300)), y: height * (.5 - .34 * Math.cos(time / 5200)) }
+    const goal = pointer.isInside ? pointer : wander
+    lens ??= { ...wander }
+    const pull = isStill ? 1 : pointer.isInside ? .22 : .05
+    lens.x += (goal.x - lens.x) * pull; lens.y += (goal.y - lens.y) * pull
+    context.fillStyle = accent; context.globalAlpha = .7; context.beginPath()
+    for (let i = 0; i < dots.length; i += 3) { context.moveTo(dots[i] + dots[i + 2], dots[i + 1]); context.arc(dots[i], dots[i + 1], dots[i + 2], 0, 7) }
+    context.fill(); context.globalAlpha = 1
+    context.save(); context.beginPath(); context.arc(lens.x, lens.y, LENS, 0, 7); context.clip()
+    context.fillStyle = paper; context.fillRect(0, 0, width, height)
+    context.translate(lens.x, lens.y); context.scale(ZOOM, ZOOM); context.translate(-lens.x, -lens.y)
+    context.drawImage(scene, 0, 0, width, height); context.restore()
+    context.strokeStyle = accent; context.lineWidth = 1.5; context.beginPath(); context.arc(lens.x, lens.y, LENS, 0, 7); context.stroke()
+  })
+}
+
+function takenApart(side) {
+  const U = 17.4, ROWS = [[...Array(13).fill(1), 2], [1.5, ...Array(12).fill(1), 1.5], [1.75, ...Array(11).fill(1), 2.25], [2.25, ...Array(10).fill(1), 1.75, 1], [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1]]
+  const project = (x, y, z = 0) => `${((x * .93 + y * .42) * U).toFixed(1)},${((y * .6 - x * .3 - z) * U).toFixed(1)}`
+  const face = (points, tone) => `<polygon points="${points.join(' ')}" class="${tone}"/>`
+  const block = (x, y, w, d, h, tone, base = 0) =>
+    face([project(x, y, base), project(x, y + d, base), project(x, y + d, base + h), project(x, y, base + h)], `${tone}-side`) +
+    face([project(x, y + d, base), project(x + w, y + d, base), project(x + w, y + d, base + h), project(x, y + d, base + h)], `${tone}-front`) +
+    face([project(x, y, base + h), project(x + w, y, base + h), project(x + w, y + d, base + h), project(x, y + d, base + h)], `${tone}-top`)
+  const keys = ROWS.flatMap((row, y) => { let x = 0; return row.map((w, index) => { const key = { x, y, w, isAccent: (y === 0 && index === 0) || (y === 2 && index === row.length - 1) }; x += w; return key }).reverse() })
+  const caps = keys.map(({ x, y, w, isAccent }) => `<g class="cap">${block(x + .07, y + .07, w - .14, .86, .5, isAccent ? 'violet' : 'ivory')}</g>`).join('')
+  const switches = block(0, 0, 15, 5, .14, 'steel') + keys.map(({ x, y, w }) => block(x + w / 2 - .27, y + .23, .54, .54, .26, 'violet', .14)).join('')
+  const wires = [[1, .7, 7.2, 2.1], [1, 1.9, 7.2, 2.4], [1, 3.4, 7.2, 2.7], [14, .7, 8.8, 2.1], [14, 2.2, 8.8, 2.4], [14, 3.8, 8.8, 2.7], [4, 4.4, 7.7, 3.1], [12, 4.4, 8.3, 3.1]]
+  const board = block(0, 0, 15, 5, .14, 'board') + wires.map(([x, y, toX, toY]) => `<polyline class="wire" points="${project(x, y, .14)} ${project((x + toX) / 2, y, .14)} ${project((x + toX) / 2 + (toX > x ? .6 : -.6), toY, .14)} ${project(toX, toY, .14)}"/><circle class="pad" cx="${project(x, y, .14).split(',')[0]}" cy="${project(x, y, .14).split(',')[1]}" r="2"/>`).join('') + block(7.2, 1.9, 1.6, 1.2, .22, 'chip', .14)
+  const tray = block(-.35, -.35, 15.7, 5.7, .55, 'shell') + face([project(0, 0, .55), project(15, 0, .55), project(15, 5, .55), project(0, 5, .55)], 'well')
+  const LAYERS = [['case', tray, 196, 12], ['controller', board, 78, 3], ['switches', switches, -40, -3], ['keycaps', caps, -160, -12]]
+  const corners = [[0, 0], [0, 5], [15, 5]].map(([x, y]) => project(x, y).split(',').map(Number))
+  side.innerHTML = `<button type="button" class="apart" aria-label="Put the keyboard together or take it apart" aria-pressed="false"><svg viewBox="-10 -290 312 560" aria-hidden="true">
+    <g class="guides">${corners.map(([x, y]) => `<path d="M${x} ${y - 150}V${y + 205}"/>`).join('')}</g>
+    ${LAYERS.map(([name, art, open, shut], index) => `<g class="layer" style="--open:${open}px;--shut:${shut}px;--wait:${index * 45}ms">${art}<text transform="translate(${index ? 178 : 172} ${index ? 34 : 42}) rotate(-17.9)">${name}</text></g>`).join('')}</svg></button>`
+  const button = side.firstElementChild
+  button.addEventListener('click', () => button.setAttribute('aria-pressed', button.classList.toggle('is-open') ? 'false' : 'true'))
+  const observer = new (side.ownerDocument.defaultView.IntersectionObserver)(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); setTimeout(() => button.classList.add('is-open'), isStill ? 0 : 700) } }, { threshold: .55 })
+  observer.observe(side)
+  return () => observer.disconnect()
+}
+const APART_CSS = `
+  .apart { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .apart svg { width: 100%; height: 100%; overflow: visible; fill: revert; stroke: revert; stroke-width: 1; }
+  .apart .layer { transform: translateY(var(--shut)); transition: transform .9s var(--pop-spring) var(--wait); }
+  .apart.is-open .layer { transform: translateY(var(--open)); }
+  .apart text { fill: var(--muted); stroke: none; font: 13px var(--sans); opacity: 0; transition: opacity .3s; }
+  .apart.is-open text { opacity: 1; transition-delay: .5s; }
+  .apart .guides path { fill: none; stroke: var(--quiet); stroke-dasharray: 2 5; opacity: 0; transition: opacity .3s; }
+  .apart.is-open .guides path { opacity: .6; transition-delay: .4s; }
+  .apart polygon { stroke: #27242c; stroke-width: .8; stroke-linejoin: round; }
+  .ivory-top { fill: #eee5d4 } .ivory-front { fill: #b8ad9a } .ivory-side { fill: #d2c8b5 }
+  .violet-top { fill: #a98bc9 } .violet-front { fill: #6d5590 } .violet-side { fill: #8a6fad }
+  .steel-top { fill: #5a5664 } .steel-front { fill: #3b3843 } .steel-side { fill: #48444f }
+  .board-top { fill: #35284a } .board-front { fill: #20182e } .board-side { fill: #2a203b }
+  .chip-top { fill: #16141b } .chip-front { fill: #0c0b10 } .chip-side { fill: #121017 }
+  .shell-top { fill: #4a4750 } .shell-front { fill: #2d2b32 } .shell-side { fill: #39363f } .well { fill: #232128 }
+  .apart .wire { fill: none; stroke: #a98bc9; stroke-width: 1; } .apart .pad { fill: #d9cbeb; stroke: none; }
+  .apart .cap polygon { transition: fill .5s; } .apart .cap:hover polygon:last-child { fill: #c3a6e4; transition-duration: 0s; }
+  :root:not([data-theme=light]) .apart polygon { stroke: #131117; }`
+
+function catReading(side) {
+  side.innerHTML = `<div class="reader"><img class="reader-cup" src="${ART}coffee-purple.webp" alt=""><button type="button" aria-label="Pet the cat"><img src="${ART}cat-curious-purple.png" alt="A seated cat looking up at the text"></button></div>`
+  const cat = side.querySelector('button img')
+  side.querySelector('button').addEventListener('click', () => isStill || cat.animate([{ transform: 'none' }, { transform: 'scale(1.06,.9)', offset: .2 }, { transform: 'translateY(-14px) scale(.97,1.04)', offset: .5 }, { transform: 'scale(1.03,.96)', offset: .8 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }))
+}
+const CAT_CSS = `
+  .reader { position: absolute; inset: auto var(--gutter) -5px 0; display: flex; align-items: flex-end; justify-content: flex-end; }
+  .reader button { flex: 0 0 74%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .reader button img { display: block; width: 100%; transform-origin: 50% 100%; }
+  .reader-cup { width: 40%; margin-right: -4%; margin-bottom: 2px; }
+  .reader::before { content: ''; position: absolute; inset: auto -6% -8px 2%; height: 34px; z-index: -1; background: radial-gradient(var(--art-dots) 1px, transparent 1.3px) 0 0/5px 5px; mask-image: radial-gradient(closest-side, #000, transparent); opacity: .6; }
+  @media (max-width: 720px) { .reader { inset-inline: auto 0; width: 17rem; } }`
+
+function doodlePad(side) {
+  const PITCH = 12, HOLD = 5000, FADE = 2600
+  side.style.cssText += 'cursor:crosshair;touch-action:pan-y'
+  const line = (...points) => points
+  const CAT = [line([-7, 2], [-7, -7], [-4, -4], [4, -4], [7, -7], [7, 2], [4, 5], [-4, 5], [-7, 2]), line([-3, -1], [-3, 0]), line([3, -1], [3, 0]), line([-1, 2], [0, 3], [1, 2]), line([-9, 0], [-8, 0]), line([8, 0], [9, 0]), line([-9, 3], [-8, 3]), line([8, 3], [9, 3])]
+  const steps = CAT.flatMap(points => points.slice(1).flatMap(([x, y], index) => { const [fromX, fromY] = points[index], count = Math.max(Math.abs(x - fromX), Math.abs(y - fromY)); return Array.from({ length: count + 1 }, (_, i) => [Math.round(fromX + (x - fromX) * i / count), Math.round(fromY + (y - fromY) * i / count)]) }))
+  const inked = new Map(), sizes = new Map()
+  let drawnSteps = 0, previous = null, demoStart = 0
+  return animateCanvas(side, ({ context, time, width, height, pointer, theme }) => {
+    const columns = Math.floor(width / PITCH), rows = Math.floor(height / PITCH), left = (width - (columns - 1) * PITCH) / 2, top = (height - (rows - 1) * PITCH) / 2
+    const ink = (column, row) => inked.set(row * 1000 + column, time)
+    if (pointer.isInside) {
+      const cell = [Math.round((pointer.x - left) / PITCH), Math.round((pointer.y - top) / PITCH)], from = previous ?? cell, count = Math.max(1, Math.abs(cell[0] - from[0]), Math.abs(cell[1] - from[1]))
+      if (time - pointer.movedAt < 120) for (let i = 0; i <= count; i++) ink(Math.round(from[0] + (cell[0] - from[0]) * i / count), Math.round(from[1] + (cell[1] - from[1]) * i / count))
+      previous = cell; drawnSteps = 0; demoStart = time + 3500
+    } else {
+      previous = null
+      demoStart ||= time + 500
+      const due = isStill ? steps.length : Math.floor((time - demoStart) / 26)
+      for (; drawnSteps < Math.min(due, steps.length); drawnSteps++) ink(steps[drawnSteps][0] + Math.floor(columns / 2), steps[drawnSteps][1] + Math.floor(rows * .46))
+      if (drawnSteps >= steps.length) for (const [x, y] of steps) ink(x + Math.floor(columns / 2), y + Math.floor(rows * .46))
+    }
+    const styles = getComputedStyle(side), accent = styles.getPropertyValue('--accent'), rest = styles.getPropertyValue('--border')
+    for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+      const key = row * 1000 + column, age = time - (inked.get(key) ?? -Infinity), goal = age < HOLD ? 1 : clamp(1 - (age - HOLD) / FADE)
+      const size = (sizes.get(key) ?? 0) + (goal - (sizes.get(key) ?? 0)) * .2; sizes.set(key, size)
+      const edge = Math.min(column, columns - 1 - column, row, rows - 1 - row), x = left + column * PITCH, y = top + row * PITCH
+      context.globalAlpha = size > .04 ? 1 : clamp((edge + 1) / 4); context.fillStyle = size > .04 ? accent : rest
+      context.beginPath(); context.arc(x, y, 1.1 + 3.5 * size, 0, 7); context.fill()
+    }
+    context.globalAlpha = 1
+  })
+}
+
+function byteByByte(side) {
+  const page = side.ownerDocument, view = page.defaultView, heading = page.querySelector('.about-copy h3'), text = heading.textContent, node = heading.firstChild, PER_ROW = 5
+  const rows = Array.from({ length: Math.ceil(text.length / PER_ROW) }, (_, row) => [...text.slice(row * PER_ROW, (row + 1) * PER_ROW)].map((letter, index) => ({ letter, at: row * PER_ROW + index })))
+  side.innerHTML = `<div class="dump" aria-hidden="true">${rows.map((row, index) => `<div><i>${(index * PER_ROW).toString(16).padStart(4, '0')}</i><span>${row.map(({ letter, at }) => `<b data-at="${at}">${letter.charCodeAt(0).toString(16)}</b>`).join('')}</span><span class="letters">${row.map(({ letter, at }) => `<b data-at="${at}">${letter === ' ' ? '·' : letter}</b>`).join('')}</span></div>`).join('')}</div>`
+  let current = -1, heldUntil = 0
+  function show(at) {
+    side.querySelectorAll('.is-lit').forEach(cell => cell.classList.remove('is-lit'))
+    side.querySelectorAll(`[data-at="${at}"]`).forEach(cell => cell.classList.add('is-lit'))
+    current = at
+    if (!view.CSS.highlights) return
+    const range = page.createRange(); range.setStart(node, at); range.setEnd(node, at + 1)
+    view.CSS.highlights.set('current-byte', new view.Highlight(range))
+  }
+  side.addEventListener('pointerover', event => { const at = event.target.dataset?.at; if (at !== undefined) { show(Number(at)); heldUntil = performance.now() + 1600 } })
+  show(0)
+  const timer = isStill ? 0 : setInterval(() => { if (performance.now() > heldUntil) show((current + 1) % text.length) }, 260)
+  return () => { clearInterval(timer); view.CSS.highlights?.delete('current-byte') }
+}
+const BYTES_CSS = `
+  .about-side .dump { position: absolute; inset: 0 var(--gutter) 0 0; display: grid; align-content: center; justify-content: end; font: 14px/1 var(--mono); color: var(--muted); }
+  .dump div { display: flex; gap: 14px; align-items: center; }
+  .dump i { font-style: normal; color: var(--quiet); opacity: .6; }
+  .dump span { display: flex; } .dump b { font-weight: 400; padding: 13px 4px; border-radius: 4px; transition: color .5s; cursor: default; }
+  .dump span:not(.letters) { width: calc(5 * (2ch + 8px)); }
+  .dump .letters { color: var(--ink); width: calc(5 * 11px); } .dump .letters b { padding-inline: 1px; min-width: 9px; text-align: center; }
+  .dump .is-lit { color: var(--accent); background: var(--accent-soft); transition: none; }
+  ::highlight(current-byte) { color: var(--accent); }
+  @media (max-width: 720px) { .about-side .dump { justify-content: start; } }`
+
+const OPTIONS = [
+  { name: 'On the site' },
+  { name: 'Look closer', build: lookCloser },
+  { name: 'Taken apart', build: takenApart, css: APART_CSS },
+  { name: 'Cat reading', build: catReading, css: CAT_CSS },
+  { name: 'Doodle pad', build: doodlePad },
+  { name: 'Byte by byte', build: byteByByte, css: BYTES_CSS },
+  { name: 'Text only', css: '.about-side { display: none; } .about-layout { grid-template-columns: minmax(0, 1fr) !important; }', build() {} },
+]
+let current = Number(location.hash.slice(1)) || 2, cleanUp = null
+
+function apply() {
+  const page = frame.contentDocument, layout = page?.querySelector('.about-layout')
+  if (!layout) return
+  cleanUp?.(); cleanUp = null
+  layout.querySelector('.about-side')?.remove()
+  const style = page.querySelector('#side-option') ?? page.head.appendChild(Object.assign(page.createElement('style'), { id: 'side-option' }))
+  const { build, css = '' } = OPTIONS[current - 1]
+  style.textContent = build ? BASE_CSS + css : ''
+  if (build) cleanUp = build(layout.appendChild(Object.assign(page.createElement('div'), { className: 'about-side' })))
+  ;[...nav.children].forEach((button, index) => button.setAttribute('aria-pressed', index === current - 1))
+  history.replaceState(null, '', `#${current}`)
+}
+OPTIONS.forEach(({ name }, index) => nav.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: `${index + 1}. ${name}` })).addEventListener('click', () => { current = index + 1; apply() }))
+const onKey = event => { if (event.key >= '1' && event.key <= String(OPTIONS.length)) { current = Number(event.key); apply() } }
+addEventListener('keydown', onKey)
+function start() {
+  const view = frame.contentWindow, page = frame.contentDocument
+  view.addEventListener('keydown', onKey)
+  apply()
+  const showSection = () => { page.documentElement.style.scrollBehavior = 'auto'; page.querySelector('#about').scrollIntoView(); page.documentElement.style.scrollBehavior = '' }
+  if (page.documentElement.classList.contains('is-ready')) showSection()
+  else page.addEventListener('portfolio-ready', () => setTimeout(showSection, 50), { once: true })
+}
+if (frame.contentDocument?.readyState === 'complete' && frame.contentWindow.location.pathname === '/') start()
+else frame.addEventListener('load', start, { once: true })
+</script>
+</body>
+</html>

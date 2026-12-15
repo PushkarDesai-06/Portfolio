@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1584">
+  <title>LinkedIn banner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    html, body { width: 1584px; height: 396px; overflow: hidden; background: var(--paper); }
+    .banner {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 72px;
+      width: 1584px;
+      height: 396px;
+      padding-left: 300px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 34% 95% at 73% 100%, var(--art-glow), transparent 78%),
+        var(--art-paper);
+    }
+    .copy { display: grid; gap: 12px; }
+    .focus { font: 500 20px/1 var(--sans); color: var(--muted); letter-spacing: .01em; }
+    .name-line { --name-size: 88px; display: flex; align-items: center; gap: calc(var(--name-size) * .14); }
+    .name-line h1 {
+      font: 400 var(--name-size)/.99 var(--serif);
+      font-variation-settings: 'opsz' 24;
+      letter-spacing: -.039em;
+      color: var(--ink);
+    }
+    .name-line img { width: calc(var(--name-size) * .7); height: auto; rotate: -8deg; filter: drop-shadow(0 4px 3px #0002); }
+    .url { margin-top: 8px; color: var(--quiet); font: 500 18px/1 var(--sans); letter-spacing: .01em; }
+    .desk { position: relative; width: 470px; height: 300px; flex-shrink: 0; }
+    .desk::before {
+      position: absolute;
+      inset: -40px -60px;
+      z-index: -1;
+      content: '';
+      opacity: .6;
+      background: radial-gradient(var(--art-dots) .8px, transparent 1.3px) 0 0 / 4px 4px;
+      mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, black 10%, transparent 78%);
+    }
+    .desk img { position: absolute; height: auto; filter: drop-shadow(0 8px 6px #0003); }
+    .keyboard { left: 0; top: 40px; width: 420px; rotate: -7deg; }
+    .coffee { right: -10px; bottom: 6px; width: 132px; rotate: -6deg; }
+    .star { position: absolute; left: -6px; top: 6px; color: var(--accent); font: 28px/1 var(--sans); opacity: .85; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <header class="copy">
+      <p class="focus">Backend · Linux · Web · Design</p>
+      <div class="name-line">
+        <h1>Pushkar Desai</h1>
+        <img src="../assets/stickers/cat-smirk-purple.webp" alt="">
+      </div>
+      <p class="url">pushkardesai.com</p>
+    </header>
+    <div class="desk" aria-hidden="true">
+      <span class="star">✳</span>
+      <img class="keyboard" src="../assets/stickers/keyboard-purple.webp" alt="">
+      <img class="coffee" src="../assets/stickers/coffee-purple.webp" alt="">
+    </div>
+  </div>
+</body>
+</html>
