@@ -67,7 +67,6 @@
 
   document.querySelectorAll('[data-sticker]').forEach(button => {
     const image = button.querySelector('img');
-    const direction = ['tablet', 'controller'].includes(button.dataset.sticker) ? -1 : 1;
     const state = { y: 0, velocity: 0, angle: 0, angularVelocity: 0, target: 0 };
     let frame = null;
     let previousTime = 0;
@@ -132,7 +131,7 @@
     button.addEventListener('click', () => {
       if (preference.matches) return;
       state.velocity = Math.max(-140, state.velocity - 80);
-      state.angularVelocity = Math.max(-45, Math.min(45, state.angularVelocity + direction * 26));
+      state.angularVelocity = Math.max(-45, Math.min(45, state.angularVelocity + 26));
       start();
       playGlitch();
     });
