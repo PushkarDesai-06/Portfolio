@@ -16,7 +16,7 @@ For another device on Tailscale, run `HOST=<this-computer-tailscale-ip> npm run 
 
 Run `npm run build` to prepare the static files in `dist/`. Sites hosting configuration lives in `.openai/hosting.json`; generated output is ignored by Git.
 
-The mechanical keyboard opens the page on a lavender halftone field. A centered introduction leads into a ruled project index with a featured Kreo Hive 65 study. The tablet, controller, and coffee cup sit beside the Behind the pixels biography. Each project row expands to show its diagram and case study. Section breaks and type treatments carry through the profile, contact, footer, and utility states.
+The mechanical keyboard opens the page on a lavender halftone field. A centered introduction leads into a ruled project index with a featured Kreo Hive 65 study. A keyboard that comes apart into keycaps, switches, controller and case sits beside the Behind the pixels biography. Each project row expands to show its diagram and case study. Section breaks and type treatments carry through the profile, contact, footer, and utility states.
 
 Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, open source contributions, and public contact links. The Open source section lists pull requests to Caelestia, Vicinae and CrownOS; star counts refresh from the GitHub API like Kreo's. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. No contact form sends or stores data.
 
@@ -24,14 +24,17 @@ Each project supports a title, description, discipline, a diagram with labelled 
 
 ## Interaction
 
-The loading screen tracks the four interactive desk illustrations and offers a retry if an image fails. A timed fallback makes the page available after six seconds. No artificial minimum loading delay is added.
+The loading screen tracks the keyboard illustration and offers a retry if an image fails. A timed fallback makes the page available after six seconds. No artificial minimum loading delay is added.
 
 - Theme toggle with a sun/moon transition, saved in local storage.
 - `Command K` or `Ctrl K` opens quick navigation. Escape dismisses it.
 - Click a project row or activate it with Enter or Space to expand or collapse its case study. Opening another project closes the current one.
-- Four purple-accent generated stickers respond to activation through continuous damped-spring motion on the image. Repeated taps add momentum without resetting position, while the button and tooltip stay stationary. Hover and keyboard focus raise the active sticker so its description stays above its neighbors. A small star glitches once, with reduced-motion support.
-- Activity: a dot heatmap of the last year of public GitHub contributions, read from `assets/github-contributions.json`. `npm run build` refreshes that file from the public contributions page and keeps the saved copy if GitHub is unreachable. Run `npm run contributions` to update the saved copy. Point to or tap a dot to read its date and count; on narrow screens the year scrolls sideways and opens on the latest week.
+- The keyboard sticker responds to activation through continuous damped-spring motion on the image. Repeated taps add momentum without resetting position, while the button and tooltip stay stationary. A small star glitches once, with reduced-motion support.
+- Activity: a dot heatmap of the last year of public GitHub contributions, read from `assets/github-contributions.json`. `npm run build` refreshes that file from the public contributions page and keeps the saved copy if GitHub is unreachable. Run `npm run contributions` to update the saved copy. Point to or tap a dot to read its date and count; the year scrolls sideways without a visible scrollbar and opens on the latest week.
 - Semantic navigation, skip link, visible focus, responsive layout, and reduced-motion styles.
+- Entrances (`entrances.js`): a dot flies into the heatmap from the left and every day springs out from where it lands, the keyboard beside the biography comes apart, the cat pops up over the work divider for a second before ducking back to its peek and the contact grid ripples, each once when it scrolls into view. Project steps and pull requests stagger in whenever their panel opens. Reduced motion and print show everything at once.
+- Page margins (`margin-dots.js`): empty until the mouse enters the space beside the content, then a soft circle of dots shows around the cursor. It never runs on touch and is hidden under 900 px, where there is no margin to fill.
+- Keyboard parts (`keyboard-parts.js`): an SVG keyboard drawn from one key layout, so every switch, socket and LED lines up with its keycap. Click it to take it apart or put it together. Pointing at a keycap lights the parts under it.
 - The footer (`footer-portal.js`) is a CSS 3D block island with an obsidian portal and a cat. Hovering the frame picks up a flint and steel; two to four strikes light the portal, and holding the lit portal steps through to email. It renders only while visible and respects reduced motion. The “Say Hello” heading stays a plain email link.
 - A 48 px bottom blur uses a smooth gradient mask and fades away whenever the footer enters the viewport, using IntersectionObserver.
 
@@ -47,7 +50,7 @@ The built-in image generator created `assets/footer-alpine.webp`, the dither stu
 
 Seven project-specific illustrations appear in the index rows. Project descriptions and case-study paragraphs use plain text without repeated inline stickers. A database and terminal/wrench join the project illustrations in one transparent 3 × 3 atlas (`projects-purple.png`, with a WebP delivery file). Small inline illustrations punctuate the introduction and biography. Placement arrays in `content.js` name the exact phrase and sticker; text is inserted as DOM text nodes, with decorative artwork hidden from assistive technology. The original copy and punctuation are preserved. The atlas is generated artwork matching the existing ivory, graphite, and lavender style; exact generation and cleanup prompts are in `assets/stickers/prompts-projects.json`. CSS displays the individual atlas cells without modifying the illustrations. ImageMagick only encoded the delivery WebP.
 
-The tablet and stylus, keyboard, Xbox controller, and coffee cup are generated raster artwork made with the built-in image generation tool. They are not SVG reconstructions. Full-resolution PNG masters and compressed WebP delivery assets live in `assets/stickers/`. The active purple edition is saved as `*-purple.png` and `*-purple.webp`; its exact built-in generation prompts are in `assets/stickers/prompts-purple.json`. Original blue masters and prompts remain for comparison. Web delivery images are resized and encoded as WebP with alpha preserved. The illustration changes were made with imagegen, not code.
+The keyboard sticker, and the tablet, Xbox controller and coffee cup now used only in `design/`, are generated raster artwork made with the built-in image generation tool. They are not SVG reconstructions. Full-resolution PNG masters and compressed WebP delivery assets live in `assets/stickers/`. The active purple edition is saved as `*-purple.png` and `*-purple.webp`; its exact built-in generation prompts are in `assets/stickers/prompts-purple.json`. Original blue masters and prompts remain for comparison. Web delivery images are resized and encoded as WebP with alpha preserved. The illustration changes were made with imagegen, not code.
 
 The X contact icon is the original SVG from X’s official brand toolkit. Source details are in `assets/brand/README.md`.
 

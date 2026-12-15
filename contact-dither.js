@@ -11,6 +11,9 @@
   const RING_WIDTH = 20;
   const EDGE_FEATHER = 22;
   const FADE_IN_MS = 160;
+  const WELCOME_MS = 1300;
+  const WELCOME_OPACITY = .42;
+  const WELCOME_VISIBLE_SHARE = .7;
   const PALETTES = {
     dark: ['#2c2443', '#67568e', '#c1b4e0'],
     light: ['#e2dbee', '#a993c6', '#6f5394']
@@ -43,13 +46,17 @@
     }
 
     function draw() {
-      const { width, height } = state;
-      context.clearRect(0, 0, width, height);
-      if (state.progress <= 0 || state.opacity <= 0) return;
-      const centerX = width / 2;
-      const centerY = height / 2;
+      const centerX = state.width / 2;
+      const centerY = state.height / 2;
       const farthest = Math.hypot(centerX, centerY);
       const radius = (farthest + EDGE_FEATHER + RING_WIDTH * 2) * easeOutCubic(state.progress);
+      paintRing({ centerX, centerY, radius, opacity: state.progress > 0 ? state.opacity : 0, hasTrail: true });
+    }
+
+    function paintRing({ centerX, centerY, radius, opacity, hasTrail }) {
+      const { width, height } = state;
+      context.clearRect(0, 0, width, height);
+      if (opacity <= 0) return;
       const theme = root.dataset.theme === 'light' ? 'light' : 'dark';
       const colors = PALETTES[theme];
       const tones = [[], [], []];
@@ -64,12 +71,12 @@
           const threshold = (BAYER[row % 4][col % 4] + 0.5) / 16;
           if (density > threshold) {
             tones[density > 0.5 ? 2 : density > 0.3 ? 1 : 0].push(x, y);
-          } else if (distance < radius - RING_WIDTH && row % TRAIL_SPACING === 0 && col % TRAIL_SPACING === 0) {
+          } else if (hasTrail && distance < radius - RING_WIDTH && row % TRAIL_SPACING === 0 && col % TRAIL_SPACING === 0) {
             trail.push(x, y);
           }
         }
       }
-      context.globalAlpha = state.opacity;
+      context.globalAlpha = opacity;
       context.fillStyle = TRAIL_COLORS[theme];
       for (let i = 0; i < trail.length; i += 2) context.fillRect(trail[i], trail[i + 1], TRAIL_DOT, TRAIL_DOT);
       tones.forEach((points, tone) => {
@@ -118,9 +125,32 @@
     new MutationObserver(() => {
       if (state.progress > 0) draw();
     }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    return {
+      resize,
+      paintWelcome(radius, opacity) {
+        if (state.frame || state.progress > 0) return;
+        paintRing({ centerX: grid.offsetLeft - card.offsetLeft, centerY: grid.offsetTop - card.offsetTop, radius, opacity, hasTrail: false });
+      }
+    };
   }
 
-  grid.querySelectorAll('.contact-card').forEach(attach);
+  const cards = [...grid.querySelectorAll('.contact-card')].map(attach);
+
+  // One faint ring crosses the whole grid from its top left corner, hinting at the hover effect.
+  function welcome() {
+    if (reducedMotion.matches) return;
+    const farthest = Math.hypot(grid.offsetWidth, grid.offsetHeight) + EDGE_FEATHER + RING_WIDTH * 2;
+    const start = performance.now();
+    cards.forEach(card => card.resize());
+    requestAnimationFrame(function step(time) {
+      const progress = clamp((time - start) / WELCOME_MS);
+      const opacity = WELCOME_OPACITY * Math.sin(Math.PI * progress);
+      cards.forEach(card => card.paintWelcome(farthest * progress, opacity));
+      if (progress < 1) requestAnimationFrame(step);
+    });
+  }
+  window.whenFirstSeen?.(grid, WELCOME_VISIBLE_SHARE, welcome);
   syncMotionPreference();
   reducedMotion.addEventListener('change', syncMotionPreference);
 })();

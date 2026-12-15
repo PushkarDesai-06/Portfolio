@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Instrument+Serif:ital@1&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;text=p&amp;display=block">
   <link rel="stylesheet" href="styles.css">
-  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.about-objects,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
+  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.about-parts,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     const servedByVercel = location.protocol === 'https:';
@@ -47,6 +47,7 @@
   <script src="logo-mark.js" defer></script>
   <script src="content.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="entrances.js" defer></script>
   <script src="footer-portal.js" defer></script>
   <script src="github-heatmap.js" defer></script>
   <script src="oss-rain.js" defer></script>
@@ -54,6 +55,8 @@
   <script src="dither-shadow.js" defer></script>
   <script src="contact-dither.js" defer></script>
   <script src="theme-wave.js" defer></script>
+  <script src="margin-dots.js" defer></script>
+  <script src="keyboard-parts.js" defer></script>
 </head>
 <body>
 <div class="site-loader" id="site-loader">
@@ -141,13 +144,7 @@
             <div id="about-paragraphs"></div>
             <noscript><p>I study computer science at Scaler School of Technology and BITS Pilani. I’m drawn to systems, developer tools, and the visual side of making software.</p></noscript>
           </div>
-          <div class="about-objects art-surface" role="group" aria-label="Objects from the workbench">
-            <div class="about-sticker-grid">
-              <button class="sticker sticker-tablet" type="button" aria-label="Nudge the tablet and stylus" data-sticker="tablet"><img src="assets/stickers/tablet-purple.webp" srcset="assets/stickers/tablet-purple-small.webp 416w, assets/stickers/tablet-purple.webp 768w" sizes="(max-width: 720px) min(31vw, 208px), 264px" width="1774" height="887" alt="An ink-illustrated drawing tablet and stylus, with a violet sketch on the screen" decoding="async" draggable="false"></button>
-              <button class="sticker sticker-controller" type="button" aria-label="Nudge the Xbox controller" data-sticker="controller"><img src="assets/stickers/controller-purple.webp" srcset="assets/stickers/controller-purple-small.webp 256w, assets/stickers/controller-purple.webp 512w" sizes="(max-width: 720px) min(27vw, 180px), 180px" width="1484" height="1060" alt="An ivory Xbox controller with lavender accent keys" decoding="async" draggable="false"></button>
-              <button class="sticker sticker-coffee" type="button" aria-label="Nudge the coffee cup" data-sticker="coffee"><img src="assets/stickers/coffee-purple.webp" srcset="assets/stickers/coffee-purple-small.webp 240w, assets/stickers/coffee-purple.webp 512w" sizes="(max-width: 720px) min(26vw, 168px), 168px" width="1448" height="1086" alt="A ceramic espresso cup and saucer with a purple rim" decoding="async" draggable="false"></button>
-            </div>
-          </div>
+          <div class="about-parts" id="keyboard-parts"></div>
         </div>
         <div class="profile-index">
           <div class="profile-details" id="profile-details"></div>

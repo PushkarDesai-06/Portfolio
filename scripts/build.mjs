@@ -22,7 +22,7 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
     await cp(join(root, entry.name), join(output, entry.name));
   }
 }
-const archivedStickers = new Set(['tablet.webp', 'keyboard.webp', 'controller.webp', 'coffee.webp']);
+const archivedStickers = new Set(['tablet.webp', 'keyboard.webp', 'controller.webp', 'coffee.webp', ...['tablet', 'controller', 'coffee'].flatMap(name => [`${name}-purple.webp`, `${name}-purple-small.webp`])]);
 await cp(join(root, 'assets'), join(output, 'assets'), {
   recursive: true,
   filter(path) {

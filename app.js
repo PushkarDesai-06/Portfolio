@@ -166,8 +166,9 @@
       panel.querySelector(`.project-${key}`).textContent = project[key];
     }
     panel.querySelector('.project-diagram-title').textContent = project.diagram.title;
-    panel.querySelector('.project-steps').append(...project.diagram.steps.map(([label, detail]) => {
+    panel.querySelector('.project-steps').append(...project.diagram.steps.map(([label, detail], index) => {
       const step = document.createElement('li');
+      step.style.setProperty('--order', index);
       const name = document.createElement('strong');
       name.textContent = label;
       const description = document.createElement('span');
@@ -436,8 +437,9 @@
     repoLink.href = publicLink(project.url);
     repoLink.textContent = 'View on GitHub';
     if (project.repo) about.append(createRepoStats(project.repo, 'upstream'));
-    entry.querySelector('.oss-pulls').append(...project.pulls.map(pull => {
+    entry.querySelector('.oss-pulls').append(...project.pulls.map((pull, index) => {
       const item = document.createElement('li');
+      item.style.setProperty('--order', index);
       item.append(createPullLink(pull));
       return item;
     }));

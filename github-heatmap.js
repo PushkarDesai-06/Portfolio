@@ -18,6 +18,8 @@
   const RADIUS = 5.5;
   const LEFT = 36;
   const TOP = 23;
+  const EDGE_FADE = 72;
+  const ENTRANCE = { visibleShare: .9, flight: 640, gather: 150, release: 280, spread: 950, stagger: 130, jitter: 260, settle: 7.5 };
 
   const levelOf = count => count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 11 ? 3 : 4;
   const plural = (count, word) => `${count.toLocaleString('en-IN')} ${word}${count === 1 ? '' : 's'}`;
@@ -91,6 +93,7 @@
     };
 
     const show = day => {
+      if (scroller.classList.contains('awaits-view')) return;
       clearTimeout(hideTimer);
       if (day === current) return;
       const appearing = !current;
@@ -157,7 +160,7 @@
     const revealInScroller = day => {
       const { x } = centerOf(day);
       const dotLeft = x * geometry.scale - scroller.scrollLeft;
-      const margin = PITCH * 2 * geometry.scale;
+      const margin = EDGE_FADE + RADIUS * geometry.scale;
       if (dotLeft < margin || dotLeft > scroller.clientWidth - margin) {
         scroller.scrollLeft = x * geometry.scale - scroller.clientWidth / 2;
         measure();
@@ -215,6 +218,133 @@
     return element;
   };
 
+  const easeOut = t => 1 - (1 - t) ** 3;
+  const mix = (from, to, t) => from + (to - from) * t;
+
+  const between = (min, max) => min + Math.random() * (max - min);
+
+  // Underdamped spring; the last term eases out whatever bounce is left so every dot lands exactly on its day.
+  function springTo(progress, damping) {
+    if (progress >= 1) return 1;
+    const time = progress * ENTRANCE.settle;
+    const frequency = Math.sqrt(1 - damping ** 2);
+    const bounce = Math.exp(-damping * time) * (Math.cos(frequency * time) + damping / frequency * Math.sin(frequency * time));
+    return 1 - bounce * (1 - progress ** 4);
+  }
+
+  // A single dot flies in from the left, gathers at the centre of the visible weeks, then every day springs out of it.
+  // One canvas draws the motion, since moving hundreds of SVG circles drops frames on slower devices.
+  function burstFromCentre(days, dots) {
+    const { flight, gather, release, spread, stagger, jitter } = ENTRANCE;
+    const { width: viewBoxWidth, height: viewBoxHeight } = chart.viewBox.baseVal;
+    const scale = chart.getBoundingClientRect().width / viewBoxWidth;
+    const viewLeft = scroller.scrollLeft / scale;
+    const reach = scroller.clientWidth / scale / 2;
+    const centreX = LEFT + Math.round((viewLeft + reach - LEFT - RADIUS) / PITCH) * PITCH + RADIUS;
+    const centreY = TOP + 3 * PITCH + RADIUS;
+    const startX = viewLeft - RADIUS * 3;
+    const ceiling = TOP - 6;
+    const accent = getComputedStyle(figure).getPropertyValue('--accent').trim();
+    const fills = new Map();
+    for (const dot of dots) {
+      const { level } = dot.dataset;
+      if (!fills.has(level)) fills.set(level, getComputedStyle(dot).fill);
+    }
+    const particles = days.map((day, index) => {
+      const x = LEFT + day.week * PITCH + RADIUS;
+      const y = TOP + day.weekday * PITCH + RADIUS;
+      const distance = Math.min(1, Math.hypot(x - centreX, y - centreY) / reach);
+      const offscreen = Math.abs(x - centreX) > reach + PITCH;
+      return {
+        x, y, offscreen,
+        fill: fills.get(dots[index].dataset.level),
+        delay: flight + gather + distance * stagger + Math.random() ** 1.6 * jitter,
+        spreadX: spread * between(.8, 1.35),
+        spreadY: spread * between(.6, 1.3),
+        // Dots with further to travel bounce less, so they don't overshoot the frame.
+        damping: mix(between(.42, .62), between(.64, .84), distance),
+        driftX: between(-18, 18),
+        driftY: between(-Math.min(34, y - RADIUS - ceiling), Math.min(34, viewBoxHeight - RADIUS - y)),
+        startSize: between(.2, .7),
+        swell: between(-.3, .45),
+      };
+    });
+    const landed = Math.max(...particles.map(({ delay, spreadX, spreadY }) => delay + Math.max(spreadX, spreadY)));
+
+    const ratio = scale * (devicePixelRatio || 1);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'contrib-burst';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = Math.round(viewBoxWidth * ratio);
+    canvas.height = Math.round(viewBoxHeight * ratio);
+    canvas.style.width = `${viewBoxWidth * scale}px`;
+    canvas.style.height = `${viewBoxHeight * scale}px`;
+    const context = canvas.getContext('2d');
+    context.scale(ratio, ratio);
+    scroller.append(canvas);
+
+    const ellipse = (x, y, radiusX, radiusY, fill, opacity) => {
+      context.globalAlpha = opacity;
+      context.fillStyle = fill;
+      context.beginPath();
+      context.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+      context.fill();
+    };
+    const drawSeed = elapsed => {
+      if (elapsed < flight) {
+        const travelled = easeOut(elapsed / flight);
+        ellipse(mix(startX, centreX, travelled), centreY, RADIUS * mix(2.3, 1.6, travelled), RADIUS * mix(1.25, 1.6, travelled), accent, 1);
+      } else if (elapsed < flight + gather) {
+        const gathered = easeOut((elapsed - flight) / gather);
+        const radius = RADIUS * mix(1.6, .85, gathered);
+        ellipse(centreX, centreY, radius, radius, accent, 1);
+      } else if (elapsed < flight + gather + release) {
+        const released = easeOut((elapsed - flight - gather) / release);
+        const radius = RADIUS * mix(.85, 2.4, released);
+        ellipse(centreX, centreY, radius, radius, accent, 1 - released);
+      }
+    };
+    const drawDays = elapsed => {
+      for (const dot of particles) {
+        const age = elapsed - dot.delay;
+        if (age <= 0) continue;
+        if (dot.offscreen) {
+          ellipse(dot.x, dot.y, RADIUS, RADIUS, dot.fill, 1);
+          continue;
+        }
+        const alongX = springTo(age / dot.spreadX, dot.damping);
+        const alongY = springTo(age / dot.spreadY, dot.damping);
+        const wander = Math.sin(Math.PI * Math.min(1, age / dot.spreadX * 1.7)) ** 2;
+        const size = mix(dot.startSize, 1, Math.min(1, alongX)) + dot.swell * wander;
+        const radius = RADIUS * Math.max(.15, size);
+        const x = mix(centreX, dot.x, alongX) + dot.driftX * wander;
+        const y = clamp(mix(centreY, dot.y, alongY) + dot.driftY * wander, ceiling + radius, viewBoxHeight - radius);
+        ellipse(x, y, radius, radius, dot.fill, Math.min(1, age / 140));
+      }
+    };
+
+    let start = null;
+    requestAnimationFrame(function step(time) {
+      start ??= time;
+      const elapsed = time - start;
+      if (elapsed >= landed) {
+        canvas.remove();
+        scroller.classList.remove('awaits-view');
+        return;
+      }
+      context.clearRect(0, 0, viewBoxWidth, viewBoxHeight);
+      drawDays(elapsed);
+      drawSeed(elapsed);
+      requestAnimationFrame(step);
+    });
+  }
+
+  function syncEdgeFades() {
+    const hiddenRight = scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft;
+    scroller.style.setProperty('--fade-left', `${clamp(scroller.scrollLeft, 0, EDGE_FADE)}px`);
+    scroller.style.setProperty('--fade-right', `${clamp(hiddenRight, 0, EDGE_FADE)}px`);
+  }
+
   function render({ start, counts }) {
     const first = new Date(`${start}T00:00:00`);
     const days = counts.map((count, index) => {
@@ -251,7 +381,15 @@
     inspect(days, dayAt);
     figure.hidden = false;
     fallback.hidden = true;
-    requestAnimationFrame(() => { scroller.scrollLeft = scroller.scrollWidth; });
+    requestAnimationFrame(() => {
+      scroller.scrollLeft = scroller.scrollWidth;
+      syncEdgeFades();
+    });
+    scroller.addEventListener('scroll', syncEdgeFades, { passive: true });
+    addEventListener('resize', syncEdgeFades);
+    if (reducedMotion.matches || !window.whenFirstSeen) return;
+    scroller.classList.add('awaits-view');
+    window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => burstFromCentre(days, dots));
   }
 
   fetch('assets/github-contributions.json')

@@ -44,6 +44,7 @@
     root.classList.remove('is-loading');
     root.classList.add('is-ready');
     loader.hidden = true;
+    document.dispatchEvent(new Event('portfolio-ready'));
   }
   const revealTimeout = setTimeout(revealPage, Math.max(0, 6000 - performance.now()));
 
