@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open source header / four halftone animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
+<style>
+  :root { color-scheme: dark; --bg: #08090b; --surface: #0d0e11; --hover: #17191e; --ink: #ececef; --muted: #a0a1ac; --border: #2a2c34; --soft-border: #202229; --accent: #bcaadd; --sans: 'DM Sans', Arial, sans-serif; --serif: 'Local Bogue Thin', 'Newsreader', Georgia, serif; --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; --page-width: 64rem; --gutter: 32px; --section-space: clamp(2.25rem, 5.6vw, 3rem); }
+  :root[data-theme=light] { color-scheme: light; --bg: #f7f7f5; --surface: #f0f0ee; --hover: #e9eaf0; --ink: #27282d; --muted: #62646d; --border: #cfd0d5; --soft-border: #dedfe3; --accent: #795997; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0 24px 4rem; background: var(--bg); color: var(--ink); font: 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+  h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .board { max-width: var(--page-width); margin: 0 auto; }
+  .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: .5rem; align-items: center; padding: 1rem var(--gutter); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); }
+  .toolbar strong { margin-inline-end: auto; font-weight: 600; }
+  .toolbar button { white-space: nowrap; padding: .4rem .8rem; border: 1px solid var(--soft-border); border-radius: 7px; background: var(--surface); color: var(--muted); font-size: .8125rem; }
+  .section { padding-block: var(--section-space); border-top: 1px solid var(--soft-border); }
+  .variant-label { padding: 0 var(--gutter) 1rem; color: var(--accent); font: 500 .75rem/1.4 var(--mono); letter-spacing: .02em; }
+  .variant-label span { color: var(--muted); }
+  .oss-header { position: relative; isolation: isolate; touch-action: pan-y; }
+  .section-heading { padding: 0 var(--gutter) .9rem; }
+  .section-heading h2 { font: 400 clamp(1.9rem, 1.3rem + 2.5vw, 3rem)/1.06 var(--serif); font-variation-settings: 'opsz' 24; letter-spacing: -.025em; }
+  .section-copy { padding: 0 var(--gutter) 1.15rem; color: var(--muted); }
+  .halftone { position: absolute; top: -.75rem; left: var(--gutter); z-index: -1; width: calc(100% - 2 * var(--gutter)); height: calc(100% + 1rem); pointer-events: none; mask-image: linear-gradient(#000 70%, transparent); }
+  .project-list { margin: 0 var(--gutter); padding: 0; list-style: none; border-block: 1px solid var(--soft-border); }
+  .project-list > li + li { border-top: 1px solid var(--soft-border); }
+  .project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; width: 100%; padding: .875rem .25rem .875rem .55rem; background: transparent; text-align: start; }
+  .project-row:hover { background: var(--hover); }
+  .oss-name { font: 500 .9375rem/1.3 var(--mono); letter-spacing: -.01em; }
+  .project-open { color: var(--accent); font-size: 1.3rem; line-height: 1; }
+  .project-open::before { content: '+'; }
+  @media (max-width: 700px) { :root { --gutter: 24px; } }
+  @media (max-width: 480px) { :root { --gutter: 20px; } body { padding: 0 14px 4rem; } .toolbar strong { font-size: .875rem; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="toolbar"><strong>Halftone headers</strong><button type="button" id="theme">Toggle theme</button><button type="button" id="pause">Pause</button></div>
+  <section class="section" data-variant="flow"><p class="variant-label">D · Flowing field <span>(the original, no badge)</span></p></section>
+  <section class="section" data-variant="commits"><p class="variant-label">D2 · Commit sparkle <span>(heatmap levels, dots light up like new commits)</span></p></section>
+  <section class="section" data-variant="rain"><p class="variant-label">D3 · Raindrops <span>(rings spread from random drops)</span></p></section>
+  <section class="section" data-variant="magnet"><p class="variant-label">D4 · Pointer swell <span>(dots grow around your cursor or finger, and drift on their own when idle)</span></p></section>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STEP = 9;
+  const repos = ['caelestia-dots/shell', 'vicinaehq/vicinae', 'Crown-OS'];
+
+  document.querySelectorAll('[data-variant]').forEach(section => {
+    section.insertAdjacentHTML('beforeend', `<div class="oss-header"><canvas class="halftone" aria-hidden="true"></canvas><div class="section-heading"><h2>Open source</h2></div><p class="section-copy">Fixes and features I’ve sent to projects other people maintain.</p></div><ul class="project-list" role="list">${repos.map(name => `<li><button class="project-row" type="button"><span class="oss-name">${name}</span><span class="project-open" aria-hidden="true"></span></button></li>`).join('')}</ul>`);
+  });
+
+  let accent = '';
+  const readAccent = () => { accent = getComputedStyle(document.querySelector('.variant-label')).color; };
+  readAccent();
+
+  const smooth = (edge0, edge1, x) => { const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0))); return t * t * (3 - 2 * t); };
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  const fields = {
+    flow(x, y, t, w, h) {
+      const flow = Math.sin(x * .018 - t * 1.1 + Math.sin(y * .05 + t * .5) * 1.8) * .5 + .5;
+      const swell = Math.sin(Math.hypot(x - w * .8, y - h * .4) * .03 - t * 1.6) * .5 + .5;
+      return flow * .6 + swell * .4;
+    },
+    commits(x, y, t, w, h) {
+      const col = Math.round(x / STEP), row = Math.round(y / STEP);
+      const seed = hash(col, row);
+      const base = (Math.sin(col * .21 + row * .5 + t * .35) * .5 + .5) * .7;
+      const spark = Math.max(0, Math.sin(t * (.5 + seed * .7) + seed * 40)) ** 14;
+      const sweep = Math.exp(-(((x / w) - ((t * .12) % 1.4 - .2)) ** 2) / .004) * .35;
+      return Math.round(Math.min(1, base * (.4 + seed * .6) + spark + sweep) * 4) / 4;
+    },
+    rain(x, y, t, w, h, state) {
+      let value = .1;
+      for (const drop of state.drops) {
+        const age = t - drop.born;
+        if (age < 0) continue;
+        const radius = age * 60;
+        const distance = Math.hypot(x - drop.x, y - drop.y);
+        value += Math.exp(-((distance - radius) ** 2) / 260) * Math.exp(-age * .8) * 1.4;
+        value += Math.exp(-((distance - radius * .55) ** 2) / 160) * Math.exp(-age * 1.3) * .7;
+        value += Math.exp(-(distance ** 2) / 120) * Math.exp(-age * 5) * 1.2;
+      }
+      return Math.min(1, value);
+    },
+    magnet(x, y, t, w, h, state) {
+      const breathing = (Math.sin(x * .02 + y * .04 - t * .8) * .5 + .5) * .16;
+      const distance = Math.hypot(x - state.px, y - state.py);
+      return breathing + Math.exp(-(distance ** 2) / (2 * 70 ** 2)) * .95;
+    }
+  };
+
+  const variants = [...document.querySelectorAll('[data-variant]')].map(section => {
+    const header = section.querySelector('.oss-header');
+    const canvas = header.querySelector('canvas');
+    const variant = { field: section.dataset.variant, header, canvas, context: canvas.getContext('2d'), visible: false, state: { drops: [], nextDrop: 0, px: 0, py: 0, tx: 0, ty: 0, pointerAt: -Infinity } };
+    if (variant.field === 'magnet') {
+      const follow = event => {
+        const box = canvas.getBoundingClientRect();
+        variant.state.tx = event.clientX - box.left;
+        variant.state.ty = event.clientY - box.top;
+        variant.state.pointerAt = performance.now();
+      };
+      header.addEventListener('pointermove', follow);
+      header.addEventListener('pointerdown', follow);
+      header.addEventListener('pointerleave', () => { variant.state.pointerAt = -Infinity; });
+    }
+    return variant;
+  });
+
+  // Text boxes and canvas size are measured on resize only, never per frame.
+  function measure(variant) {
+    const { canvas, header, context } = variant;
+    const box = canvas.getBoundingClientRect();
+    const ratio = devicePixelRatio || 1;
+    canvas.width = Math.round(box.width * ratio);
+    canvas.height = Math.round(box.height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    variant.width = box.width;
+    variant.height = box.height;
+    variant.quiet = [...header.querySelectorAll('h2, .section-copy')].map(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element.firstChild);
+      const rect = range.getBoundingClientRect();
+      return [rect.left - box.left - 6, rect.top - box.top - 3, rect.right - box.left + 6, rect.bottom - box.top + 3];
+    });
+  }
+  const resizeObserver = new ResizeObserver(entries => entries.forEach(entry => measure(variants.find(variant => variant.header === entry.target))));
+  const visibility = new IntersectionObserver(entries => entries.forEach(entry => { variants.find(variant => variant.header === entry.target).visible = entry.isIntersecting; }));
+  variants.forEach(variant => { measure(variant); resizeObserver.observe(variant.header); visibility.observe(variant.header); });
+  document.fonts?.ready.then(() => variants.forEach(measure));
+
+  function update(variant, t, now) {
+    const { state, width, height, field } = variant;
+    if (field === 'rain' && t >= state.nextDrop) {
+      state.drops.push({ x: width * (.3 + Math.random() * .68), y: height * (.15 + Math.random() * .7), born: t });
+      state.drops = state.drops.filter(drop => t - drop.born < 4);
+      state.nextDrop = t + .35 + Math.random() * .55;
+    }
+    if (field === 'magnet') {
+      const idle = now - state.pointerAt > 1800;
+      const tx = idle ? width * (.62 + .3 * Math.sin(t * .45)) : state.tx;
+      const ty = idle ? height * (.5 + .32 * Math.sin(t * .9 + 1)) : state.ty;
+      state.px += (tx - state.px) * .12;
+      state.py += (ty - state.py) * .12;
+    }
+  }
+
+  function draw(variant, t) {
+    const { context, width, height, quiet, field, state } = variant;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = accent;
+    context.globalAlpha = .62;
+    context.beginPath();
+    for (let y = STEP / 2; y < height; y += STEP) for (let x = STEP / 2; x < width; x += STEP) {
+      const behindText = quiet.some(([left, top, right, bottom]) => x > left && x < right && y > top && y < bottom);
+      const edge = field === 'magnet' ? .35 + .65 * smooth(.05, .45, x / width) : smooth(.25, .75, x / width);
+      const radius = STEP * .48 * fields[field](x, y, t, width, height, state) * edge * (behindText ? .25 : 1);
+      if (radius < .45) continue;
+      context.moveTo(x + radius, y);
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    context.fill();
+  }
+
+  const start = performance.now();
+  let paused = reducedMotion, pausedAt = 0, offset = 0;
+  function frame(now) {
+    const t = paused ? pausedAt : (now - start) / 1000 - offset;
+    for (const variant of variants) {
+      if (!variant.visible) continue;
+      if (!paused) update(variant, t, now);
+      draw(variant, t);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.querySelector('#theme').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    readAccent();
+  });
+  const pauseButton = document.querySelector('#pause');
+  pauseButton.textContent = paused ? 'Play' : 'Pause';
+  pauseButton.addEventListener('click', () => {
+    const now = (performance.now() - start) / 1000;
+    if (paused) offset = now - pausedAt; else pausedAt = now - offset;
+    paused = !paused;
+    pauseButton.textContent = paused ? 'Play' : 'Pause';
+  });
+})();
+</script>
+</body>
+</html>

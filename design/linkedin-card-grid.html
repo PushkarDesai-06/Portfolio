@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1584">
+  <title>LinkedIn banner, grid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="linkedin-banner.css">
+  <style>
+    .banner {
+      display: grid;
+      grid-template-columns: 320px 1fr 520px;
+      padding: 32px;
+      gap: 32px;
+      background: var(--paper);
+    }
+    .copy { grid-column: 2; display: grid; align-content: center; gap: 22px; }
+    .copy .name-line { --name-size: 72px; white-space: nowrap; }
+    .rule { height: 1px; background: var(--border); }
+    .meta { display: grid; grid-template-columns: repeat(4, auto) 1fr; gap: 28px; align-items: baseline; }
+    .meta span { font: 500 15px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .meta .url { justify-self: end; font-size: 15px; }
+    .panel {
+      grid-column: 3;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse 75% 95% at 55% 100%, var(--art-glow), transparent 78%),
+        var(--art-paper);
+    }
+    .panel .dots { inset: 8% 6%; opacity: .6; mask-image: radial-gradient(ellipse 56% 62% at 50% 54%, black 6%, transparent 76%); }
+    .panel .keyboard { left: 50%; top: 50%; width: 430px; translate: -50% -50%; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <header class="copy">
+      <div class="name-line">
+        <h1>Pushkar Desai</h1>
+        <img src="../assets/stickers/cat-smirk-purple.webp" alt="">
+      </div>
+      <div class="rule"></div>
+      <p class="meta"><span>Backend</span><span>Linux</span><span>Web</span><span>Design</span><span class="url">pushkardesai.com</span></p>
+    </header>
+    <div class="panel" aria-hidden="true">
+      <span class="dots"></span>
+      <img class="sticker-img keyboard" src="../assets/stickers/keyboard-purple.webp" alt="">
+    </div>
+  </div>
+</body>
+</html>

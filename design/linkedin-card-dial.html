@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1584">
+  <title>LinkedIn banner, dial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="linkedin-banner.css">
+  <style>
+    .banner {
+      background:
+        radial-gradient(circle 300px at 1250px 205px, var(--art-glow), transparent 85%),
+        var(--art-paper);
+    }
+    .dial {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      color: var(--accent);
+      mask-image: linear-gradient(to right, transparent 54%, black 66%);
+    }
+    .dial .ring { fill: none; stroke: currentColor; stroke-width: 1; opacity: .35; }
+    .dial .faint { opacity: .18; }
+    .dial .dash { stroke-dasharray: 3 5; opacity: .45; }
+    .dial .tick { stroke: currentColor; stroke-width: 1; opacity: .45; }
+    .dial .tick.major { stroke-width: 1.4; opacity: .75; }
+    .dial .orbit { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: .85; }
+    .dial .planet { fill: currentColor; }
+    .dial text { fill: currentColor; opacity: .75; font: 500 10px/1 'DM Mono', var(--mono); letter-spacing: .06em; }
+    .copy { position: absolute; left: 440px; top: 50%; translate: 0 -50%; display: grid; gap: 14px; }
+    .copy .url { margin-top: 6px; }
+    .keyboard { left: 1040px; top: 100px; width: 420px; rotate: -7deg; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <svg class="dial" viewBox="0 0 1584 396" aria-hidden="true"></svg>
+    <header class="copy">
+      <p class="focus">Backend · Linux · Web · Design</p>
+      <div class="name-line">
+        <h1>Pushkar Desai</h1>
+        <img src="../assets/stickers/cat-smirk-purple.webp" alt="">
+      </div>
+      <p class="url">pushkardesai.com</p>
+    </header>
+    <img class="sticker-img keyboard" src="../assets/stickers/keyboard-purple.webp" alt="">
+  </div>
+  <script>
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const dial = document.querySelector('.dial');
+    const center = { x: 1250, y: 205 };
+    const scaleRadius = 240;
+
+    const draw = (tag, attrs, text) => {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text !== undefined) node.textContent = text;
+      dial.append(node);
+      return node;
+    };
+
+    const pointAt = (degrees, radius) => {
+      const radians = (degrees - 90) * Math.PI / 180;
+      return { x: center.x + Math.cos(radians) * radius, y: center.y + Math.sin(radians) * radius };
+    };
+
+    draw('circle', { class: 'ring dash', cx: center.x, cy: center.y, r: 150 });
+    draw('circle', { class: 'ring', cx: center.x, cy: center.y, r: scaleRadius });
+    draw('circle', { class: 'ring faint', cx: center.x, cy: center.y, r: 320 });
+    draw('circle', { class: 'ring faint', cx: center.x, cy: center.y, r: 410 });
+
+    for (let degrees = 0; degrees < 360; degrees += 30) {
+      const from = pointAt(degrees, 160);
+      const to = pointAt(degrees, 410);
+      draw('path', { class: 'ring faint', d: `M${from.x} ${from.y}L${to.x} ${to.y}` });
+    }
+
+    for (let degrees = 0; degrees < 360; degrees += 2) {
+      const major = degrees % 30 === 0;
+      const outer = pointAt(degrees, scaleRadius);
+      const inner = pointAt(degrees, scaleRadius - (major ? 12 : degrees % 10 === 0 ? 7 : 4));
+      draw('path', { class: `tick${major ? ' major' : ''}`, d: `M${inner.x} ${inner.y}L${outer.x} ${outer.y}` });
+      if (major) {
+        const label = pointAt(degrees, scaleRadius + 16);
+        draw('text', { x: label.x, y: label.y + 3.5, 'text-anchor': 'middle' }, String(degrees).padStart(3, '0'));
+      }
+    }
+
+    const arcStart = pointAt(58, 320);
+    const arcEnd = pointAt(102, 320);
+    draw('path', { class: 'orbit', d: `M${arcStart.x} ${arcStart.y}A320 320 0 0 1 ${arcEnd.x} ${arcEnd.y}` });
+    draw('circle', { class: 'planet', cx: arcEnd.x, cy: arcEnd.y, r: 4.5 });
+  </script>
+</body>
+</html>

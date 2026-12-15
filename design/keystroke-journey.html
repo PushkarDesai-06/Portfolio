@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keystroke Journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    body { padding-block: 1.5rem 4rem; }
+    .proto-bar { max-width: 64rem; margin: 0 auto .9rem; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .8125rem; color: var(--quiet); }
+    .proto-bar button { min-height: 2.25rem; padding: 0 .8rem; background: var(--surface); border: 1px solid var(--soft-border); border-radius: 7px; color: var(--muted); font-size: .8125rem; }
+    .proto-bar button:hover { color: var(--ink); border-color: var(--border); }
+
+    .journey-query { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 0 var(--gutter) 1.25rem; }
+    .query-field { flex: 1 1 17rem; display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: 0 .85rem; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; transition: border-color .18s; }
+    .query-field:focus-within { border-color: var(--accent); }
+    .query-field svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--quiet); stroke-width: 1.6; stroke-linecap: round; }
+    .query-field input { flex: 1; min-width: 0; border: 0; background: none; font: 1rem var(--sans); color: var(--ink); outline: none; }
+    .query-field input::placeholder { color: var(--quiet); }
+    .query-field kbd { font: .6875rem var(--mono); color: var(--quiet); border: 1px solid var(--soft-border); border-radius: 4px; padding: .15rem .35rem; }
+    .journey-flow { display: flex; gap: .45rem; margin: 0; padding: 0; list-style: none; font: .75rem/1.4 var(--mono); color: var(--muted); }
+    .journey-flow li { display: inline-flex; gap: .45rem; transition: color .5s; }
+    .journey-flow li + li::before { content: '→'; color: var(--accent); }
+    .journey-flow li.hot { color: var(--accent); transition: none; }
+
+    .journey-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 2.6vw, 1.5rem); margin-inline: var(--gutter); }
+    .stage { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 0; }
+    .stage .experiment-surface { flex: 1; position: relative; min-height: 16.5rem; align-items: stretch; justify-content: flex-start; gap: 0; padding: 2.4rem 1.1rem 1rem; }
+    .stage-index, .stage-tag { position: absolute; top: .8rem; font: .75rem var(--mono); color: var(--quiet); transition: color .6s; }
+    .stage-index { left: 1.1rem; }
+    .stage-tag { right: 1.1rem; }
+    .stage.hot .stage-index { color: var(--accent); transition: none; }
+    .stage-source { display: inline-block; margin-top: .4rem; color: var(--quiet); font-size: .8125rem; text-decoration: underline; text-underline-offset: .2em; }
+    .stage-source:hover { color: var(--accent); }
+    .mono { font: .6875rem/1.65 var(--mono); }
+
+    .kbd { position: relative; width: 100%; aspect-ratio: 16 / 5.4; }
+    .key { position: absolute; display: grid; place-items: center; padding: 0; background: var(--raised); border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 2px 0 var(--border); color: var(--quiet); font: 500 clamp(5px, .75vw, 8px)/1 var(--sans); overflow: hidden; white-space: nowrap; transition: background-color 1.4s, color 1.4s, box-shadow 1.4s, translate .1s; }
+    .key:hover { color: var(--ink); }
+    .key.knob { border-radius: 50%; aspect-ratio: 1; height: auto !important; }
+    .key.lit { background: var(--accent); color: var(--bg); box-shadow: 0 0 14px var(--accent), 0 2px 0 var(--border); transition: translate .1s; }
+    .key.down { translate: 0 2px; box-shadow: 0 0 0 var(--border); }
+    .bytes { margin: .9rem 0 0; color: var(--muted); white-space: pre-wrap; }
+    .bytes b { font-weight: 500; color: var(--ink); }
+    .bytes em { font-style: normal; color: var(--accent); }
+
+    .wire { margin: 0; color: var(--ink); white-space: pre-wrap; word-break: break-all; max-height: 11.6rem; overflow: hidden; mask-image: linear-gradient(#000 82%, transparent); }
+    .wire .nl { color: var(--quiet); font-size: .9em; }
+    .wire .gap { display: block; height: .55rem; }
+    .wire mark { background: none; color: var(--accent); }
+    .wire .idle { color: var(--quiet); }
+    .stage-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: .6rem; color: var(--quiet); }
+
+    .shard-layout { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 1.1rem; align-items: center; }
+    .ring { width: 100%; height: auto; overflow: visible; }
+    .ring path { fill: none; stroke-width: .9; stroke-linecap: round; }
+    .ring .s1 { stroke: var(--shard-1); } .ring .s2 { stroke: var(--shard-2); } .ring .s3 { stroke: var(--shard-3); }
+    .ring .probe { stroke: var(--accent); stroke-width: .8; stroke-dasharray: 2 2; }
+    .ring .owner { stroke-width: 2.2; }
+    .ring .marker { fill: var(--accent); }
+    .ring text { font: 400 22px var(--serif); fill: var(--ink); text-anchor: middle; }
+    .ring .ring-sub { font: 7px var(--mono); fill: var(--quiet); }
+    .journey { --shard-1: var(--accent); --shard-2: var(--ink); --shard-3: color-mix(in srgb, var(--accent) 42%, var(--art-paper)); }
+    .shard-readout { color: var(--muted); }
+    .shard-readout b { font-weight: 500; color: var(--ink); }
+    .shard-readout em { font-style: normal; color: var(--accent); }
+    .shard-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: auto; padding-top: .7rem; }
+    .hash-switch { display: flex; padding: 3px; gap: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; }
+    .hash-switch button { min-height: 2rem; padding: 0 .6rem; background: none; border-radius: 4px; color: var(--quiet); font: .6875rem var(--mono); transition: background-color .25s, color .25s; }
+    .hash-switch button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); }
+    .shares { display: grid; gap: 3px; min-width: 8.5rem; flex: 1 1 8.5rem; max-width: 12rem; }
+    .share { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 2.4rem; align-items: center; gap: .35rem; color: var(--quiet); }
+    .share i { display: block; height: 4px; border-radius: 2px; background: var(--bar); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+    .share span:last-child { text-align: end; color: var(--muted); }
+
+    .pixels-wrap { display: grid; gap: .5rem; }
+    .pixels { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; }
+    .pixel-switch { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; padding: 0; background: none; color: var(--quiet); font: .6875rem var(--mono); }
+    .pixel-switch:hover { color: var(--accent); }
+
+    .journey-note { margin: 1rem var(--gutter) 0; color: var(--quiet); font-size: .8125rem; max-width: 46rem; }
+
+    @media (max-width: 760px) {
+      .journey-grid { grid-template-columns: minmax(0, 1fr); }
+      .journey-flow { order: -1; }
+    }
+    @media (max-width: 420px) {
+      .shard-layout { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: .8rem; }
+      .stage .experiment-surface { padding-inline: .8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="proto-bar">
+  <span>Prototype for the Playground section</span>
+  <button type="button" id="theme">Dark mode</button>
+</div>
+<div id="portfolio">
+  <div class="site-frame">
+    <main>
+      <section class="section journey" id="playground" aria-labelledby="journey-title">
+        <div class="section-heading"><h2 id="journey-title">All the way down</h2></div>
+        <p class="section-copy">Press a key and follow it. Every layer here is something I’ve taken apart.</p>
+
+        <div class="journey-query">
+          <label class="query-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input id="query" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="Type to follow a keystroke" aria-label="Search query to follow through the stack">
+            <kbd>↵ search</kbd>
+          </label>
+          <ol class="journey-flow" aria-hidden="true">
+            <li>key</li><li>wire</li><li>shard</li><li>pixels</li>
+          </ol>
+        </div>
+
+        <div class="journey-grid">
+          <article class="experiment stage">
+            <div class="experiment-surface art-surface">
+              <span class="stage-index">01</span><span class="stage-tag">USB HID</span>
+              <div class="kbd" id="kbd" role="group" aria-label="Kreo Hive 65 keyboard"></div>
+              <pre class="bytes mono" id="hid" aria-live="polite"></pre>
+            </div>
+            <div class="experiment-caption">
+              <h3>The key</h3>
+              <p>Eight bytes in. A 520 byte frame back out to light it.</p>
+              <a class="stage-source" href="https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux" target="_blank" rel="noopener noreferrer">From Kreo Hive 65</a>
+            </div>
+          </article>
+
+          <article class="experiment stage">
+            <div class="experiment-surface art-surface">
+              <span class="stage-index">02</span><span class="stage-tag">TCP</span>
+              <pre class="wire mono" id="wire"></pre>
+              <div class="stage-foot mono"><span id="wire-size"></span><span>HTTP/1.1 · keep-alive</span></div>
+            </div>
+            <div class="experiment-caption">
+              <h3>The wire</h3>
+              <p>Plain text, carefully framed.</p>
+              <a class="stage-source" href="https://github.com/PushkarDesai-06/Multithreaded-HTTP-Server" target="_blank" rel="noopener noreferrer">From HTTP, from TCP up</a>
+            </div>
+          </article>
+
+          <article class="experiment stage">
+            <div class="experiment-surface art-surface">
+              <span class="stage-index">03</span><span class="stage-tag">Hash ring</span>
+              <div class="shard-layout">
+                <svg class="ring" id="ring" viewBox="0 0 160 160" aria-hidden="true"></svg>
+                <div class="shard-readout mono" id="shard-readout" aria-live="polite"></div>
+              </div>
+              <div class="shard-controls">
+                <div class="hash-switch" role="group" aria-label="Ring hash function">
+                  <button type="button" data-hash="murmur" aria-pressed="true">MurmurHash3</button>
+                  <button type="button" data-hash="fnv" aria-pressed="false">FNV-1a</button>
+                </div>
+                <div class="shares mono" id="shares" aria-label="Share of the ring per shard"></div>
+              </div>
+            </div>
+            <div class="experiment-caption">
+              <h3>The shard</h3>
+              <p>Every prefix knows where it lives. Flip the hash to see why I switched.</p>
+              <a class="stage-source" href="https://github.com/PushkarDesai-06/TypeaheadHLD" target="_blank" rel="noopener noreferrer">From TypeaheadHLD</a>
+            </div>
+          </article>
+
+          <article class="experiment stage">
+            <div class="experiment-surface art-surface">
+              <span class="stage-index">04</span><span class="stage-tag">Canvas</span>
+              <div class="pixels-wrap">
+                <canvas class="pixels" id="pixels" width="240" height="120" role="img" aria-label="The top suggestion, dithered"></canvas>
+                <button class="pixel-switch" type="button" id="pixel-switch"><span id="pixel-label">01 / 03 · Bayer 8×8</span><span aria-hidden="true">↻</span></button>
+              </div>
+            </div>
+            <div class="experiment-caption">
+              <h3>The pixels</h3>
+              <p>Back to the screen, in a single ink.</p>
+              <a class="stage-source" href="#top">From this site</a>
+            </div>
+          </article>
+        </div>
+
+        <p class="journey-note">Runs in your browser with the real pieces: the Hive 65 frame layout I reverse engineered, MurmurHash3 over 150 virtual nodes per shard, and the <code>/suggest</code> response shape. The search index is a small sample.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const input = document.querySelector('#query');
+  const stages = [...document.querySelectorAll('.stage')];
+  const flowSteps = [...document.querySelectorAll('.journey-flow li')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const encoder = new TextEncoder();
+  const hex = (value, width = 2) => value.toString(16).toUpperCase().padStart(width, '0');
+  const escapeHtml = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const rgbOf = color => {
+    const probe = document.createElement('canvas').getContext('2d');
+    probe.fillStyle = color;
+    const [r, g, b] = probe.fillStyle.match(/[a-f\d]{2}/gi).map(v => parseInt(v, 16));
+    return [r, g, b];
+  };
+
+  // Hive 65 layout from profiles/hive65.json: [name, width, label, col]. slot = col * 6 + row + 1.
+  const LAYOUT = [
+    [['esc', 1, 'Esc', 0], ...'1234567890'.split('').map((k, i) => [k, 1, k, i + 1]), ['minus', 1, '-', 11], ['equal', 1, '=', 12], ['backspace', 2, '⌫', 13], ['home', 1, '', 15, 'knob']],
+    [['tab', 1.5, 'Tab', 0], ...'qwertyuiop'.split('').map((k, i) => [k, 1, k, i + 1]), ['lbracket', 1, '[', 11], ['rbracket', 1, ']', 12], ['backslash', 1.5, '\\', 13], ['del', 1, 'Del', 15]],
+    [['capslock', 1.75, 'Caps', 0], ...'asdfghjkl'.split('').map((k, i) => [k, 1, k, i + 1]), ['semicolon', 1, ';', 10], ['quote', 1, "'", 11], ['enter', 2.25, 'Enter', 13], ['pgup', 1, 'PgUp', 15]],
+    [['lshift', 2.25, 'Shift', 0], ...'zxcvbnm'.split('').map((k, i) => [k, 1, k, i + 1]), ['comma', 1, ',', 8], ['period', 1, '.', 9], ['slash', 1, '/', 10], ['rshift', 1.75, 'Shift', 13], ['up', 1, '↑', 14], ['pgdn', 1, 'PgDn', 15]],
+    [['lctrl', 1.25, 'Ctrl', 0], ['lwin', 1.25, 'Win', 1], ['lalt', 1.25, 'Alt', 2], ['space', 6.25, '', 5], ['ralt', 1, 'Alt', 8], ['fn', 1, 'Fn', 9], ['rctrl', 1, 'Ctrl', 10], ['left', 1, '←', 13], ['down', 1, '↓', 14], ['right', 1, '→', 15]]
+  ];
+  const USAGE = { enter: 0x28, esc: 0x29, backspace: 0x2a, tab: 0x2b, space: 0x2c, minus: 0x2d, equal: 0x2e, lbracket: 0x2f, rbracket: 0x30, backslash: 0x31, semicolon: 0x33, quote: 0x34, comma: 0x36, period: 0x37, slash: 0x38, capslock: 0x39, home: 0x4a, pgup: 0x4b, del: 0x4c, pgdn: 0x4e, right: 0x4f, left: 0x50, down: 0x51, up: 0x52 };
+  'abcdefghijklmnopqrstuvwxyz'.split('').forEach((k, i) => { USAGE[k] = 0x04 + i; });
+  '1234567890'.split('').forEach((k, i) => { USAGE[k] = 0x1e + i; });
+  const MODIFIER_BITS = { lctrl: 0x01, lshift: 0x02, lalt: 0x04, lwin: 0x08, rctrl: 0x10, rshift: 0x20, ralt: 0x40 };
+  const CHAR_OF = { space: ' ', minus: '-', equal: '=', lbracket: '[', rbracket: ']', backslash: '\\', semicolon: ';', quote: "'", comma: ',', period: '.', slash: '/' };
+  const KEY_OF_CHAR = Object.fromEntries(Object.entries(CHAR_OF).map(([name, char]) => [char, name]));
+  const CODE_TO_KEY = { Space: 'space', Minus: 'minus', Equal: 'equal', BracketLeft: 'lbracket', BracketRight: 'rbracket', Backslash: 'backslash', Semicolon: 'semicolon', Quote: 'quote', Comma: 'comma', Period: 'period', Slash: 'slash', Backspace: 'backspace', Enter: 'enter', NumpadEnter: 'enter', Escape: 'esc', Tab: 'tab', CapsLock: 'capslock', ShiftLeft: 'lshift', ShiftRight: 'rshift', ControlLeft: 'lctrl', ControlRight: 'rctrl', AltLeft: 'lalt', AltRight: 'ralt', MetaLeft: 'lwin', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Delete: 'del', PageUp: 'pgup', PageDown: 'pgdn', Home: 'home' };
+  const keyFromCode = code => CODE_TO_KEY[code] ?? (code.match(/^Key([A-Z])$/)?.[1].toLowerCase()) ?? (code.match(/^Digit(\d)$/)?.[1]);
+
+  const keyEls = new Map();
+  const keyInfo = new Map();
+  const kbd = document.querySelector('#kbd');
+  LAYOUT.forEach((row, rowIndex) => {
+    let x = 0;
+    row.forEach(([name, width, label, col, shape]) => {
+      if (name === 'del' || name === 'pgup' || name === 'home') x = 15;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `key${shape ? ` ${shape}` : ''}`;
+      el.textContent = label;
+      el.setAttribute('aria-label', name);
+      el.style.left = `calc(${x / 16 * 100}% + 1px)`;
+      el.style.top = `calc(${rowIndex / 5 * 100}% + 1px)`;
+      el.style.width = `calc(${width / 16 * 100}% - 3px)`;
+      el.style.height = `calc(20% - 4px)`;
+      kbd.append(el);
+      keyEls.set(name, el);
+      keyInfo.set(name, { row: rowIndex, col, led: shape !== 'knob' });
+      x += width;
+    });
+  });
+
+  const hidEl = document.querySelector('#hid');
+  function renderHidIdle() {
+    hidEl.innerHTML = 'IN  if0  <b>waiting for a key</b>\nOUT if1  SET_FEATURE report 6\n         <b>06 08 00 00 01 00 7A 01</b> …';
+  }
+  function press(name, modifiers = 0) {
+    const el = keyEls.get(name);
+    const info = keyInfo.get(name);
+    if (!el || !info) return;
+    el.classList.add('lit', 'down');
+    setTimeout(() => el.classList.remove('down'), 110);
+    clearTimeout(el.litTimer);
+    el.litTimer = setTimeout(() => el.classList.remove('lit'), 60);
+
+    const modifierByte = modifiers | (MODIFIER_BITS[name] ?? 0);
+    const usage = USAGE[name] ?? 0;
+    const report = [modifierByte, 0, usage, 0, 0, 0, 0, 0].map(v => hex(v)).join(' ');
+    const lines = [`IN  if0  <b>${report}</b>`];
+    if (info.led) {
+      const slot = info.col * 6 + info.row + 1;
+      const offset = 8 + slot * 3;
+      const rgb = rgbOf(cssVar('--accent')).map(v => hex(v)).join(' ');
+      lines.push('OUT if1  SET_FEATURE report 6', '         <b>06 08 00 00 01 00 7A 01</b> …', `         slot ${slot} · byte ${offset} → <em>${rgb}</em>`);
+    } else {
+      lines.push('OUT if1  knob, no LED', '', '');
+    }
+    hidEl.innerHTML = lines.join('\n');
+    pulse(0);
+  }
+
+  function pulse(index) {
+    const stage = stages[index];
+    const step = flowSteps[index];
+    [stage, step].forEach(el => {
+      el.classList.add('hot');
+      clearTimeout(el.hotTimer);
+      el.hotTimer = setTimeout(() => el.classList.remove('hot'), 260);
+    });
+  }
+
+  // Sample index: [query, all-time count].
+  const INDEX = [
+    ['kreo hive 65', 940], ['kreo hive 65 rgb linux', 610], ['kreo keyboard', 380], ['keyboard rgb linux', 520], ['keep-alive', 210], ['kernel', 290],
+    ['linux', 990], ['linux hidraw', 330], ['linux udev rules', 270], ['latency p99', 240], ['load balancer', 410], ['learnpath', 360],
+    ['hash ring', 450], ['hid report descriptor', 300], ['http/1.1', 520], ['http keep-alive', 200], ['hive 65', 180], ['hello', 150],
+    ['consistent hashing', 640], ['cache miss', 350], ['coffee', 220], ['controller', 170],
+    ['redis', 700], ['redis shard', 310], ['reverse engineering', 430], ['rgb', 260],
+    ['postgres', 680], ['pipewire', 190], ['prefix tree', 280], ['pushkar desai', 820], ['playwright', 230],
+    ['dither', 400], ['dithering bayer', 210], ['design', 560], ['docker', 470],
+    ['tcp sockets', 500], ['thread pool', 330], ['typeahead', 610], ['traffic openenv', 160],
+    ['murmurhash3', 360], ['mastery model', 140], ['mern stack', 300],
+    ['usbmon', 250], ['udev', 180], ['webgl2', 340], ['wave field', 150], ['wispr', 260],
+    ['sharding', 390], ['spring boot', 420], ['sockets', 230], ['bengaluru', 300], ['backend', 650],
+    ['agent evaluation', 200], ['atkinson dithering', 120], ['floyd steinberg', 180], ['fnv-1a', 140],
+    ['github', 480], ['java', 510], ['json', 270], ['next.js', 450], ['node.js', 430], ['open source', 520],
+    ['esp32 fall detection', 150], ['vercel', 380], ['virtual nodes', 220], ['zero dependencies', 110], ['ink', 90], ['quiet details', 80]
+  ];
+  const suggest = prefix => INDEX.filter(([q]) => q.startsWith(prefix)).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([q]) => q);
+
+  function murmur3(text, seed = 0) {
+    const bytes = encoder.encode(text);
+    const length = bytes.length;
+    let h = seed >>> 0;
+    let i = 0;
+    for (; i + 4 <= length; i += 4) {
+      let k = bytes[i] | bytes[i + 1] << 8 | bytes[i + 2] << 16 | bytes[i + 3] << 24;
+      k = Math.imul(k, 0xcc9e2d51); k = k << 15 | k >>> 17; k = Math.imul(k, 0x1b873593);
+      h ^= k; h = h << 13 | h >>> 19; h = (Math.imul(h, 5) + 0xe6546b64) | 0;
+    }
+    let k = 0;
+    switch (length & 3) {
+      case 3: k ^= bytes[i + 2] << 16;
+      case 2: k ^= bytes[i + 1] << 8;
+      case 1: k ^= bytes[i]; k = Math.imul(k, 0xcc9e2d51); k = k << 15 | k >>> 17; k = Math.imul(k, 0x1b873593); h ^= k;
+    }
+    h ^= length;
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function fnv1a(text) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+    }
+    return h >>> 0;
+  }
+  const HASHES = { murmur: { name: 'murmur3', fn: murmur3 }, fnv: { name: 'fnv1a', fn: fnv1a } };
+  const SHARDS = ['1', '2', '3'];
+  const VIRTUAL_NODES = 150;
+  function buildRing(fn) {
+    const entries = [];
+    SHARDS.forEach(shard => { for (let v = 0; v < VIRTUAL_NODES; v++) entries.push({ hash: fn(`${shard}#${v}`), shard, label: `${shard}#${v}` }); });
+    entries.sort((a, b) => a.hash - b.hash);
+    const owned = { 1: 0, 2: 0, 3: 0 };
+    entries.forEach((entry, i) => {
+      const previous = entries[(i - 1 + entries.length) % entries.length].hash;
+      owned[entry.shard] += (entry.hash - previous + 2 ** 32) % 2 ** 32;
+    });
+    const shares = SHARDS.map(s => owned[s] / 2 ** 32 * 100);
+    const route = key => {
+      const h = fn(key);
+      let lo = 0, hi = entries.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >>> 1; if (entries[mid].hash < h) lo = mid + 1; else hi = mid; }
+      return { hash: h, entry: entries[lo].hash >= h ? entries[lo] : entries[0] };
+    };
+    return { entries, shares, route };
+  }
+  const rings = { murmur: buildRing(murmur3), fnv: buildRing(fnv1a) };
+  let hashName = 'murmur';
+  const warmed = new Set();
+
+  const ringEl = document.querySelector('#ring');
+  const CX = 80, CY = 80, R = 60;
+  const angleOf = h => h / 2 ** 32 * Math.PI * 2 - Math.PI / 2;
+  const point = (angle, radius) => `${(CX + Math.cos(angle) * radius).toFixed(2)} ${(CY + Math.sin(angle) * radius).toFixed(2)}`;
+  function drawRing(routed) {
+    const ring = rings[hashName];
+    const paths = { 1: '', 2: '', 3: '' };
+    ring.entries.forEach(({ hash, shard }) => {
+      const a = angleOf(hash);
+      paths[shard] += `M${point(a, R - 4)}L${point(a, R + 4)}`;
+    });
+    let overlay = '';
+    let center = '<text x="80" y="86">·</text>';
+    if (routed) {
+      const keyAngle = angleOf(routed.hash);
+      const ownerAngle = angleOf(routed.entry.hash);
+      overlay = `<path class="probe" d="M${point(keyAngle, 20)}L${point(keyAngle, R - 6)}"/>`
+        + `<path class="owner s${routed.entry.shard}" d="M${point(ownerAngle, R - 7)}L${point(ownerAngle, R + 12)}"/>`
+        + `<circle class="marker" cx="${point(keyAngle, R + 9).split(' ')[0]}" cy="${point(keyAngle, R + 9).split(' ')[1]}" r="2.6"/>`;
+      center = `<text x="80" y="84">${routed.entry.shard}</text><text class="ring-sub" x="80" y="97">shard</text>`;
+    }
+    ringEl.innerHTML = SHARDS.map(s => `<path class="s${s}" d="${paths[s]}"/>`).join('') + overlay + center;
+  }
+  function drawShares() {
+    document.querySelector('#shares').innerHTML = rings[hashName].shares.map((share, i) =>
+      `<div class="share" style="--bar: var(--shard-${i + 1})"><span>#${i + 1}</span><i style="width:${(share / 50 * 100).toFixed(1)}%"></i><span>${share.toFixed(1)}%</span></div>`).join('');
+  }
+  const readoutEl = document.querySelector('#shard-readout');
+  function renderShard(state) {
+    if (!state.query) {
+      drawRing(null);
+      readoutEl.innerHTML = `<b>No prefix yet</b>\n3 shards × ${VIRTUAL_NODES} virtual nodes`.replace(/\n/g, '<br>');
+      return;
+    }
+    drawRing(state.routed);
+    const { hash, entry } = state.routed;
+    const hashLine = `${HASHES[hashName].name}("${escapeHtml(state.query)}")<br>= <b>0x${hex(hash, 8)}</b>`;
+    const vnodeLine = `→ vnode <b>${entry.label}</b>`;
+    const cacheLine = state.kind === 'search'
+      ? `<em>node ${entry.shard} · buffered</em><br>batched write, 202 now`
+      : state.source === 'cache'
+        ? `<em>redis-${entry.shard} · hit</em><br>top 5 from cache`
+        : `<em>redis-${entry.shard} · miss</em><br>postgres → rewarm`;
+    readoutEl.innerHTML = [hashLine, vnodeLine, cacheLine].join('<br>');
+  }
+  document.querySelectorAll('.hash-switch button').forEach(button => button.addEventListener('click', () => {
+    hashName = button.dataset.hash;
+    document.querySelectorAll('.hash-switch button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    drawShares();
+    const state = currentState('suggest');
+    renderShard(state);
+    pulse(2);
+  }));
+
+  const wireEl = document.querySelector('#wire');
+  const wireSizeEl = document.querySelector('#wire-size');
+  const nl = '<span class="nl">\\r\\n</span>\n';
+  function frame(startLine, headers, body) {
+    const head = [startLine, ...headers].map(line => `${line}${nl}`).join('') + nl;
+    const raw = [startLine, ...headers].join('\r\n') + '\r\n\r\n' + (body ?? '');
+    return { html: head + (body ? escapeHtml(body) : ''), bytes: encoder.encode(raw).length };
+  }
+  function renderWire(state) {
+    if (!state.query) {
+      wireEl.innerHTML = '<span class="idle">GET /suggest?q= HTTP/1.1\n\nwaiting for a request…</span>';
+      wireSizeEl.textContent = '→ 0 B · ← 0 B';
+      return;
+    }
+    let request, response;
+    if (state.kind === 'search') {
+      const body = JSON.stringify({ query: state.query });
+      request = frame('POST /search HTTP/1.1', ['Host: localhost:8080', 'Content-Type: application/json', `Content-Length: ${encoder.encode(body).length}`], body);
+      const responseBody = JSON.stringify({ message: 'Searched' });
+      response = frame('HTTP/1.1 202 Accepted', ['Content-Type: application/json', `Content-Length: ${encoder.encode(responseBody).length}`], responseBody);
+    } else {
+      const encoded = encodeURIComponent(state.query);
+      request = frame(`GET /suggest?q=${encoded}&amp;limit=5 HTTP/1.1`, ['Host: localhost:8080'], '');
+      request.bytes = encoder.encode(`GET /suggest?q=${encoded}&limit=5 HTTP/1.1\r\nHost: localhost:8080\r\n\r\n`).length;
+      request.html = request.html.replace(`q=${encoded}`, `q=<mark>${escapeHtml(encoded)}</mark>`);
+      const responseBody = JSON.stringify({ shard: state.routed.entry.shard, prefix: state.query, rank: 'basic', source: state.source, suggestions: state.suggestions });
+      const length = encoder.encode(responseBody).length;
+      response = frame('HTTP/1.1 200 OK', ['Content-Type: application/json', `Content-Length: ${length}`], responseBody);
+      response.html = response.html.replace(`Content-Length: ${length}`, `Content-Length: <mark>${length}</mark>`);
+    }
+    wireEl.innerHTML = `${request.html}<span class="gap"></span>${response.html}`;
+    wireSizeEl.textContent = `→ ${request.bytes} B · ← ${response.bytes} B`;
+  }
+
+  const canvas = document.querySelector('#pixels');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const source = document.createElement('canvas');
+  source.width = W; source.height = H;
+  const sctx = source.getContext('2d', { willReadFrequently: true });
+  const BAYER = (() => {
+    let m = [[0]];
+    while (m.length < 8) {
+      const n = m.length;
+      m = Array.from({ length: n * 2 }, (_, y) => Array.from({ length: n * 2 }, (_, x) => 4 * m[y % n][x % n] + [[0, 2], [3, 1]][y >= n ? 1 : 0][x >= n ? 1 : 0]));
+    }
+    return m;
+  })();
+  const DITHERS = [
+    { name: 'Bayer 8×8', run: values => values.map((v, i) => v > (BAYER[Math.floor(i / W) % 8][i % W % 8] + .5) / 64) },
+    { name: 'Floyd–Steinberg', run: values => diffuse(values, [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]]) },
+    { name: 'Atkinson', run: values => diffuse(values, [[1, 0, 1 / 8], [2, 0, 1 / 8], [-1, 1, 1 / 8], [0, 1, 1 / 8], [1, 1, 1 / 8], [0, 2, 1 / 8]]) }
+  ];
+  function diffuse(values, kernel) {
+    const buffer = Float32Array.from(values);
+    const out = new Array(buffer.length);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const on = buffer[i] > .5;
+      out[i] = on;
+      const error = buffer[i] - (on ? 1 : 0);
+      for (const [dx, dy, weight] of kernel) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < W && ny < H) buffer[ny * W + nx] += error * weight;
+      }
+    }
+    return out;
+  }
+  let ditherIndex = 0;
+  function fitFont(text, style, size, maxWidth) {
+    for (let s = size; s > 10; s--) {
+      sctx.font = `${style} ${s}px ${style.includes('italic') ? 'Newsreader, Georgia, serif' : "'DM Sans', Arial, sans-serif"}`;
+      if (sctx.measureText(text).width <= maxWidth) return s;
+    }
+    return 10;
+  }
+  function renderPixels(state) {
+    sctx.fillStyle = '#000';
+    sctx.fillRect(0, 0, W, H);
+    const glow = sctx.createRadialGradient(W * .5, H * .62, 4, W * .5, H * .62, W * .58);
+    glow.addColorStop(0, 'rgba(255,255,255,.2)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    sctx.fillStyle = glow;
+    sctx.fillRect(0, 0, W, H);
+
+    const query = state.query;
+    const top = state.kind === 'search' ? query : (state.suggestions[0] ?? query);
+    const headline = top || 'type something';
+    fitFont(headline, 'italic 400', 34, W - 28);
+    sctx.textBaseline = 'alphabetic';
+    const width = sctx.measureText(headline).width;
+    const x = (W - width) / 2;
+    const y = 58;
+    if (query && top.startsWith(query)) {
+      sctx.fillStyle = '#fff';
+      sctx.fillText(query, x, y);
+      sctx.fillStyle = 'rgba(255,255,255,.5)';
+      sctx.fillText(top.slice(query.length), x + sctx.measureText(query).width, y);
+    } else {
+      sctx.fillStyle = query ? '#fff' : 'rgba(255,255,255,.55)';
+      sctx.fillText(headline, x, y);
+    }
+    const rest = state.kind === 'search' ? ['searched · 202 accepted'] : query && !state.suggestions.length ? ['no matches in the sample'] : state.suggestions.slice(1, 4);
+    if (rest.length) {
+      const line = rest.join('  ·  ');
+      fitFont(line, '500', 11, W - 24);
+      sctx.fillStyle = '#fff';
+      sctx.fillText(line, (W - sctx.measureText(line).width) / 2, 86);
+    }
+
+    const pixels = sctx.getImageData(0, 0, W, H).data;
+    const values = new Array(W * H);
+    for (let i = 0; i < values.length; i++) values[i] = pixels[i * 4] / 255;
+    const bits = DITHERS[ditherIndex].run(values);
+    const [r, g, b] = rgbOf(cssVar('--accent'));
+    const out = ctx.createImageData(W, H);
+    bits.forEach((on, i) => { if (on) { out.data[i * 4] = r; out.data[i * 4 + 1] = g; out.data[i * 4 + 2] = b; out.data[i * 4 + 3] = 255; } });
+    ctx.putImageData(out, 0, 0);
+  }
+  document.querySelector('#pixel-switch').addEventListener('click', () => {
+    ditherIndex = (ditherIndex + 1) % DITHERS.length;
+    document.querySelector('#pixel-label').textContent = `0${ditherIndex + 1} / 03 · ${DITHERS[ditherIndex].name}`;
+    renderPixels(currentState(lastKind));
+    pulse(3);
+  });
+
+  const normalize = text => text.trim().toLowerCase();
+  let lastKind = 'suggest';
+  function currentState(kind) {
+    const query = normalize(input.value);
+    if (!query) return { query, kind, suggestions: [] };
+    const routed = rings[hashName].route(query);
+    const cacheKey = `${hashName}:${routed.entry.shard}:${query}`;
+    return { query, kind, routed, cacheKey, suggestions: kind === 'search' ? [] : suggest(query), source: warmed.has(cacheKey) ? 'cache' : 'db' };
+  }
+  function run(kind = 'suggest') {
+    lastKind = kind;
+    const state = currentState(kind);
+    if (state.cacheKey && kind === 'suggest') warmed.add(state.cacheKey);
+    const step = reducedMotion ? 0 : 90;
+    setTimeout(() => { renderWire(state); pulse(1); }, step);
+    setTimeout(() => { renderShard(state); pulse(2); }, step * 2);
+    setTimeout(() => { renderPixels(state); pulse(3); }, step * 3);
+  }
+
+  function virtualKey(name) {
+    press(name);
+    if (name === 'enter') return run('search');
+    if (name === 'esc') input.value = '';
+    else if (name === 'backspace') input.value = input.value.slice(0, -1);
+    else {
+      const char = CHAR_OF[name] ?? (name.length === 1 ? name : '');
+      if (!char || input.value.length >= 24) return;
+      input.value += char;
+    }
+    run('suggest');
+  }
+  kbd.addEventListener('pointerdown', event => {
+    const key = event.target.closest('.key');
+    if (!key) return;
+    event.preventDefault();
+    stopDemo();
+    virtualKey(key.getAttribute('aria-label'));
+  });
+  kbd.addEventListener('keydown', event => {
+    if (event.target.closest('.key') && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      stopDemo();
+      virtualKey(event.target.getAttribute('aria-label'));
+    }
+  });
+
+  let lastPhysicalPress = 0;
+  input.addEventListener('keydown', event => {
+    stopDemo();
+    const name = keyFromCode(event.code);
+    const modifiers = (event.ctrlKey ? 1 : 0) | (event.shiftKey ? 2 : 0) | (event.altKey ? 4 : 0) | (event.metaKey ? 8 : 0);
+    if (name) { press(name, modifiers); lastPhysicalPress = performance.now(); }
+    if (event.key === 'Enter') { event.preventDefault(); run('search'); }
+    if (event.key === 'Escape') { input.value = ''; run('suggest'); }
+  });
+  input.addEventListener('input', event => {
+    stopDemo();
+    if (performance.now() - lastPhysicalPress > 60) {
+      const char = event.data?.slice(-1)?.toLowerCase();
+      const name = event.inputType === 'deleteContentBackward' ? 'backspace' : char && (KEY_OF_CHAR[char] ?? (USAGE[char] ? char : null));
+      if (name) press(name);
+    }
+    run('suggest');
+  });
+
+  let demoActive = !reducedMotion;
+  let demoTimer;
+  const DEMO = ['kreo', 'hash', 'linux', 'tcp'];
+  function stopDemo() {
+    if (!demoActive) return;
+    demoActive = false;
+    clearTimeout(demoTimer);
+  }
+  function playDemo(wordIndex = 0) {
+    if (!demoActive) return;
+    const word = DEMO[wordIndex % DEMO.length];
+    const steps = [...word].map(char => ({ name: KEY_OF_CHAR[char] ?? char, wait: 340 }));
+    steps[steps.length - 1].wait = 2400;
+    [...word].forEach((_, i) => steps.push({ name: 'backspace', wait: i === word.length - 1 ? 700 : 110 }));
+    const next = i => {
+      if (!demoActive) return;
+      if (i >= steps.length) return playDemo(wordIndex + 1);
+      virtualKey(steps[i].name);
+      demoTimer = setTimeout(() => next(i + 1), steps[i].wait);
+    };
+    next(0);
+  }
+
+  const themeButton = document.querySelector('#theme');
+  themeButton.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeButton.textContent = dark ? 'Light mode' : 'Dark mode';
+    renderPixels(currentState(lastKind));
+  });
+
+  renderHidIdle();
+  drawShares();
+  const initial = currentState('suggest');
+  renderWire(initial);
+  renderShard(initial);
+  document.fonts.load('italic 34px Newsreader').finally(() => renderPixels(currentState(lastKind)));
+
+  if (demoActive) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        demoTimer = setTimeout(() => playDemo(), 600);
+      }
+    }, { threshold: .4 });
+    observer.observe(document.querySelector('.journey-grid'));
+  }
+})();
+</script>
+</body>
+</html>

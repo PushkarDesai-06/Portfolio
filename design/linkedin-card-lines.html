@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1584">
+  <title>LinkedIn banner, lines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&amp;family=Newsreader:opsz@6..72&amp;display=block">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="linkedin-banner.css">
+  <style>
+    .banner {
+      background:
+        radial-gradient(ellipse 34% 95% at 76% 100%, var(--art-glow), transparent 78%),
+        var(--art-paper);
+    }
+    .guides { position: absolute; inset: 0; z-index: -1; color: var(--accent); }
+    .guides .line { stroke: currentColor; stroke-width: 1; opacity: .28; }
+    .guides .faint { opacity: .16; }
+    .guides .dash { stroke-dasharray: 4 6; }
+    .guides .mark { stroke: currentColor; stroke-width: 1.25; opacity: .7; }
+    .guides .tick { stroke: currentColor; stroke-width: 1; opacity: .35; }
+    .guides text { fill: currentColor; opacity: .6; font: 500 11px/1 var(--sans); letter-spacing: .08em; }
+    .copy { position: absolute; left: 440px; top: 124px; display: grid; gap: 14px; }
+    .copy .url { margin-top: 6px; }
+    .dots { left: 1010px; top: 40px; width: 480px; height: 320px; opacity: .55; mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 10%, transparent 75%); }
+    .keyboard { left: 1036px; top: 98px; width: 420px; rotate: -7deg; }
+    .coffee { left: 1384px; top: 236px; width: 124px; rotate: -6deg; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <svg class="guides" viewBox="0 0 1584 396" aria-hidden="true">
+      <g class="line faint">
+        <path d="M0 40.5H1584M0 356.5H1584"/>
+        <path d="M400.5 0V396M1544.5 0V396"/>
+      </g>
+      <g class="line">
+        <path d="M0 162.5H1000"/>
+        <path d="M0 219.5H1000"/>
+        <path d="M440.5 0V396"/>
+        <path class="dash" d="M960 304 1584 228"/>
+      </g>
+      <circle class="line dash" cx="1272" cy="212" r="168" fill="none"/>
+      <circle class="line faint" cx="1272" cy="212" r="118" fill="none"/>
+      <path class="line faint" d="M1272 20V396M1060 212H1584"/>
+      <g class="tick">
+        <path d="M420 40v8M460 40v6M500 40v6M540 40v6M580 40v8M620 40v6M660 40v6M700 40v6M740 40v8M780 40v6M820 40v6M860 40v6M900 40v8"/>
+        <path d="M1544 80h-6M1544 120h-6M1544 160h-8M1544 200h-6M1544 240h-6M1544 280h-8M1544 320h-6"/>
+      </g>
+      <g class="mark">
+        <path d="M434 162.5h13M440.5 156v13"/>
+        <path d="M434 219.5h13M440.5 213v13"/>
+        <path d="M1265 212h14M1272 205v14"/>
+        <path d="M394 40.5h13M400.5 34v13"/>
+        <path d="M1538 356.5h13M1544.5 350v13"/>
+      </g>
+      <text x="428" y="156" text-anchor="end">CAP</text>
+      <text x="428" y="213" text-anchor="end">BASELINE</text>
+      <text x="1298" y="34">R 168</text>
+    </svg>
+    <header class="copy">
+      <p class="focus">Backend · Linux · Web · Design</p>
+      <div class="name-line">
+        <h1>Pushkar Desai</h1>
+        <img src="../assets/stickers/cat-smirk-purple.webp" alt="">
+      </div>
+      <p class="url">pushkardesai.com</p>
+    </header>
+    <span class="dots"></span>
+    <img class="sticker-img keyboard" src="../assets/stickers/keyboard-purple.webp" alt="">
+    <img class="sticker-img coffee" src="../assets/stickers/coffee-purple.webp" alt="">
+  </div>
+</body>
+</html>

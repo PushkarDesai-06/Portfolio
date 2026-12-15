@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dither Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#08090b;--surface:#0d0e11;--raised:#141519;--hover:#17191e;--ink:#ececef;--muted:#a0a1ac;--quiet:#858792;--border:#2a2c34;--soft-border:#202229;--accent:#bcaadd;--accent-soft:#251d35;--art-paper:#1a1425;--dither-ink:#1a1425;--dither-paper:#bcaadd;--sans:'DM Sans',Arial,sans-serif;--serif:'Newsreader',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--gutter:32px}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f7f5;--surface:#f0f0ee;--raised:#fff;--hover:#e9eaf0;--ink:#27282d;--muted:#62646d;--quiet:#6d6f79;--border:#cfd0d5;--soft-border:#dedfe3;--accent:#795997;--accent-soft:#eee8f5;--art-paper:#f0e8f9;--dither-ink:#5b3f78;--dither-paper:#f0e8f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+h2,h3,p{margin:0}
+button:focus-visible,input:focus-visible+span,.studio-option:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+
+.page{max-width:64rem;margin:0 auto;padding:48px 24px 96px}
+.preview-bar{display:flex;justify-content:space-between;align-items:center;padding:0 var(--gutter) 40px;font-size:.8125rem;color:var(--quiet)}
+.preview-bar button{padding:.4rem .75rem;border:1px solid var(--soft-border);background:var(--surface);border-radius:7px;color:var(--muted)}
+.preview-bar button:hover{background:var(--hover);color:var(--ink)}
+.section-heading{padding:0 var(--gutter) .45rem}
+.section-heading h2{font-size:18px;font-weight:550;letter-spacing:-.04em;line-height:1.4}
+.section-copy{padding:0 var(--gutter) 1.15rem;color:var(--muted)}
+
+.studio{margin-inline:var(--gutter);border-bottom:1px solid var(--soft-border)}
+.studio-stage{--split:50%;position:relative;overflow:hidden;aspect-ratio:2/1;background:var(--dither-paper);user-select:none;transition:background .3s}
+.studio-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.studio-dither{image-rendering:pixelated;clip-path:inset(0 0 0 var(--split))}
+.studio-compare{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.studio-split{position:absolute;top:0;bottom:0;left:var(--split);width:2px;translate:-50% 0;background:var(--dither-paper);box-shadow:0 0 0 1px #0002;pointer-events:none}
+.studio-split::after{content:'';position:absolute;top:50%;left:50%;width:34px;height:34px;translate:-50% -50%;border-radius:50%;background:var(--dither-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23795997' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 2px 10px #0003,0 0 0 1px #0001;transition:scale .2s cubic-bezier(.2,.8,.2,1)}
+.studio-compare:active~.studio-split::after{scale:.92}
+.studio-compare:focus-visible~.studio-split::after{outline:2px solid var(--accent);outline-offset:3px}
+.studio-tag{position:absolute;top:12px;padding:.15rem .55rem;border-radius:99px;font-size:.75rem;background:color-mix(in srgb,var(--dither-ink) 78%,transparent);color:var(--dither-paper);pointer-events:none;backdrop-filter:blur(6px);transition:opacity .2s}
+.studio-tag-photo{left:12px}
+.studio-tag-dots{right:12px}
+.studio-drop{position:absolute;inset:12px;display:grid;place-items:center;border:1.5px dashed var(--dither-paper);border-radius:6px;background:color-mix(in srgb,var(--dither-ink) 70%,transparent);color:var(--dither-paper);font:400 1.6rem var(--serif);font-style:italic;opacity:0;pointer-events:none;transition:opacity .18s}
+.studio-stage.is-dragging .studio-drop{opacity:1}
+
+.studio-controls{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:1.25rem 2.25rem;padding:1.1rem 0 1.4rem}
+.studio-caption h3,.studio-heading{font:400 1.55rem/1.14 var(--serif);font-variation-settings:'opsz' 24;letter-spacing:-.02em}
+.studio-caption p{margin-top:.3rem;color:var(--muted);font-size:.875rem;max-width:34ch}
+.studio-label{display:block;margin-bottom:.45rem;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+
+.studio-sources{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
+.chip{padding:.35rem .7rem;border:1px solid var(--soft-border);border-radius:99px;background:var(--surface);color:var(--muted);font-size:.8125rem;transition:background .16s,color .16s,border-color .16s}
+.chip:hover{background:var(--hover);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.studio-actions{display:flex;align-items:center;gap:.75rem;margin-top:.9rem;flex-wrap:wrap}
+.press{display:inline-flex;align-items:center;gap:.45rem;min-height:2.5rem;padding:.5rem .85rem;background:var(--raised);border:1px solid var(--border);border-radius:7px;box-shadow:0 3px 0 var(--border);font-size:.875rem;transition:transform .14s,box-shadow .14s,border-color .14s}
+.press svg{width:15px;height:15px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.press:hover{border-color:var(--quiet)}
+.press:active{transform:translateY(3px);box-shadow:0 0 0 var(--border)}
+.studio-status{min-height:1.3rem;margin-top:.7rem;font:.75rem/1.5 var(--mono);color:var(--quiet);font-variant-numeric:tabular-nums}
+
+.studio-algorithms{display:grid;gap:.3rem;margin:0;padding:0;border:0}
+.studio-option{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.6rem;padding:.5rem .65rem;border:1px solid transparent;border-radius:8px;cursor:pointer;transition:background .16s,border-color .16s}
+.studio-option:hover{background:var(--surface)}
+.studio-option:has(input:checked){background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.studio-option input{position:absolute;opacity:0;pointer-events:none}
+.studio-option strong{font-weight:550;font-size:.9375rem}
+.studio-option:has(input:checked) strong{color:var(--accent)}
+.studio-option small{grid-column:2;color:var(--muted);font-size:.8125rem;line-height:1.35}
+.studio-option i{grid-row:span 2;align-self:center;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--border);transition:background .16s,border-color .16s}
+.studio-option:has(input:checked) i{background:var(--accent);border-color:var(--accent)}
+
+.studio-sliders{display:grid;gap:.85rem;align-content:start}
+.slider-row{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:.3rem}
+.slider-row span{font-size:.875rem;color:var(--muted)}
+.slider-row output{font:.75rem var(--mono);color:var(--quiet);font-variant-numeric:tabular-nums}
+.slider-row input{grid-column:1/-1;width:100%;margin:0;height:1.4rem;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.slider-row input::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--fill,50%) 100% no-repeat,var(--border)}
+.slider-row input::-moz-range-track{height:3px;border-radius:3px;background:var(--border)}
+.slider-row input::-moz-range-progress{height:3px;border-radius:3px;background:var(--accent)}
+.slider-row input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--raised);border:1.5px solid var(--accent);box-shadow:0 1px 3px #0003;transition:scale .15s}
+.slider-row input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--raised);border:1.5px solid var(--accent);box-shadow:0 1px 3px #0003}
+.slider-row input:active::-webkit-slider-thumb{scale:1.15}
+.slider-row input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media(max-width:860px){.studio-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.studio-caption{grid-column:1/-1}}
+@media(max-width:560px){:root{--gutter:0px}.page{padding:28px 16px 64px}.section-heading,.section-copy,.preview-bar{padding-inline:4px}.studio-controls{grid-template-columns:minmax(0,1fr)}.studio-tag{top:8px;font-size:.6875rem}.studio-tag-photo{left:8px}.studio-tag-dots{right:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="preview-bar"><span>Standalone preview · Small details</span><button type="button" id="theme-toggle">Dark mode</button></div>
+
+  <section class="section" id="playground" aria-labelledby="playground-title">
+    <div class="section-heading"><h2 id="playground-title">Small details</h2></div>
+    <p class="section-copy">Pick a photo, pick an algorithm, then drag across it to compare.</p>
+
+    <div class="studio">
+      <div class="studio-stage" id="studio-stage">
+        <canvas class="studio-photo" id="studio-photo" aria-hidden="true"></canvas>
+        <canvas class="studio-dither" id="studio-dither" role="img" aria-label="The dithered photo"></canvas>
+        <input class="studio-compare" id="studio-compare" type="range" min="0" max="100" value="50" aria-label="Compare the original photo with the dithered version">
+        <span class="studio-split" aria-hidden="true"></span>
+        <span class="studio-tag studio-tag-photo" aria-hidden="true">Photo</span>
+        <span class="studio-tag studio-tag-dots" aria-hidden="true">Dithered</span>
+        <div class="studio-drop" aria-hidden="true">Drop it here</div>
+      </div>
+
+      <div class="studio-controls">
+        <div class="studio-caption">
+          <h3>Between the dots</h3>
+          <p>Bring any photo and it gets redrawn in this site's single ink. It all runs in your browser, so nothing is uploaded.</p>
+          <div class="studio-sources" role="group" aria-label="Photo">
+            <button class="chip" type="button" data-sample="../assets/footer-alpine.webp" aria-pressed="true">Alpine</button>
+            <button class="chip" type="button" data-sample="../assets/footer-garden.webp" aria-pressed="false">Garden</button>
+            <button class="chip" type="button" id="studio-upload" aria-pressed="false">Your photo</button>
+            <input class="visually-hidden" id="studio-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+          </div>
+          <div class="studio-actions">
+            <button class="press" type="button" id="studio-download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Save PNG</button>
+          </div>
+          <p class="studio-status" id="studio-status" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="studio-algorithms">
+          <legend class="studio-label">Algorithm</legend>
+          <label class="studio-option"><input type="radio" name="algorithm" value="bayer"><i></i><strong>Bayer</strong><small>An 8 × 8 ordered threshold grid</small></label>
+          <label class="studio-option"><input type="radio" name="algorithm" value="floyd"><i></i><strong>Floyd–Steinberg</strong><small>Pushes each pixel's error onward</small></label>
+          <label class="studio-option"><input type="radio" name="algorithm" value="atkinson" checked><i></i><strong>Atkinson</strong><small>The early Macintosh look</small></label>
+        </fieldset>
+
+        <div class="studio-sliders">
+          <span class="studio-label">Adjust</span>
+          <label class="slider-row"><span>Dot size</span><output id="dot-output">2 px</output><input id="dot-size" type="range" min="1" max="8" step="1" value="2"></label>
+          <label class="slider-row"><span>Exposure</span><output id="exposure-output">0</output><input id="exposure" type="range" min="-40" max="40" step="1" value="0"></label>
+          <label class="slider-row"><span>Contrast</span><output id="contrast-output">+10</output><input id="contrast" type="range" min="-50" max="50" step="1" value="10"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const stage = document.querySelector('#studio-stage');
+  const photoCanvas = document.querySelector('#studio-photo');
+  const ditherCanvas = document.querySelector('#studio-dither');
+  const compare = document.querySelector('#studio-compare');
+  const status = document.querySelector('#studio-status');
+  const fileInput = document.querySelector('#studio-file');
+  const uploadButton = document.querySelector('#studio-upload');
+  const sampleButtons = [...document.querySelectorAll('[data-sample]')];
+  const sliders = {
+    dotSize: document.querySelector('#dot-size'),
+    exposure: document.querySelector('#exposure'),
+    contrast: document.querySelector('#contrast')
+  };
+  const outputs = {
+    dotSize: document.querySelector('#dot-output'),
+    exposure: document.querySelector('#exposure-output'),
+    contrast: document.querySelector('#contrast-output')
+  };
+  const algorithmNames = { bayer: 'Bayer', floyd: 'Floyd–Steinberg', atkinson: 'Atkinson' };
+  const maxSourceSide = 1800;
+  const minAspect = 0.8;
+  const maxAspect = 2.2;
+
+  const sampleCanvas = document.createElement('canvas');
+  const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
+  const photoContext = photoCanvas.getContext('2d');
+  const ditherContext = ditherCanvas.getContext('2d');
+
+  const state = { algorithm: 'atkinson', dotSize: 2, exposure: 0, contrast: 10, source: null, sourceLabel: 'Alpine', aspect: 2 };
+  let columns = 0;
+  let rows = 0;
+  let luminance = new Float32Array(0);
+  let bits = new Uint8Array(0);
+  let frame;
+  let renderFrame;
+  let lastStageWidth = 0;
+
+  const bayerThresholds = (() => {
+    let matrix = [[0]];
+    while (matrix.length < 8) {
+      const size = matrix.length;
+      const next = Array.from({ length: size * 2 }, () => new Array(size * 2));
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const value = matrix[y][x] * 4;
+          next[y][x] = value;
+          next[y][x + size] = value + 2;
+          next[y + size][x] = value + 3;
+          next[y + size][x + size] = value + 1;
+        }
+      }
+      matrix = next;
+    }
+    return Float32Array.from(matrix.flat(), value => (value + 0.5) / 64);
+  })();
+
+  const floydKernel = [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]];
+  const atkinsonKernel = [[1, 0, 1 / 8], [2, 0, 1 / 8], [-1, 1, 1 / 8], [0, 1, 1 / 8], [1, 1, 1 / 8], [0, 2, 1 / 8]];
+
+  const clampUnit = value => Math.min(1, Math.max(0, value));
+  const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  const packHex = hex => {
+    const [red, green, blue] = hex.trim().replace('#', '').match(/[a-f\d]{2}/gi).map(part => parseInt(part, 16));
+    return littleEndian
+      ? ((255 << 24) | (blue << 16) | (green << 8) | red) >>> 0
+      : ((red << 24) | (green << 16) | (blue << 8) | 255) >>> 0;
+  };
+
+  function coverCrop(source, aspect) {
+    const sourceAspect = source.width / source.height;
+    if (sourceAspect > aspect) {
+      const width = source.height * aspect;
+      return [(source.width - width) / 2, 0, width, source.height];
+    }
+    const height = source.width / aspect;
+    return [0, (source.height - height) / 2, source.width, height];
+  }
+
+  function samplePhoto() {
+    const stageWidth = stage.clientWidth;
+    columns = Math.max(24, Math.round(stageWidth / state.dotSize));
+    rows = Math.max(12, Math.round(columns / state.aspect));
+    const crop = coverCrop(state.source, state.aspect);
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    photoCanvas.width = Math.round(stageWidth * ratio);
+    photoCanvas.height = Math.round(stageWidth * ratio / state.aspect);
+    photoContext.imageSmoothingQuality = 'high';
+    photoContext.drawImage(state.source, ...crop, 0, 0, photoCanvas.width, photoCanvas.height);
+
+    sampleCanvas.width = columns;
+    sampleCanvas.height = rows;
+    sampleContext.imageSmoothingQuality = 'high';
+    sampleContext.drawImage(state.source, ...crop, 0, 0, columns, rows);
+    const { data } = sampleContext.getImageData(0, 0, columns, rows);
+
+    const count = columns * rows;
+    luminance = new Float32Array(count);
+    bits = new Uint8Array(count);
+    const histogram = new Uint32Array(256);
+    for (let index = 0; index < count; index++) {
+      const offset = index * 4;
+      const value = 0.2126 * data[offset] + 0.7152 * data[offset + 1] + 0.0722 * data[offset + 2];
+      luminance[index] = value / 255;
+      histogram[Math.round(value)]++;
+    }
+    const [low, high] = percentiles(histogram, count, 0.01, 0.99);
+    const range = Math.max(high - low, 1 / 255);
+    for (let index = 0; index < count; index++) luminance[index] = clampUnit((luminance[index] - low) / range);
+  }
+
+  function percentiles(histogram, count, lowShare, highShare) {
+    let seen = 0;
+    let low = 0;
+    let high = 1;
+    let lowFound = false;
+    for (let level = 0; level < 256; level++) {
+      seen += histogram[level];
+      if (!lowFound && seen >= count * lowShare) { low = level / 255; lowFound = true; }
+      if (seen >= count * highShare) { high = level / 255; break; }
+    }
+    return [low, high];
+  }
+
+  function adjustedTones() {
+    const contrast = 2 ** (state.contrast / 50);
+    const offset = 0.5 + state.exposure / 100 - 0.5 * contrast;
+    const tones = new Float32Array(luminance.length);
+    for (let index = 0; index < tones.length; index++) {
+      const value = luminance[index] * contrast + offset;
+      tones[index] = value < 0 ? 0 : value > 1 ? 1 : value;
+    }
+    return tones;
+  }
+
+  function ditherOrdered(tones) {
+    for (let y = 0; y < rows; y++) {
+      const thresholdRow = (y % 8) * 8;
+      for (let x = 0; x < columns; x++) {
+        const index = y * columns + x;
+        bits[index] = tones[index] > bayerThresholds[thresholdRow + (x % 8)] ? 1 : 0;
+      }
+    }
+  }
+
+  function ditherDiffused(tones, kernel, serpentine) {
+    const taps = kernel.length;
+    const offsetX = Int32Array.from(kernel, ([dx]) => dx);
+    const offsetY = Int32Array.from(kernel, ([, dy]) => dy);
+    const weights = Float32Array.from(kernel, ([, , weight]) => weight);
+    for (let y = 0; y < rows; y++) {
+      const direction = serpentine && y % 2 === 1 ? -1 : 1;
+      let x = direction === 1 ? 0 : columns - 1;
+      for (let step = 0; step < columns; step++, x += direction) {
+        const index = y * columns + x;
+        const value = tones[index];
+        const bit = value >= 0.5 ? 1 : 0;
+        bits[index] = bit;
+        const error = value - bit;
+        for (let tap = 0; tap < taps; tap++) {
+          const nx = x + offsetX[tap] * direction;
+          const ny = y + offsetY[tap];
+          if (nx >= 0 && nx < columns && ny < rows) tones[ny * columns + nx] += error * weights[tap];
+        }
+      }
+    }
+  }
+
+  function paint() {
+    const style = getComputedStyle(stage);
+    const ink = packHex(style.getPropertyValue('--dither-ink'));
+    const paper = packHex(style.getPropertyValue('--dither-paper'));
+    ditherCanvas.width = columns;
+    ditherCanvas.height = rows;
+    const image = ditherContext.createImageData(columns, rows);
+    const pixels = new Uint32Array(image.data.buffer);
+    let inkDots = 0;
+    for (let index = 0; index < bits.length; index++) {
+      if (bits[index]) pixels[index] = paper;
+      else { pixels[index] = ink; inkDots++; }
+    }
+    ditherContext.putImageData(image, 0, 0);
+    return inkDots;
+  }
+
+  function render() {
+    if (!state.source) return;
+    const started = performance.now();
+    const tones = adjustedTones();
+    if (state.algorithm === 'bayer') ditherOrdered(tones);
+    else if (state.algorithm === 'floyd') ditherDiffused(tones, floydKernel, true);
+    else ditherDiffused(tones, atkinsonKernel, false);
+    const inkDots = paint();
+    const elapsed = performance.now() - started;
+    status.textContent = `${columns} × ${rows} · ${inkDots.toLocaleString('en-US')} dots · ${elapsed.toFixed(1)} ms`;
+    ditherCanvas.setAttribute('aria-label', `${state.sourceLabel}, dithered with ${algorithmNames[state.algorithm]}`);
+  }
+
+  function resample() {
+    if (!state.source) return;
+    samplePhoto();
+    render();
+  }
+
+  function scheduleResample() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(resample);
+  }
+
+  function scheduleRender() {
+    cancelAnimationFrame(renderFrame);
+    renderFrame = requestAnimationFrame(render);
+  }
+
+  function downscale(image) {
+    const width = image.naturalWidth || image.width;
+    const height = image.naturalHeight || image.height;
+    const scale = Math.min(1, maxSourceSide / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext('2d');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  async function loadImage(url) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = url;
+    await image.decode();
+    return downscale(image);
+  }
+
+  function useSource(source, label, pressedButton) {
+    state.source = source;
+    state.sourceLabel = label;
+    state.aspect = Math.min(maxAspect, Math.max(minAspect, source.width / source.height));
+    stage.style.aspectRatio = String(state.aspect);
+    [...sampleButtons, uploadButton].forEach(button => button.setAttribute('aria-pressed', String(button === pressedButton)));
+    resample();
+  }
+
+  async function useSample(button) {
+    try {
+      useSource(await loadImage(button.dataset.sample), button.textContent, button);
+    } catch {
+      status.textContent = 'That sample would not load.';
+    }
+  }
+
+  async function useFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      status.textContent = 'That file did not look like an image.';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      useSource(await loadImage(url), 'Your photo', uploadButton);
+      status.textContent += ' · stays on your device';
+    } catch {
+      status.textContent = 'Your browser could not read that image. Try a JPEG or PNG.';
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function syncSliderFill(input) {
+    const share = (input.value - input.min) / (input.max - input.min);
+    input.style.setProperty('--fill', `${share * 100}%`);
+  }
+
+  const signed = value => (value > 0 ? `+${value}` : String(value));
+
+  sliders.dotSize.addEventListener('input', () => {
+    state.dotSize = Number(sliders.dotSize.value);
+    outputs.dotSize.textContent = `${state.dotSize} px`;
+    syncSliderFill(sliders.dotSize);
+    scheduleResample();
+  });
+  for (const key of ['exposure', 'contrast']) {
+    sliders[key].addEventListener('input', () => {
+      state[key] = Number(sliders[key].value);
+      outputs[key].textContent = signed(state[key]);
+      syncSliderFill(sliders[key]);
+      scheduleRender();
+    });
+  }
+  Object.values(sliders).forEach(syncSliderFill);
+
+  document.querySelectorAll('input[name=algorithm]').forEach(input => input.addEventListener('change', () => {
+    state.algorithm = input.value;
+    render();
+  }));
+
+  compare.addEventListener('input', () => stage.style.setProperty('--split', `${compare.value}%`));
+
+  sampleButtons.forEach(button => button.addEventListener('click', () => useSample(button)));
+  uploadButton.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    useFile(fileInput.files[0]);
+    fileInput.value = '';
+  });
+
+  let dragDepth = 0;
+  stage.addEventListener('dragenter', event => {
+    if (![...event.dataTransfer.types].includes('Files')) return;
+    event.preventDefault();
+    dragDepth++;
+    stage.classList.add('is-dragging');
+  });
+  stage.addEventListener('dragover', event => {
+    if ([...event.dataTransfer.types].includes('Files')) event.preventDefault();
+  });
+  stage.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) stage.classList.remove('is-dragging');
+  });
+  stage.addEventListener('drop', event => {
+    event.preventDefault();
+    dragDepth = 0;
+    stage.classList.remove('is-dragging');
+    useFile(event.dataTransfer.files[0]);
+  });
+  document.addEventListener('paste', event => {
+    const item = [...(event.clipboardData?.items || [])].find(entry => entry.type.startsWith('image/'));
+    if (item) useFile(item.getAsFile());
+  });
+
+  document.querySelector('#studio-download').addEventListener('click', () => {
+    if (!columns) return;
+    const scale = Math.max(1, Math.round(1600 / columns));
+    const output = document.createElement('canvas');
+    output.width = columns * scale;
+    output.height = rows * scale;
+    const context = output.getContext('2d');
+    context.imageSmoothingEnabled = false;
+    context.drawImage(ditherCanvas, 0, 0, output.width, output.height);
+    output.toBlob(blob => {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `dithered-${state.algorithm}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }, 'image/png');
+  });
+
+  new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (width === lastStageWidth) return;
+    lastStageWidth = width;
+    scheduleResample();
+  }).observe(stage);
+
+  new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const themeToggle = document.querySelector('#theme-toggle');
+  themeToggle.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    themeToggle.textContent = root.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
+  });
+
+  useSample(sampleButtons[0]);
+})();
+</script>
+</body>
+</html>

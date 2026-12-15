@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page margin options</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #f7f7f5; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  nav { position: fixed; left: 50%; bottom: 18px; display: flex; gap: 4px; padding: 5px; translate: -50% 0; border: 1px solid #3a3844; border-radius: 12px; background: #17161c; box-shadow: 0 12px 34px -12px #000a; font: 500 13px/1 'DM Sans', system-ui, sans-serif; white-space: nowrap; }
+  button { padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: #b9b5c6; font: inherit; cursor: pointer; }
+  button:hover { color: #fff; }
+  button[aria-pressed=true] { background: #bcaadd; color: #17161c; }
+  button:focus-visible { outline: 2px solid #bcaadd; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<iframe src="/" title="Portfolio preview"></iframe>
+<nav aria-label="Margin options"></nav>
+<script>
+const hatch = 'repeating-linear-gradient(315deg, var(--border) 0 1px, transparent 1px 7px)'
+const OPTIONS = [
+  { name: 'Plain', css: '' },
+  { name: 'Long lines', css: `
+    .section, .contact-section, .site-footer { position: relative; }
+    :is(.section, .contact-section, .site-footer, .site-frame)::before, :is(.section, .contact-section, .site-footer, .site-frame)::after {
+      content: ''; position: absolute; top: -1px; width: 15rem; height: 1px; background: linear-gradient(90deg, var(--border), transparent); pointer-events: none; }
+    :is(.section, .contact-section, .site-footer, .site-frame)::before { right: 100%; transform: scaleX(-1); }
+    :is(.section, .contact-section, .site-footer, .site-frame)::after { left: 100%; }` },
+  { name: 'Soft glow', css: `
+    .site-frame::before, .site-frame::after { content: ''; position: absolute; inset-block: 0; width: 13rem; pointer-events: none;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, transparent), color-mix(in srgb, var(--accent) 4%, transparent) 45%, transparent);
+      mask-image: linear-gradient(transparent, #000 24rem, #000 calc(100% - 24rem), transparent); }
+    .site-frame::before { right: 100%; transform: scaleX(-1); }
+    .site-frame::after { left: 100%; }` },
+  { name: 'Hatched strip', css: `
+    .site-frame::before, .site-frame::after { content: ''; position: absolute; inset-block: -1px; width: 20px; pointer-events: none; opacity: .75; background: ${hatch}; border: 1px solid var(--soft-border); }
+    .site-frame::before { right: 100%; border-right: 0; }
+    .site-frame::after { left: 100%; border-left: 0; }` },
+  { name: 'Dots at cursor', css: `
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: var(--near, 0); transition: opacity .4s;
+      background: radial-gradient(var(--accent) 1px, transparent 1.4px) 0 0 / 14px 14px;
+      mask-image: radial-gradient(circle 8.5rem at var(--x, -999px) var(--y, -999px), #000a, transparent); }
+    #portfolio { position: relative; }` },
+  { name: 'Margin notes', css: `
+    .margin-note { position: absolute; z-index: 2; width: 8.5rem; color: var(--accent); font: 500 1.4rem/1.05 'Caveat', cursive; pointer-events: none; }
+    .margin-note svg { width: 2.6rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .margin-note.is-left { right: calc(100% + .9rem); text-align: right; rotate: -5deg; }
+    .margin-note.is-left svg { margin-left: auto; }
+    .margin-note.is-right { left: calc(100% + .9rem); rotate: 4deg; }
+    .margin-note.is-right svg { transform: scaleX(-1); }
+    @media (max-width: 1080px) { .margin-note { display: none; } }` },
+]
+const NOTES = [
+  { text: 'every dot is a day', target: '.contrib', side: 'left', offset: 40 },
+  { text: 'psst, he likes pets', target: '.cat-sleep', side: 'right', offset: -22 },
+  { text: 'go on, strike it', target: '.portal-stage', side: 'left', offset: 150 },
+]
+const ARROW = '<svg viewBox="0 0 42 28" aria-hidden="true"><path d="M4 3c1 12 10 19 32 18M29 14l8 7-9 6"/></svg>'
+const frame = document.querySelector('iframe'), nav = document.querySelector('nav')
+let current = Number(location.hash.slice(1)) || 1
+
+function apply() {
+  const page = frame.contentDocument, shell = page?.querySelector('.site-frame')
+  if (!shell) return
+  let style = page.querySelector('#margin-option')
+  if (!style) {
+    style = page.head.appendChild(Object.assign(page.createElement('style'), { id: 'margin-option' }))
+    page.head.append(Object.assign(page.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap' }))
+    page.addEventListener('pointermove', event => {
+      const box = shell.getBoundingClientRect(), root = page.documentElement.style
+      root.setProperty('--x', `${event.clientX}px`); root.setProperty('--y', `${event.clientY}px`)
+      root.setProperty('--near', event.clientX < box.left + 90 || event.clientX > box.right - 90 ? 1 : 0)
+    })
+    new ResizeObserver(placeNotes).observe(shell)
+  }
+  style.textContent = OPTIONS[current - 1].css
+  placeNotes()
+  ;[...nav.children].forEach((button, index) => button.setAttribute('aria-pressed', index === current - 1))
+  history.replaceState(null, '', `#${current}`)
+}
+function placeNotes() {
+  const page = frame.contentDocument, shell = page.querySelector('.site-frame')
+  page.querySelectorAll('.margin-note').forEach(note => note.remove())
+  if (OPTIONS[current - 1].name !== 'Margin notes') return
+  const top = shell.getBoundingClientRect().top
+  for (const { text, target, side, offset } of NOTES) {
+    const note = page.createElement('div')
+    note.className = `margin-note is-${side}`
+    note.innerHTML = `${text}${ARROW}`
+    note.style.top = `${page.querySelector(target).getBoundingClientRect().top - top + offset}px`
+    shell.append(note)
+  }
+}
+OPTIONS.forEach(({ name }, index) => {
+  const button = nav.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: `${index + 1}. ${name}` }))
+  button.addEventListener('click', () => { current = index + 1; apply() })
+})
+const onKey = event => { if (event.key >= '1' && event.key <= String(OPTIONS.length)) { current = Number(event.key); apply() } }
+addEventListener('keydown', onKey)
+frame.addEventListener('load', () => { frame.contentWindow.addEventListener('keydown', onKey); apply() })
+if (frame.contentDocument?.readyState === 'complete') apply()
+</script>
+</body>
+</html>

@@ -1010,7 +1010,6 @@ a.no-script { text-decoration: underline; }
   .about-parts { margin: 1.5rem 0 0; }
   .parts { --spacing: 108; }
 }
-}
 @media (max-width: 600px) {
   .case-study section, .case-stack { grid-template-columns: minmax(0,1fr); }
 }
