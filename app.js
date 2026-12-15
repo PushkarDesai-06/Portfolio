@@ -6,12 +6,15 @@
     layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
     email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
     github: '<path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.3 4.3 0 0 0-.1-3.4S17.4 3.3 15 5a11 11 0 0 0-6 0C6.6 3.3 5.6 3.6 5.6 3.6A4.3 4.3 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.4c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 19v3"/>',
+    githubMark: '<path transform="scale(1.5)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>',
+    learnpathMark: '<rect width="24" height="24" rx="6.5"/><path class="badge-logo" transform="translate(4.6 7.32) scale(.02176)" d="M210 100L480 100V148C480 153.8 477.7 159.4 473.6 163.6C469.4 167.7 463.8 170 458 170H232C226.2 170 220.6 167.7 216.4 163.6C212.3 159.4 210 153.8 210 148V100ZM102 0L228 0C233.8 0 239.4 2.3 243.6 6.4C247.7 10.6 250 16.2 250 22V100H80V22C80 16.2 82.3 10.6 86.4 6.4C90.6 2.3 96.2 0 102 0ZM22 90H80L80 380H22C16.2 380 10.6 377.7 6.4 373.6C2.3 369.4 0 363.8 0 358L0 112C0 106.2 2.3 100.6 6.4 96.4C10.6 92.3 16.2 90 22 90ZM80 360H600V408C600 413.8 597.7 419.4 593.6 423.6C589.4 427.7 583.8 430 578 430H102C96.2 430 90.6 427.7 86.4 423.6C82.3 419.4 80 413.8 80 408V360ZM600 100H658C663.8 100 669.4 102.3 673.6 106.4C677.7 110.6 680 116.2 680 122V368C680 373.8 677.7 379.4 673.6 383.6C669.4 387.7 663.8 390 658 390H600V100ZM472 0L598 0C603.8 0 609.4 2.3 613.6 6.4C617.7 10.6 620 16.2 620 22V100H450V22C450 16.2 452.3 10.6 456.4 6.4C460.6 2.3 466.2 0 472 0ZM310 170H390V360H310V170ZM250 78C250 94.4 254 100 272 100H250V78ZM450 78C450 94.4 446 100 428 100H450V78ZM310 192C310 175.6 306 170 288 170H310V192ZM390 192C390 175.6 394 170 412 170H390V192ZM210 122C210 105.6 206 100 188 100H210V122ZM80 68C80 84.4 76 90 58 90H80V68ZM80 122C80 105.6 84 100 102 100H80V122ZM80 338C80 354.4 84 360 102 360H80V338ZM80 402C80 385.6 76 380 58 380H80V402ZM600 412C600 395.6 604 390 622 390H600V412ZM310 338C310 354.4 306 360 288 360H310V338ZM390 338C390 354.4 394 360 412 360H390V338ZM600 338C600 354.4 596 360 578 360H600V338ZM620 78C620 94.4 624 100 642 100H620V78ZM480 122C480 105.6 484 100 502 100H480V122ZM600 122C600 105.6 596 100 578 100H600V122Z"/>',
+    arrow: '<path d="M7 17 17 7M8.5 7H17v8.5"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7m0-10v.01M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>',
     star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/>',
     fork: '<circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="12" cy="18.5" r="2.5"/><path d="M6 8v1.5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8m-6 3.5V16"/>'
   };
   const svgIcon = name => name === 'x' ? '<img class="x-brand-icon" src="assets/brand/x-logo.svg" width="16" height="16" alt="" aria-hidden="true">' : `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.layers}</svg>`;
-  const stickerKeys = new Set(['kreo', 'typeahead', 'learnpath', 'http', 'traffic', 'wispr', 'browser-agent', 'database', 'tools']);
+  const stickerKeys = new Set(['kreo', 'typeahead', 'learnpath', 'http', 'traffic', 'portfolio', 'browser-agent', 'database', 'tools']);
   function createStickerArt(key, className = '') {
     const sticker = document.createElement('span');
     sticker.className = `sticker-art ${className}`.trim();
@@ -185,22 +188,8 @@
     panel.querySelector('.project-benchmark').textContent = project.evidence || '';
     const links = panel.querySelector('.project-links');
     links.hidden = !project.links.length;
-    links.append(...project.links.map(item => {
-      const link = document.createElement('a');
-      link.href = publicLink(item.url);
-      const label = document.createElement('span');
-      label.className = 'project-link-label';
-      label.textContent = item.label;
-      link.append(label);
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      return link;
-    }));
-    if (project.repo) {
-      if (showsRepoStats('status')) panel.querySelector('.project-status').append(createRepoStats(project.repo, 'status'));
-      const sourceLink = links.querySelector(`a[href^="https://github.com/${project.repo.slug}"]`);
-      if (sourceLink && showsRepoStats('link')) sourceLink.append(createRepoStats(project.repo, 'link'));
-    }
+    links.append(...project.links.map(item => createLinkTile(item, project.repo)));
+    if (project.repo && showsRepoStats('status')) panel.querySelector('.project-status').append(createRepoStats(project.repo, 'status'));
     return panel;
   }
 
@@ -261,6 +250,34 @@
     link.querySelector('.oss-title').textContent = pull.title;
     link.querySelector('.oss-ref').textContent = `${pull.repo.split('/')[1]} #${pull.number}`;
     return link;
+  }
+
+  function createLinkTile({ url, label, language, logo }, repo) {
+    const tile = document.createElement('a');
+    tile.className = 'link-tile';
+    tile.href = publicLink(url);
+    tile.target = '_blank';
+    tile.rel = 'noopener noreferrer';
+    const { hostname, pathname } = new URL(url);
+    const isGithub = hostname === 'github.com';
+    const [owner, name] = pathname.slice(1).split('/');
+    tile.innerHTML = `<span class="link-tile-mark">${svgIcon(isGithub ? 'githubMark' : logo)}</span>
+      <span class="link-tile-copy"><span class="link-tile-owner"></span><strong class="link-tile-name"></strong><span class="link-tile-meta"></span></span>
+      <span class="link-tile-action"><span class="link-tile-label"></span><span class="link-tile-arrow">${svgIcon('arrow')}${svgIcon('arrow')}</span></span>`;
+    tile.querySelector('.link-tile-owner').textContent = isGithub ? owner : 'Live site';
+    tile.querySelector('.link-tile-name').textContent = isGithub ? name : hostname;
+    tile.querySelector('.link-tile-label').textContent = label;
+    const meta = tile.querySelector('.link-tile-meta');
+    if (language) {
+      const languageName = document.createElement('span');
+      languageName.className = 'link-tile-language';
+      languageName.dataset.language = language;
+      languageName.textContent = language;
+      meta.append(languageName);
+    }
+    if (isGithub && repo?.slug === `${owner}/${name}`) meta.append(createRepoStats(repo, 'tile'));
+    meta.hidden = !meta.childElementCount;
+    return tile;
   }
 
   async function refreshRepoStats() {

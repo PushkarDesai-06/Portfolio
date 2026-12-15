@@ -80,7 +80,7 @@ window.portfolioContent = {
       approach: 'Built on an existing SignalRGB plugin for the Portronics Hydra 10, which uses the same SinoWealth MCU. Verified the HID report descriptors with usbmon packet sniffing, then implemented the Linux control path.',
       decision: 'Reuse the same-MCU protocol work and verify the device behaviour directly. Keep installation small, with per-key addressing and PipeWire/PulseAudio reactive modes.',
       repo: { slug: 'PushkarDesai-06/Kreo-Hive65-Rgb-Linux', stars: 40, forks: 4 },
-      links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux' }]
+      links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux', language: 'Python' }]
     },
     {
       id: 'typeahead', name: 'TypeaheadHLD', description: 'A sharded search autocomplete service', type: 'Backend / distributed systems', sticker: 'typeahead',
@@ -91,7 +91,7 @@ window.portfolioContent = {
       approach: 'Batched the write path, benchmarked through the load balancer, fixed concurrent-flush deadlocks with a global lock order, and replaced FNV-1a with MurmurHash3 to improve shard balance.',
       decision: 'Keep durable counts in Postgres and cache ranked prefixes in Redis. The load balancer still has no load shedding, a known limit under overload.',
       evidence: 'Local benchmark: 10,000 requests/s sustained, p95 0.74 ms and p99 1.85 ms. Single i7-13620H machine, through the load balancer, open-loop generator, 70/20/10 prefix/typo/novel-string mix, median of three runs on 2 Nov 2026.',
-      links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/TypeaheadHLD' }]
+      links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/TypeaheadHLD', language: 'TypeScript' }]
     },
     {
       id: 'learnpath', name: 'LearnPath', description: 'Learning paths that adapt to understanding', type: 'Full-stack / adaptive learning', sticker: 'learnpath',
@@ -101,7 +101,7 @@ window.portfolioContent = {
       problem: 'A fixed course order does not reflect what a learner already understands or where they need more practice.',
       approach: 'Connected a Next.js client and MongoDB data layer through REST APIs, added bcrypt/JWT session authentication and a background worker, and used diagnostic results to feed the mastery model.',
       decision: 'Use the mastery model to reorder the path deterministically, with a Socratic tutor to support learning along the way.',
-      links: [{ label: 'Open LearnPath', url: 'https://learnpathxyz.vercel.app' }]
+      links: [{ label: 'Open LearnPath', url: 'https://learnpathxyz.vercel.app', logo: 'learnpathMark' }]
     },
     {
       id: 'http-server', name: 'HTTP, from TCP up', description: 'An HTTP/1.1 server using the standard library', type: 'Networking / concurrency', sticker: 'http',
@@ -111,7 +111,7 @@ window.portfolioContent = {
       problem: 'Understand what a web framework normally hides: connections, request parsing, concurrency, and response framing.',
       approach: 'Used the Python standard library and ThreadPoolExecutor. Streamed binary responses with Content-Length, and added lexical path-traversal checks and host-header validation.',
       decision: 'Keep the implementation small enough to understand. It does not implement chunked transfer encoding, split-read request handling, or pipelining; lexical containment also does not prevent symlink escape.',
-      links: [{ label: 'View source', url: 'https://github.com/PushkarDesai-06/Multithreaded-HTTP-Server' }]
+      links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Multithreaded-HTTP-Server', language: 'Python' }]
     },
     {
       id: 'traffic-openenv', name: 'Traffic-OpenEnv', description: 'An evaluation environment for agents', type: 'Agent evaluation / co-built', sticker: 'traffic',
@@ -121,17 +121,17 @@ window.portfolioContent = {
       problem: 'Keep agent feedback useful without losing the raw reward information needed by the episode-level scoring formula.',
       approach: 'Moved the runner from stateless HTTP calls to a real TrafficEnv(base_url).sync() session with typed actions. Worked on per-step reward normalization while retaining raw rewards for episode scoring.',
       decision: 'Separate the feedback scale from the episode score. The normalized reward design was later moved to an open interval after review.',
-      links: [{ label: 'View source', url: 'https://github.com/Shaikh-Suja-Rahaman/Traffic-OpenEnv' }]
+      links: [{ label: 'View on GitHub', url: 'https://github.com/Shaikh-Suja-Rahaman/Traffic-OpenEnv', language: 'Python' }]
     },
     {
-      id: 'wispr-web', name: 'wispr, reimagined', description: 'A landing page with a WebGL2 wave field', type: 'Frontend / creative graphics', sticker: 'wispr',
-      diagram: { title: 'The opening sequence', steps: [['Loading curtain', 'Stage the opening'], ['Hero entrance', 'Bring in the page with a spring'], ['WebGL2 field', 'Draw the custom waves']] },
-      tags: ['WebGL2', 'HTML / CSS', 'Motion design', 'Landing page'], status: 'Landing-page redesign · upstream fork',
-      summary: 'A landing-page redesign for sebsto/wispr, an open-source macOS dictation app. My work was entirely in the website, including a custom WebGL2 wave field, loading curtain, and spring-loaded hero entrance.',
-      problem: 'Give an existing product a more expressive web presence while working within its established codebase.',
-      approach: 'Redesigned the website’s HTML, CSS, and JavaScript and built the wave field in WebGL2 on the website-redisign branch.',
-      decision: 'Use graphics and motion to shape the first impression. The dictation engine and Swift app belong to the upstream project; my contribution is the web experience.',
-      links: [{ label: 'View redesign branch', url: 'https://github.com/PushkarDesai-06/wispr/tree/website-redisign' }]
+      id: 'portfolio', name: 'This portfolio', description: 'The site you’re on, built without a framework', type: 'Frontend / interaction design', sticker: 'portfolio',
+      diagram: { title: 'From file to page', steps: [['Content file', 'Keep the words apart from the layout'], ['Build script', 'Minify scripts and save GitHub activity'], ['Vercel', 'Serve it all as static files']] },
+      tags: ['HTML / CSS', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'], status: 'Personal site · source public',
+      summary: 'The site you’re on, written in plain HTML, CSS, and JavaScript. The keyboard that comes apart, the dotted contribution graph, and the block portal in the footer are all drawn in code.',
+      problem: 'Make a personal site that feels playful and handmade without making it slow or hard to use.',
+      approach: 'Kept the text in one content file and gave each interaction its own small script. The footer scene is built only as you get close to it, and the contribution graph reads a copy that is saved at build time and refreshed every night.',
+      decision: 'Skip the framework and let the browser do the work. The build only minifies scripts and gathers data, and animations step aside when reduced motion is on.',
+      links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Portfolio', language: 'HTML' }]
     },
     {
       id: 'browser-agent', name: 'Website Automation Agent', description: 'Natural-language tasks, real browser actions', type: 'AI tooling / browser automation', sticker: 'browser-agent',
