@@ -19,14 +19,22 @@
   const LEFT = 36;
   const TOP = 23;
   const EDGE_FADE = 72;
+  const FUTURE_DAYS = 30;
   const ENTRANCE = { visibleShare: .9, flight: 640, gather: 150, release: 280, spread: 950, stagger: 130, jitter: 260, settle: 7.5 };
 
-  const levelOf = count => count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 11 ? 3 : 4;
+  const levelOf = count => count === null ? 'future' : count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 11 ? 3 : 4;
   const plural = (count, word) => `${count.toLocaleString('en-IN')} ${word}${count === 1 ? '' : 's'}`;
   const longDate = date => date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const describeCount = ({ count, date }) => {
+    if (count === null) return date > new Date() ? 'Still to come' : 'Not counted yet';
+    return count ? plural(count, 'contribution') : 'No contributions';
+  };
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-  function inspect(days, dayAt) {
+  const isAwaitingEntrance = () => scroller.classList.contains('awaits-view');
+  const endEntrance = () => scroller.classList.remove('awaits-view');
+
+  function inspect(days, dayAt, latestDay) {
     const ring = chart.querySelector('.contrib-ring');
     const TIP_GAP = 9;
     const ARROW_INSET = 12;
@@ -93,7 +101,7 @@
     };
 
     const show = day => {
-      if (scroller.classList.contains('awaits-view')) return;
+      if (isAwaitingEntrance()) return;
       clearTimeout(hideTimer);
       if (day === current) return;
       const appearing = !current;
@@ -114,7 +122,7 @@
     };
     let tipText = tipBody.querySelector('.contrib-tip-text');
     const fillText = (element, day) => {
-      element.querySelector('.contrib-tip-count').textContent = day.count ? plural(day.count, 'contribution') : 'No contributions';
+      element.querySelector('.contrib-tip-count').textContent = describeCount(day);
       element.querySelector('.contrib-tip-date').textContent = longDate(day.date);
     };
     const freeze = element => element.getAnimations().forEach(animation => { animation.commitStyles(); animation.cancel(); });
@@ -155,7 +163,7 @@
       }, delay);
     };
     const announce = day => {
-      status.textContent = `${day.count ? plural(day.count, 'contribution') : 'No contributions'}, ${longDate(day.date)}`;
+      status.textContent = `${describeCount(day)}, ${longDate(day.date)}`;
     };
     const revealInScroller = day => {
       const { x } = centerOf(day);
@@ -168,18 +176,20 @@
     };
     const moves = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
     chart.addEventListener('focus', () => {
+      if (chart.matches(':focus-visible')) endEntrance();
       measure();
-      const day = current ?? days.at(-1);
+      const day = current ?? latestDay;
       revealInScroller(day);
       show(day);
       announce(day);
     });
     chart.addEventListener('blur', () => hide(0));
     chart.addEventListener('keydown', event => {
-      const index = days.indexOf(current ?? days.at(-1));
+      const index = days.indexOf(current ?? latestDay);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? days.length - 1 : event.key in moves ? clamp(index + moves[event.key], 0, days.length - 1) : null;
       if (next === null) return;
       event.preventDefault();
+      endEntrance();
       measure();
       revealInScroller(days[next]);
       show(days[next]);
@@ -327,9 +337,9 @@
     requestAnimationFrame(function step(time) {
       start ??= time;
       const elapsed = time - start;
-      if (elapsed >= landed) {
+      if (elapsed >= landed || !isAwaitingEntrance()) {
         canvas.remove();
-        scroller.classList.remove('awaits-view');
+        endEntrance();
         return;
       }
       context.clearRect(0, 0, viewBoxWidth, viewBoxHeight);
@@ -347,17 +357,20 @@
 
   function render({ start, counts }) {
     const first = new Date(`${start}T00:00:00`);
-    const days = counts.map((count, index) => {
+    const days = [...counts, ...Array(FUTURE_DAYS).fill(null)].map((count, index) => {
       const date = new Date(first);
       date.setDate(first.getDate() + index);
       return { date, count, week: Math.floor((index + first.getDay()) / 7), weekday: date.getDay() };
     });
+    const latestDay = days[counts.length - 1];
     const weeks = days.at(-1).week + 1;
     const contributions = counts.reduce((sum, count) => sum + count, 0);
     const activeDays = counts.filter(Boolean).length;
     const summary = `${plural(contributions, 'contribution')} in the last year`;
 
-    chart.setAttribute('viewBox', `0 0 ${LEFT + weeks * PITCH} ${TOP + 7 * PITCH}`);
+    const widthFor = weekCount => LEFT + weekCount * PITCH;
+    chart.setAttribute('viewBox', `0 0 ${widthFor(weeks)} ${TOP + 7 * PITCH}`);
+    chart.style.setProperty('--future-growth', widthFor(weeks) / widthFor(latestDay.week + 1));
     chart.setAttribute('aria-label', `${plural(activeDays, 'active day')} on GitHub, ${summary}. Use the arrow keys to read each day.`);
     const labels = document.createDocumentFragment();
     for (const day of days) {
@@ -378,7 +391,7 @@
     readout.textContent = summary;
     const dayAt = new Map(days.map(day => [`${day.week}:${day.weekday}`, day]));
     chart.append(node('circle', { class: 'contrib-ring', r: RADIUS + 2.25 }));
-    inspect(days, dayAt);
+    inspect(days, dayAt, latestDay);
     figure.hidden = false;
     fallback.hidden = true;
     requestAnimationFrame(() => {
@@ -389,7 +402,7 @@
     addEventListener('resize', syncEdgeFades);
     if (reducedMotion.matches || !window.whenFirstSeen) return;
     scroller.classList.add('awaits-view');
-    window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => burstFromCentre(days, dots));
+    window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => { if (isAwaitingEntrance()) burstFromCentre(days, dots); });
   }
 
   fetch('assets/github-contributions.json')
