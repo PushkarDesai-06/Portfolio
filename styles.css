@@ -880,7 +880,7 @@ a.no-script { text-decoration: underline; }
   fill: revert-layer;
   stroke: none;
   translate: 0 calc(-50% + var(--shut) * var(--unit));
-  will-change: translate;
+  will-change: translate, transform;
 }
 .parts.is-open .part { translate: 0 calc(-50% + var(--level) * var(--spacing) * var(--unit)); }
 .part-case { --level: 1.5; --shut: 12; }
@@ -1214,7 +1214,9 @@ a.no-script { text-decoration: underline; }
   .is-ready .hero h1 { animation: sweep-in .5s cubic-bezier(.4, .2, .4, 1) .4s backwards; }
   .is-ready .cat-signature { animation: sticker-pop .7s var(--pop-spring) .8s backwards; }
 
-  .part { transition: translate .95s var(--pop-spring) var(--wait, 0s); }
+  .part { transition: translate .95s var(--pop-spring) var(--wait, 0s); animation: gap-breathe 5s infinite; }
+  .parts-guide { animation: guide-breathe 5s infinite; }
+  .parts.is-offscreen :is(.part, .parts-guide) { animation-play-state: paused; }
   .part-name, .parts-guide { transition: opacity .2s; }
   .parts.is-open :is(.part-name, .parts-guide) { transition: opacity .4s .55s; }
   .keycap polygon, .switch polygon, .led-glow { transition: fill .5s, opacity .5s; }
@@ -1237,6 +1239,16 @@ a.no-script { text-decoration: underline; }
 @keyframes sweep-in {
   from { mask: linear-gradient(90deg, #000 33.4%, transparent 44%) 66% 0 / 300% 100% no-repeat; }
   to { mask: linear-gradient(90deg, #000 33.4%, transparent 44%) 0 0 / 300% 100% no-repeat; }
+}
+@keyframes gap-breathe {
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  48% { transform: translateY(calc(6 * var(--level) * var(--unit))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  84% { transform: translateY(calc(-1.5 * var(--level) * var(--unit))); animation-timing-function: ease-in-out; }
+}
+@keyframes guide-breathe {
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  48% { transform: scaleY(calc(1 + 6 / var(--spacing))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  84% { transform: scaleY(calc(1 - 1.5 / var(--spacing))); animation-timing-function: ease-in-out; }
 }
 @keyframes led-sweep { 50% { opacity: .85; } }
 @keyframes slide-in { from { opacity: 0; translate: -6px 0; } }
