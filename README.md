@@ -20,7 +20,7 @@ The mechanical keyboard opens the page on a lavender halftone field. A centered 
 
 Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, open source contributions, and public contact links. The Open source section lists pull requests to Caelestia, Vicinae and CrownOS; star counts refresh from the GitHub API like Kreo's. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. No contact form sends or stores data.
 
-Each project supports a title, description, discipline, a diagram with labelled steps, tags, summary, question, approach, decision, public links, and optional benchmark context. Seven case studies cover the Linux keyboard controller, typeahead service, LearnPath, HTTP server, Traffic-OpenEnv, this portfolio, and browser agent. Source attribution, benchmark conditions, and implementation limits are preserved.
+Each project supports a title, description, discipline, a diagram with labelled steps, tags, summary, question, approach, decision, public links, and optional benchmark context. A project can have a `letter` (title, paragraphs, one linked phrase, signature) in place of the diagram and case study, as this portfolio does. Six case studies cover the Linux keyboard controller, typeahead service, LearnPath, HTTP server, Traffic-OpenEnv, and browser agent. Source attribution, benchmark conditions, and implementation limits are preserved.
 
 ## Interaction
 
