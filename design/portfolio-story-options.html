@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This portfolio: five ways to tell it</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Instrument+Serif:ital@1&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { background: var(--paper); }
+  .sheet { width: min(100% - 2rem, 44rem); margin: 0 auto; padding: 2rem 0 4rem; }
+  .sheet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+  .sheet-tabs { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1 1 auto; }
+  .sheet-tabs button, .sheet-theme { min-height: 2.5rem; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: .875rem; transition: background-color .18s, color .18s; }
+  .sheet-tabs button:hover, .sheet-theme:hover { background: var(--hover); color: var(--ink); }
+  .sheet-tabs button[aria-selected=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .sheet-note { margin-bottom: 1.5rem; color: var(--muted); font-size: .875rem; line-height: 1.55; }
+  .sheet-note label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
+  .sheet-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: .6rem; }
+  .sheet-note input { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0; }
+  .sheet .project-list { margin: 0; }
+  .sheet .project-details { display: block; opacity: 1; visibility: visible; }
+  .show-guesses .guess { text-decoration: underline dotted var(--accent) 1.5px; text-underline-offset: .26em; }
+
+  .story { padding-block: 1.6rem .4rem; }
+  .story a:not(.link-tile) { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+  .story a:not(.link-tile):hover { color: var(--ink); }
+  .story-lead { max-width: 34ch; font: 400 clamp(1.35rem, 1.1rem + 1.2vw, 1.7rem)/1.32 var(--serif); letter-spacing: -.012em; text-wrap: pretty; }
+  .story-close { margin-block: 1.4rem 0; max-width: 60ch; color: var(--muted); text-wrap: pretty; }
+  .story .project-links { margin-top: 1.6rem; }
+  .story .case-stack { margin-top: 1.4rem; }
+
+  .retired { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem .75rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+  .retired-shot { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--soft-border); border-radius: 6px; background: var(--paper); }
+  .retired img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); filter: grayscale(.85); opacity: .6; transition: filter .35s, opacity .35s; }
+  .retired li:hover img { filter: none; opacity: 1; }
+  .retired [data-fit=contain] { object-fit: contain; }
+  .retired-name { display: block; margin-top: .4rem; color: var(--muted); font-size: .8125rem; line-height: 1.3; text-decoration: line-through var(--accent) 1px; }
+  .kept { margin-top: 2.2rem; }
+  .kept h4, .retired-title { margin: 0; font: 400 1.55rem/1.12 var(--serif); letter-spacing: -.018em; }
+  .story .retired-title { margin-top: 2rem; }
+  .portal-still { position: relative; display: block; width: 100%; margin-top: .4rem; padding: 0; background: none; aspect-ratio: 766 / 400; overflow: hidden; }
+  .portal-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .portal-still .lit { opacity: 0; transition: opacity 2s cubic-bezier(.3, 0, .3, 1); }
+  .is-lit .lit { opacity: 1; }
+  .portal-still.is-struck img { animation: struck .22s; }
+  @keyframes struck { 40% { translate: 0 2px; filter: brightness(1.5); } }
+  .portal-says { margin-top: -.2rem; text-align: center; color: var(--muted); font-size: .875rem; }
+  .beats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.75rem; margin: 1.6rem 0 0; }
+  .beats dt { font-weight: 600; font-size: .9375rem; }
+  .beats dd { margin: .15rem 0 0; color: var(--muted); font-size: .9375rem; line-height: 1.55; text-wrap: pretty; }
+
+  .numbers { margin: 1.6rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--soft-border); }
+  .numbers li { border-bottom: 1px solid var(--soft-border); }
+  .number { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr) 5.5rem; align-items: center; gap: .4rem 1.25rem; width: 100%; padding: 1rem 0; background: none; text-align: start; }
+  .number-value { font: 400 2.5rem/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: lining-nums; transition: color .2s; }
+  .number:hover .number-value { color: var(--accent); }
+  .number-value small { display: block; margin-top: .25rem; color: var(--muted); font: 400 .8125rem/1.2 var(--sans); letter-spacing: 0; }
+  .number-copy { font-size: .9375rem; line-height: 1.5; }
+  .number-copy span { display: block; color: var(--muted); text-wrap: pretty; }
+  .number-demo { position: relative; justify-self: end; width: 5.5rem; height: 4rem; overflow: hidden; }
+  .demo-portal img { position: absolute; width: 310%; max-width: none; left: -109%; top: -22%; }
+  .demo-portal .lit { opacity: 0; transition: opacity 2s; }
+  .demo-panel { display: grid; align-content: start; gap: 3px; }
+  .demo-panel::before { content: ''; height: .7rem; border-radius: 3px; background: var(--border); }
+  .demo-panel i { height: 3rem; border-radius: 3px; background: var(--art-paper); border: 1px solid var(--border); }
+  .playing .demo-panel i { animation: open-panel .75s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes open-panel { from { height: 0; opacity: .3; } }
+  .demo-peek { border-bottom: 1px solid var(--border); }
+  .demo-peek img { position: absolute; left: 50%; bottom: 0; width: 3.9rem; translate: -50% 52%; }
+  .playing .demo-peek img { animation: peek 1.95s; }
+  @keyframes peek { 0% { translate: -50% 100%; } 29%, 80% { translate: -50% 6%; } 100% { translate: -50% 52%; } }
+  .demo-cat img { position: absolute; width: 800%; max-width: none; left: -245%; top: -232%; }
+  .demo-days { display: grid; grid-template-columns: repeat(7, 1fr); align-content: center; justify-items: center; gap: .28rem; }
+  .demo-days i { width: .5rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent); opacity: .9; }
+  .demo-days i.later { opacity: .22; }
+  .playing .demo-days i { animation: day .5s var(--pop-spring) calc(var(--n) * 22ms) backwards; }
+  @keyframes day { from { scale: 0; } }
+
+  .letter { max-width: 33rem; font: 400 1.1875rem/1.6 var(--serif); text-wrap: pretty; }
+  .letter p + p { margin-top: 1.05rem; }
+  .letter p:first-child { font-size: 1.5rem; line-height: 1.36; letter-spacing: -.012em; }
+  .letter-end { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-top: .6rem; border-bottom: 1px solid var(--soft-border); }
+  .letter-end span { padding-bottom: .9rem; font: italic 400 2.5rem/1 'Instrument Serif', var(--serif); }
+  .letter-end img { width: 6rem; height: auto; }
+
+  .ledger { margin: 1.6rem 0 0; }
+  .ledger > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: baseline; gap: .3rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--soft-border); }
+  .ledger dt { font: 400 1.4rem/1.2 var(--serif); letter-spacing: -.015em; }
+  .ledger dt span { background: linear-gradient(var(--accent), var(--accent)) 0 58% / 100% 1.5px no-repeat; }
+  .ledger dd { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.55; text-wrap: pretty; }
+
+  .hunt { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .hunt li { border-top: 1px solid var(--soft-border); }
+  .hunt li:last-child { border-bottom: 1px solid var(--soft-border); }
+  .hunt label { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .1rem .9rem; padding: .9rem 0; cursor: pointer; }
+  .hunt input { appearance: none; grid-row: span 2; width: 1.5rem; height: 1.5rem; margin: .05rem 0 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--border); image-rendering: pixelated; cursor: pointer; transition: box-shadow .15s; }
+  .hunt label:hover input { box-shadow: inset 0 0 0 2px var(--accent); }
+  .hunt input:checked { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z' fill='%23140f1c'/%3E%3C/svg%3E"); box-shadow: none; }
+  .hunt strong { font-size: 1rem; font-weight: 600; line-height: 1.5; }
+  .hunt label span { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+  .hunt-count { margin-top: 1rem; color: var(--muted); font-size: .875rem; }
+
+  [data-theme=dark] .on-light, [data-theme=light] .on-dark { display: none; }
+
+  @media (max-width: 600px) {
+    .retired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .beats, .ledger > div { grid-template-columns: minmax(0, 1fr); }
+    .number { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+    .number-copy { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body class="show-guesses">
+<main class="sheet">
+  <div class="sheet-bar">
+    <div class="sheet-tabs" role="tablist" aria-label="Options"></div>
+  </div>
+  <div class="sheet-note">
+    <p id="sheet-about"></p>
+    <div class="sheet-controls"><label><input type="checkbox" id="guesses" checked> Underline lines where I guessed your reasons</label><button class="sheet-theme" type="button">Switch theme</button></div>
+  </div>
+  <ul class="project-list" role="list"><li>
+    <div class="project-row" style="cursor:default">
+      <span class="project-image" aria-hidden="true"><span class="sticker-art project-sticker" data-art="portfolio"></span></span>
+      <span class="project-text"><span class="project-type">Frontend / interaction design</span><span class="project-name">This portfolio</span><span class="project-description" id="row-description"></span></span>
+    </div>
+    <div class="project-details"><div class="project-details-content story" id="story" role="tabpanel"></div></div>
+  </li></ul>
+</main>
+<script>
+const SHOTS = 'portfolio-story/'
+const themed = (name, className = '', style = '', attributes = '') => ['dark', 'light'].map(theme => `<img class="${className} on-${theme}" src="${SHOTS}${name}-${theme}.webp" alt="" style="${style}" ${attributes}>`).join('')
+const guess = text => `<span class="guess">${text}</span>`
+const MARK = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>'
+const shared = `<div class="project-links"><a class="link-tile" href="https://github.com/PushkarDesai-06/Portfolio" target="_blank" rel="noopener noreferrer">
+  <span class="link-tile-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${MARK}"/></svg></span>
+  <span class="link-tile-copy"><span class="link-tile-owner">PushkarDesai-06</span><strong class="link-tile-name">Portfolio</strong><span class="link-tile-meta"><span class="link-tile-language" data-language="HTML">HTML</span></span></span>
+  <span class="link-tile-action"><span>View on GitHub</span><span class="link-tile-arrow">${arrow}${arrow}</span></span></a></div>
+  <section class="case-stack"><h4>Technology</h4><ul class="tags" role="list">${['HTML / CSS', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'].map(tag => `<li>${tag}</li>`).join('')}</ul></section>`
+
+const RETIRED = [
+  ['orbit', 'Orbit', '62% 50%'], ['halftone', 'Halftone', '45% 50%'], ['aurora', 'Aurora', '50% 0%'],
+  ['black-hole', 'Black hole', '50% 0%'], ['plain', 'Just words', '50% 50%', 'data-fit="contain"'], ['poster', 'Garden poster', '50% 0%'],
+]
+const NUMBERS = [
+  ['2 to 4', 'strikes', 'To light the portal in the footer.', 'It’s random every time, so you never know which strike will catch.', `<span class="number-demo demo-portal">${themed('portal-unlit')}${themed('portal-lit', 'lit')}</span>`],
+  ['0.75', 'seconds', 'For this panel to open.', `I tried a full second first, then took a quarter of it back. ${guess('One second felt like waiting.')}`, '<span class="number-demo demo-panel"><i></i></span>'],
+  ['1', 'second', 'The cat stays up before it ducks.', `It pops up over Selected work once, has a look at you, and hides again. ${guess('Any longer and it’s a mascot.')}`, '<span class="number-demo demo-peek"><img src="../assets/stickers/peek-bust.webp" alt=""></span>'],
+  ['40 to 75', 'seconds', 'Before the footer cat starts washing itself.', `You have to leave it alone for that long. ${guess('Most people never will, and that’s fine. The cat isn’t doing it for them.')}`, `<span class="number-demo demo-cat">${themed('portal-unlit')}</span>`],
+  ['30', 'days', 'That haven’t happened yet.', `My contribution graph runs a month past today in faint dots. ${guess('I like that it isn’t finished.')}`, `<span class="number-demo demo-days">${Array.from({ length: 35 }, (_, n) => `<i style="--n:${n}" class="${n > 11 ? 'later' : ''}"></i>`).join('')}</span>`],
+]
+const LEDGER = [
+  ['Six footers', 'An orbit, an aurora, a black hole, a garden at dusk. Then I had the portal idea and the rest came down.'],
+  ['Realistic stone', 'Rocks, roots and rough dirt on the footer island. It looked uncanny. Blocks should look like blocks.'],
+  ['Dots in the margins', 'Too busy. The margins stay empty now, until your cursor goes there.'],
+  ['A shelf of little toys', `A springy button, dithered shapes, a mood toggle. ${guess('Fun to poke, but they said nothing about me.')} My year of commits sits there instead.`],
+  ['Fancy commit graphs', 'I went through a pile of clever ones. It’s a calendar. Flat dots were enough.'],
+  ['More stickers', 'I filled the share image with them, took one look, and pulled them back off from around my name.'],
+]
+const HUNT = [
+  ['Light the portal', 'Right at the bottom of the page. It can take up to four strikes.'],
+  ['Step through it', 'Once it’s lit, press and hold.'],
+  ['Leave the cat alone', 'The one next to the portal. Don’t touch it for a minute or so.'],
+  ['Take the keyboard apart', 'Under Behind the pixels. Then point at a key and see what’s underneath it.'],
+  ['Go where there’s nothing', 'Move your cursor into the empty space beside the page.'],
+  ['Change the theme', 'Watch the corner you clicked.'],
+]
+const OPTIONS = [
+  {
+    tab: '1. Six footers', about: 'One story told with proof. These are your real old footers, pulled out of git. Hover them for colour, and click the portal to light it.',
+    row: 'The site you’re on. The footer took seven tries',
+    html: `<p class="story-lead">The footer is the last thing anyone sees here, and it’s the part I redid the most.</p>
+      <h4 class="retired-title">Six I took down</h4>
+      <ul class="retired" role="list">${RETIRED.map(([id, name, at, fit = '']) => `<li><span class="retired-shot">${themed(id, '', `--at:${at}`, fit)}</span><span class="retired-name">${name}</span></li>`).join('')}</ul>
+      <div class="kept"><h4>The one that stayed</h4>
+        <button class="portal-still" type="button" aria-label="Strike the portal">${themed('portal-unlit')}${themed('portal-lit', 'lit')}</button>
+        <p class="portal-says" aria-live="polite">An unlit portal. Maybe strike it?</p>
+        <dl class="beats">
+          <div><dt>It started as a crazy idea</dt><dd>A Nether portal at the bottom of my site that you have to light yourself. It takes two to four strikes, and it’s different every time.</dd></div>
+          <div><dt>Then I made it too real</dt><dd>I tried proper rocks, roots and rough dirt. It looked uncanny, so I went back to chunky pixels.</dd></div>
+          <div><dt>Then the grass was too slow</dt><dd>It ran at about 25 frames a second on my desktop. I turned every tuft to face the same way and it went past 100.</dd></div>
+          <div><dt>Then a cat moved in</dt><dd>You can pet it. If you leave it alone for a while, it washes itself.</dd></div>
+        </dl>
+      </div>
+      <p class="story-close">${guess('I could have stopped at the first footer and nobody would have known. I would have, though.')}</p>`,
+  },
+  {
+    tab: '2. Small numbers', about: 'Shows care through exact settings you really changed. Click any row to play it.',
+    row: 'The site you’re on, down to the last quarter second',
+    html: `<p class="story-lead">${guess('Nobody asked about these numbers. They’re my favourite part.')}</p>
+      <ul class="numbers" role="list">${NUMBERS.map(([value, unit, title, copy, demo]) => `<li><button class="number" type="button"><span class="number-value">${value}<small>${unit}</small></span><span class="number-copy">${title}<span>${copy}</span></span>${demo}</button></li>`).join('')}</ul>`,
+  },
+  {
+    tab: '3. A letter', about: 'The plainest one. Just you talking, with no diagram or headings. It says the most about why, so it also has the most guesses to check.',
+    row: 'The site you’re on, and why it has a portal in it',
+    html: `<div class="letter">
+      <p>${guess('I could have put my projects in a list and called it a portfolio. You’d know what I made, and nothing about what I’m like.')}</p>
+      <p>So I filled it with things I like. The keyboard further down comes apart into keycaps, switches and a circuit board, because taking things apart is how I learn. The footer has a Nether portal you have to light yourself, because I had a crazy idea and ${guess('wanted to see if a web page could hold it')}. ${guess('The cats don’t have a reason. They’re cats.')}</p>
+      <p>A lot of the work went into parts you might not notice, like how long this panel takes to open, or how the little card on my commit graph slides from one day to the next. I kept changing them until they felt right to me.</p>
+      <p>If you came for the projects, they’re all on this list. If you have a minute, <a href="/#site-footer">go light the portal</a>.</p></div>
+      <div class="letter-end"><span>Pushkar</span><img src="../assets/stickers/cat-curious-purple.webp" alt=""></div>`,
+  },
+  {
+    tab: '4. What I cut', about: 'Shows your taste through what you threw out. All six really happened while you were building this.',
+    row: 'The site you’re on, and everything that didn’t make it',
+    html: `<p class="story-lead">${guess('The easiest way to show you what I like is to show you what I took out.')}</p>
+      <dl class="ledger">${LEDGER.map(([name, why]) => `<div><dt><span>${name}</span></dt><dd>${why}</dd></div>`).join('')}</dl>
+      <p class="story-close">${guess('What’s left is the stuff I still liked after all that.')}</p>`,
+  },
+  {
+    tab: '5. Things to find', about: 'Sends people off to play with the site instead of reading about it. The boxes tick, and could tick themselves on the real site.',
+    row: 'The site you’re on. There are six things to find in it',
+    html: `<p class="story-lead">${guess('I’d rather you played with this one than read about it.')}</p>
+      <ul class="hunt" role="list">${HUNT.map(([name, clue]) => `<li><label><input type="checkbox"><strong>${name}</strong><span>${clue}</span></label></li>`).join('')}</ul>
+      <p class="hunt-count" aria-live="polite">0 of 6 found</p>`,
+  },
+]
+
+const story = document.querySelector('#story'), tabs = document.querySelector('.sheet-tabs')
+tabs.innerHTML = OPTIONS.map(({ tab }) => `<button type="button" role="tab" aria-controls="story">${tab}</button>`).join('')
+const randomStrikes = () => 2 + Math.floor(Math.random() * 3)
+const MISSES = ['Sparks, but nothing caught. Again?', 'Almost. Give it another strike.', 'The obsidian is stubborn. Once more.']
+
+function bindPortal(portal) {
+  const says = story.querySelector('.portal-says')
+  let strikes = 0, needed = randomStrikes()
+  portal.addEventListener('click', () => {
+    if (portal.classList.contains('is-lit')) { portal.classList.remove('is-lit'); strikes = 0; needed = randomStrikes(); says.textContent = 'An unlit portal. Maybe strike it?'; return }
+    portal.classList.remove('is-struck'); void portal.offsetWidth; portal.classList.add('is-struck')
+    if (++strikes >= needed) { portal.classList.add('is-lit'); says.textContent = 'It caught.' } else says.textContent = MISSES[strikes - 1]
+  })
+}
+function play(row) {
+  row.classList.remove('playing'); void row.offsetWidth; row.classList.add('playing')
+  if (row.querySelector('.demo-portal')) row.classList.toggle('is-lit')
+}
+function show(index) {
+  const option = OPTIONS[index]
+  ;[...tabs.children].forEach((tab, i) => { tab.setAttribute('aria-selected', i === index); tab.tabIndex = i === index ? 0 : -1 })
+  document.querySelector('#sheet-about').textContent = option.about
+  document.querySelector('#row-description').textContent = option.row
+  story.innerHTML = option.html + shared
+  const portal = story.querySelector('.portal-still')
+  if (portal) bindPortal(portal)
+  story.querySelectorAll('.number').forEach(row => row.addEventListener('click', () => play(row)))
+  const boxes = [...story.querySelectorAll('.hunt input')]
+  boxes.forEach(box => box.addEventListener('change', () => {
+    const found = boxes.filter(({ checked }) => checked).length
+    story.querySelector('.hunt-count').textContent = found === boxes.length ? 'That’s all of them. Thanks for looking.' : `${found} of ${boxes.length} found`
+  }))
+  try { history.replaceState(null, '', `#${index + 1}`) } catch {}
+}
+tabs.addEventListener('click', ({ target }) => { const index = [...tabs.children].indexOf(target); if (index >= 0) show(index) })
+tabs.addEventListener('keydown', ({ key }) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[key]
+  if (!step) return
+  const next = ([...tabs.children].indexOf(document.activeElement) + step + OPTIONS.length) % OPTIONS.length
+  show(next); tabs.children[next].focus()
+})
+document.querySelector('#guesses').addEventListener('change', ({ target }) => document.body.classList.toggle('show-guesses', target.checked))
+document.querySelector('.sheet-theme').addEventListener('click', () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark' })
+show(Math.min(OPTIONS.length, Math.max(1, Number(location.hash.slice(1)) || 1)) - 1)
+</script>
+</body>
+</html>

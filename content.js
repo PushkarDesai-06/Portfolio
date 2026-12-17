@@ -124,13 +124,18 @@ window.portfolioContent = {
       links: [{ label: 'View on GitHub', url: 'https://github.com/Shaikh-Suja-Rahaman/Traffic-OpenEnv', language: 'Python' }]
     },
     {
-      id: 'portfolio', name: 'This portfolio', description: 'The site you’re on, built without a framework', type: 'Frontend / interaction design', sticker: 'portfolio',
-      diagram: { title: 'From file to page', steps: [['Content file', 'Keep the words apart from the layout'], ['Build script', 'Minify scripts and save GitHub activity'], ['Vercel', 'Serve it all as static files']] },
-      tags: ['HTML / CSS', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'], status: 'Personal site · source public',
-      summary: 'The site you’re on, written in plain HTML, CSS, and JavaScript. The keyboard that comes apart, the dotted contribution graph, and the block portal in the footer are all drawn in code.',
-      problem: 'Make a personal site that feels playful and handmade without making it slow or hard to use.',
-      approach: 'Kept the text in one content file and gave each interaction its own small script. The footer scene is built only as you get close to it, and the contribution graph reads a copy that is saved at build time and refreshed every night.',
-      decision: 'Skip the framework and let the browser do the work. The build only minifies scripts and gathers data, and animations step aside when reduced motion is on.',
+      id: 'portfolio', name: 'This portfolio', description: 'The site you’re on, and why it has a portal in it', type: 'Frontend / interaction design', sticker: 'portfolio',
+      tags: ['HTML / CSS', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'],
+      letter: {
+        title: 'I had a lot of fun making this one.',
+        paragraphs: [
+          'I filled it with things I like. The keyboard further down comes apart into keycaps, switches and a circuit board, because taking things apart is how I learn. The footer has a Nether portal you have to light yourself, because I had a crazy idea and wanted to see if a web page could hold it. The cats don’t have a reason. They’re just cats. 😼',
+          'A lot of the work went into parts you might not notice, like how long this panel takes to open, or how the little card on my commit graph slides from one day to the next. I kept changing them until they felt right to me.',
+          'If you came for the projects, they’re all on this list. If you have a minute, go light the portal.'
+        ],
+        link: { text: 'go light the portal', url: '#site-footer' },
+        signature: '~Pushkar :)'
+      },
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Portfolio', language: 'HTML' }]
     },
     {

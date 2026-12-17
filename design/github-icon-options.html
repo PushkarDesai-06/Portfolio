@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub icon options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Newsreader:opsz@6..72&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  main { width: min(100% - 2rem, 40rem); margin: 0 auto; padding: 2.5rem 0 4rem; display: grid; gap: 1.6rem; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  h1 { font: 400 2rem/1.1 var(--serif); letter-spacing: -.02em; }
+  .option h2 { font-size: .9375rem; font-weight: 600; letter-spacing: 0; }
+  .option p { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+  .option .project-links { margin-top: .6rem; }
+  .switch-theme { padding: .5rem .9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: .875rem; }
+
+  .mark-dots canvas { width: 100%; height: 100%; }
+  .link-tile-mark.mark-dots { background: none; }
+
+  .link-tile-mark.mark-keycap { background: none; }
+  .keycap-key { position: relative; width: 2.7rem; height: 2.7rem; padding: .16rem .3rem .5rem; border-radius: 8px; background: linear-gradient(90deg, #cfc5b2, #b8ad9a 18% 82%, #a59a87); box-shadow: 0 3px 0 #27242c; transition: translate .12s, box-shadow .12s; }
+  .keycap-top { display: grid; place-items: center; height: 100%; border-radius: 5px; background: linear-gradient(#f4ecdd, #e6dcc9); color: #3a3542; }
+  .mark-keycap svg { width: 1.2rem; height: 1.2rem; }
+  .link-tile:is(:hover, :focus-visible) .keycap-key { translate: 0 3px; box-shadow: 0 0 0 #27242c, 0 0 16px 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .link-tile:is(:hover, :focus-visible) .keycap-top { color: #6d4f95; }
+
+  .link-tile-mark.mark-cat { overflow: hidden; align-items: end; }
+  .mark-cat img { width: 2.5rem; translate: 0 34%; transition: translate .6s var(--pop-spring), rotate .6s var(--pop-spring); }
+  .link-tile:is(:hover, :focus-visible) .mark-cat img { translate: 0 -4%; rotate: -7deg; }
+
+  .link-tile-mark.mark-solid { background: none; color: var(--ink); }
+  .link-tile .mark-solid svg { width: 2.5rem; height: 2.5rem; fill: currentColor; stroke: none; transition: scale .5s var(--pop-spring), rotate .7s var(--pop-spring), color .3s; }
+  .link-tile:is(:hover, :focus-visible) .mark-solid svg { scale: 1.06; rotate: -12deg; color: var(--accent); }
+
+  .link-tile-mark.mark-project { position: relative; width: 3.4rem; background: none; }
+  .mark-project .sticker-art { width: 3.3rem; transition: rotate .5s var(--pop-spring), scale .5s var(--pop-spring); }
+  .mark-project .badge { position: absolute; right: -.15rem; bottom: -.1rem; display: grid; place-items: center; width: 1.3rem; aspect-ratio: 1; border-radius: 50%; background: var(--surface); }
+  .link-tile .badge svg { width: 1.05rem; height: 1.05rem; fill: var(--ink); stroke: none; transition: scale .5s var(--pop-spring) .08s; }
+  .link-tile:is(:hover, :focus-visible) .sticker-art { rotate: -8deg; scale: 1.08; }
+  .link-tile:is(:hover, :focus-visible) .badge svg { scale: 1.18; }
+</style>
+</head>
+<body>
+<main><header><h1>GitHub icon options</h1><button class="switch-theme" type="button">Switch theme</button></header></main>
+<script>
+const MARK = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'
+const solid = `<svg viewBox="0 0 16 16" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="${MARK}"/></svg>`
+const line = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="github-tail" d="M9 19c-4 1-4-2-6-2"/><path d="M15 22v-3a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.3 4.3 0 0 0-.1-3.4S17.4 3.3 15 5a11 11 0 0 0-6 0C6.6 3.3 5.6 3.6 5.6 3.6A4.3 4.3 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.4c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 19v3"/></svg>'
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>'
+const OPTIONS = [
+  { name: 'Now', note: 'Thin outline with a wagging tail.', kind: '', art: line },
+  { name: '1. Dots', note: 'The GitHub logo drawn in dots, like your site logo. A bright ring passes through it on hover.', kind: 'mark-dots', art: '<canvas></canvas>' },
+  { name: '2. Keycap', note: 'A keycap with the logo printed on it. It presses down and glows on hover.', kind: 'mark-keycap', art: `<span class="keycap-key"><span class="keycap-top">${solid}</span></span>` },
+  { name: '3. Your cat', note: 'Your own smirking cat instead of GitHub’s. It pops up on hover.', kind: 'mark-cat', art: '<img src="../assets/stickers/cat-smirk-purple.webp" alt="">' },
+  { name: '4. Solid logo', note: 'The real filled GitHub logo, larger and without a box. It tilts and turns lavender on hover.', kind: 'mark-solid', art: solid },
+  { name: '5. Project sticker', note: 'The project’s own drawing with a small GitHub badge, so every tile looks different.', kind: 'mark-project', art: `<span class="sticker-art" data-art="kreo"></span><span class="badge">${solid}</span>` },
+]
+document.querySelector('main').insertAdjacentHTML('beforeend', OPTIONS.map(({ name, note, kind, art }) => `<section class="option"><h2>${name}</h2><p>${note}</p><div class="project-links"><a class="link-tile" href="https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux" target="_blank" rel="noopener noreferrer">
+  <span class="link-tile-mark ${kind}">${art}</span><span class="link-tile-copy"><span class="link-tile-owner">PushkarDesai-06</span><strong class="link-tile-name">Kreo-Hive65-Rgb-Linux</strong><span class="link-tile-meta"><span class="link-tile-language" data-language="Python">Python</span></span></span>
+  <span class="link-tile-action"><span>View on GitHub</span><span class="link-tile-arrow">${arrow}${arrow}</span></span></a></div></section>`).join(''))
+document.querySelector('.switch-theme').addEventListener('click', () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; drawDots(1) })
+
+const CELLS = 19, canvas = document.querySelector('.mark-dots canvas'), context = canvas.getContext('2d'), shape = new Path2D(MARK), size = 45, pitch = size / CELLS
+const probe = document.createElement('canvas').getContext('2d')
+const cells = Array.from({ length: CELLS * CELLS }, (_, index) => ({ column: index % CELLS, row: Math.floor(index / CELLS) })).map(cell => {
+  let hits = 0
+  for (let i = 0; i < 25; i++) hits += probe.isPointInPath(shape, (cell.column + (i % 5 + .5) / 5) / CELLS * 16, (cell.row + (Math.floor(i / 5) + .5) / 5) / CELLS * 16)
+  return { ...cell, cover: hits / 25 }
+}).filter(cell => cell.cover > .3)
+canvas.width = canvas.height = size * 3
+function drawDots(progress) {
+  context.setTransform(3, 0, 0, 3, 0, 0); context.clearRect(0, 0, size, size)
+  context.fillStyle = getComputedStyle(canvas).getPropertyValue('--accent')
+  for (const { column, row, cover } of cells) {
+    const distance = Math.hypot(column - 9, row - 9) / 13, ring = Math.exp(-(((progress * 1.5 - .2 - distance) / .14) ** 2))
+    context.globalAlpha = progress >= 1 ? .85 : .6 + .4 * ring
+    context.beginPath(); context.arc((column + .5) * pitch, (row + .5) * pitch, pitch * (.26 + .14 * cover + .16 * (progress < 1 ? ring : 0)), 0, 7); context.fill()
+  }
+}
+drawDots(1)
+let wave = 0
+canvas.closest('.link-tile').addEventListener('pointerenter', () => { cancelAnimationFrame(wave); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const start = performance.now(); wave = requestAnimationFrame(function step(time) { const progress = Math.min((time - start) / 900, 1); drawDots(progress); if (progress < 1) wave = requestAnimationFrame(step) }) })
+</script>
+<script src="../link-tile-dots.js"></script>
+</body>
+</html>
