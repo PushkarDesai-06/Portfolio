@@ -163,8 +163,28 @@
   themeToggle.addEventListener('click', toggleTheme);
 
   const projectDetailsTemplate = document.querySelector('#project-details-template');
-  function createProjectDetails(project) {
-    const panel = projectDetailsTemplate.content.firstElementChild.cloneNode(true);
+  const projectLetterTemplate = document.querySelector('#project-letter-template');
+
+  function createLetter({ title, paragraphs, link, signature }) {
+    const letter = projectLetterTemplate.content.firstElementChild.cloneNode(true);
+    letter.querySelector('.letter-title').textContent = title;
+    letter.querySelector('.letter-signature').textContent = signature;
+    letter.querySelector('.letter-body').append(...paragraphs.map(text => {
+      const paragraph = document.createElement('p');
+      const [before, after] = text.split(link.text);
+      paragraph.append(before);
+      if (after !== undefined) {
+        const anchor = document.createElement('a');
+        anchor.href = link.url;
+        anchor.textContent = link.text;
+        paragraph.append(anchor, after);
+      }
+      return paragraph;
+    }));
+    return letter;
+  }
+
+  function fillCaseStudy(panel, project) {
     for (const key of ['status', 'summary', 'problem', 'approach', 'decision']) {
       panel.querySelector(`.project-${key}`).textContent = project[key];
     }
@@ -179,6 +199,14 @@
       step.append(name, description);
       return step;
     }));
+  }
+
+  function createProjectDetails(project) {
+    const panel = projectDetailsTemplate.content.firstElementChild.cloneNode(true);
+    if (project.letter) {
+      panel.querySelectorAll('.project-status, .project-summary, .diagram, .case-study').forEach(section => section.remove());
+      panel.querySelector('.project-details-content').prepend(createLetter(project.letter));
+    } else fillCaseStudy(panel, project);
     panel.querySelector('.tags').append(...project.tags.map(tag => {
       const element = document.createElement('li');
       element.textContent = tag;

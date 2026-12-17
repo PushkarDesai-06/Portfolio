@@ -147,6 +147,10 @@
   button.addEventListener('pointerover', event => lightKey(event.target.closest('.keycap')?.dataset.key));
   button.addEventListener('pointerleave', () => lightKey());
 
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => button.classList.toggle('is-offscreen', !entries.at(-1).isIntersecting)).observe(button);
+  }
+
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.whenFirstSeen) setOpen(true);
   else window.whenFirstSeen(button, .55, () => setOpen(true));
 })();
