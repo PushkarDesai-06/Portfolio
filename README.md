@@ -8,7 +8,7 @@ A responsive, dark-first developer portfolio inspired by the personal, tactile p
 npm run dev
 ```
 
-Open `http://localhost:4173`. Set `PORT` to use another port. Run `npm run check` for JavaScript syntax validation and `npm test` for site URL and contribution parsing checks.
+Open `http://localhost:4173`. Set `PORT` to use another port. Run `npm run check` for JavaScript syntax validation and `npm test` for the site URL, contribution parsing, problem form and dev server checks.
 
 For another device on Tailscale, run `HOST=<this-computer-tailscale-ip> npm run dev` and open `http://<this-computer-tailscale-ip>:4173` on that device. The default listener remains loopback-only.
 
@@ -18,9 +18,25 @@ Run `npm run build` to prepare the static files in `dist/`. Sites hosting config
 
 The mechanical keyboard opens the page on a lavender halftone field. A centered introduction leads into a ruled project index with a featured Kreo Hive 65 study. A keyboard that comes apart into keycaps, switches, controller and case sits beside the Behind the pixels biography. Each project row expands to show its diagram and case study. Section breaks and type treatments carry through the profile, contact, footer, and utility states.
 
-Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, open source contributions, and public contact links. The Open source section lists pull requests to Caelestia, Vicinae and CrownOS; star counts refresh from the GitHub API like Kreo's. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. No contact form sends or stores data.
+Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, open source contributions, and public contact links. The Open source section lists pull requests to Caelestia, Vicinae and CrownOS; star counts refresh from the GitHub API like Kreo's. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. The Have a problem? form is the only thing that collects data; its answers go to a Google Sheet.
 
 Each project supports a title, description, discipline, a diagram with labelled steps, tags, summary, question, approach, decision, public links, and optional benchmark context. A project can have a `letter` (title, paragraphs, one linked phrase, signature) in place of the diagram and case study, as this portfolio does. Six case studies cover the Linux keyboard controller, typeahead service, LearnPath, HTTP server, Traffic-OpenEnv, and browser agent. Source attribution, benchmark conditions, and implementation limits are preserved.
+
+## Problem form
+
+The Have a problem? section posts to `api/problem.js`, a Vercel Function that adds one row to a Google Sheet: time (UTC), name, contact, problem. The logic lives in `server/problem.js`, outside `api/`, so it does not become a route of its own. It needs no npm packages.
+
+1. In Google Cloud, enable the Google Sheets API, create a service account and download a JSON key for it.
+2. Create a sheet and share it with the service account's email as an Editor. Rows go to the first tab, in columns A to D.
+3. In Vercel, add these environment variables and redeploy.
+
+| Variable | Value |
+| --- | --- |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | `client_email` from the JSON key |
+| `GOOGLE_PRIVATE_KEY` | `private_key` from the JSON key, with or without its `\n` escapes |
+| `SHEET_ID` | The part of the sheet's URL between `/d/` and `/edit` |
+
+For local use, put the same variables in `.env.local`, which Git ignores; `npm run dev` reads it. Without them the form reports that the message was not sent, and the log names what is missing. Logs never include answers or credentials. A hidden field catches simple bots; add a rate limit for `/api/problem` in the Vercel Firewall for anything more persistent.
 
 ## Interaction
 
@@ -63,4 +79,4 @@ Headlines use Bogue Thin when installed locally. Newsreader is the web fallback,
 
 ## Scope
 
-The website runs as a static site with a local development server. Vercel builds it with `npm run build` and serves `dist/`, as set in `vercel.json`. Link previews on LinkedIn, X and other sites use the Open Graph and Twitter tags in `index.html`. Their absolute URLs come from `%SITE_URL%`, which the build and the dev server replace with `SITE_URL` when it is set, otherwise with the canonical domain https://pushkardesai.com. The same placeholder fills `robots.txt`, `sitemap.xml` and the JSON-LD profile in `index.html`. Kreo's star and fork counts start from the values in `content.js`, then refresh from the GitHub API and are cached in the browser for six hours. Set `repoStatsPlacement` in `content.js`, or add `?stats=eyebrow|art|status|all` to the URL, to choose where they appear; the GitHub tile in the case study always shows them. Page views are counted by Vercel Web Analytics, which is cookieless; `index.html` loads `/_vercel/insights/script.js` only over HTTPS, so the local dev server stays quiet. Turn it on under the project's Analytics tab in Vercel. The share image is `assets/og-image.jpg`, rendered from `design/og-card.html` at 1200 by 630. Public content is stored separately from presentation and can be updated in `content.js`. The source candidate JSON is not copied into the project or served by the development server.
+The website runs as a static site, plus one Vercel Function for the problem form, with a local development server. Vercel builds it with `npm run build` and serves `dist/`, as set in `vercel.json`. Link previews on LinkedIn, X and other sites use the Open Graph and Twitter tags in `index.html`. Their absolute URLs come from `%SITE_URL%`, which the build and the dev server replace with `SITE_URL` when it is set, otherwise with the canonical domain https://pushkardesai.com. The same placeholder fills `robots.txt`, `sitemap.xml` and the JSON-LD profile in `index.html`. Kreo's star and fork counts start from the values in `content.js`, then refresh from the GitHub API and are cached in the browser for six hours. Set `repoStatsPlacement` in `content.js`, or add `?stats=eyebrow|art|status|all` to the URL, to choose where they appear; the GitHub tile in the case study always shows them. Page views are counted by Vercel Web Analytics, which is cookieless; `index.html` loads `/_vercel/insights/script.js` only over HTTPS, so the local dev server stays quiet. Turn it on under the project's Analytics tab in Vercel. The share image is `assets/og-image.jpg`, rendered from `design/og-card.html` at 1200 by 630. Public content is stored separately from presentation and can be updated in `content.js`. The source candidate JSON is not copied into the project or served by the development server.

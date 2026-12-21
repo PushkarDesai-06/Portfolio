@@ -969,6 +969,50 @@ a.no-script { text-decoration: underline; }
 .highlight { padding-block: .5rem; }
 .highlight p { margin-top: .14rem; }
 
+.problem-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  position: relative;
+  margin-inline: var(--gutter);
+}
+.problem-field { display: grid; gap: .4rem; font-size: .9375rem; font-weight: 600; }
+.problem-field small { margin-inline-start: .3rem; color: var(--quiet); font-size: .8125rem; font-weight: 400; }
+.problem-field-wide, .problem-send { grid-column: 1 / -1; }
+.problem-field :is(input, textarea) {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  transition: border-color .18s;
+}
+.problem-field textarea { display: block; min-height: 8.5rem; resize: vertical; }
+.problem-field :is(input, textarea):hover { border-color: var(--quiet); }
+.problem-field :is(input, textarea):focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.problem-field [aria-invalid=true] { border-color: var(--accent); }
+.problem-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.problem-send { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; }
+.problem-send button {
+  min-height: 2.875rem;
+  padding: .55rem 1.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .9375rem;
+  font-weight: 600;
+  transition: background-color .18s;
+}
+.problem-send button:hover { background: var(--accent); }
+.problem-send button[aria-disabled=true] { background: var(--quiet); cursor: default; }
+.problem-send p { flex: 1 1 14rem; color: var(--muted); font-size: .9375rem; }
+.problem-send p a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.problem-send [data-tone=sent] { color: var(--accent); }
+
 .contact-section {
   --sleeping-cat-room: 2.5rem;
   position: relative;
@@ -1084,7 +1128,7 @@ a.no-script { text-decoration: underline; }
 @media (max-width: 520px) {
   .project-steps { grid-template-columns: minmax(0,1fr); gap: .7rem; }
   .profile-details { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
-  .contact-grid { grid-template-columns: minmax(0,1fr); }
+  .contact-grid, .problem-form { grid-template-columns: minmax(0,1fr); }
   .contact-card:nth-child(n) { border-right: 0; border-bottom: 1px solid var(--soft-border); }
   .contact-card:last-child { border-bottom: 0; }
 }
