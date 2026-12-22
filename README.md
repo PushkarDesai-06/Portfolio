@@ -36,7 +36,7 @@ The Have a problem? section posts to `api/problem.js`, a Vercel Function that ad
 | `GOOGLE_PRIVATE_KEY` | `private_key` from the JSON key, with or without its `\n` escapes |
 | `SHEET_ID` | The part of the sheet's URL between `/d/` and `/edit` |
 
-For local use, put the same variables in `.env.local`, which Git ignores; `npm run dev` reads it. Without them the form reports that the message was not sent, and the log names what is missing. Logs never include answers or credentials. A hidden field catches simple bots; add a rate limit for `/api/problem` in the Vercel Firewall for anything more persistent.
+For local use, put the same variables in `.env.local`, which Git ignores; `npm run dev` reads it. Without them the form reports that the message was not sent, and the log names what is missing. Logs never include answers or credentials. A hidden field catches simple bots; a Vercel Firewall rule allows each IP address five requests to paths starting with `/api/problem` every ten minutes. `npm run test:rate-limit` checks that rule on the live site with empty forms, so nothing is saved, but the form then refuses answers from your connection for up to ten minutes. Set `SITE_URL` to check another address.
 
 ## Interaction
 
