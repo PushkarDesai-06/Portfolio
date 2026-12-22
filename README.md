@@ -28,7 +28,7 @@ The Have a problem? section posts to `api/problem.js`, a Vercel Function that ad
 
 1. In Google Cloud, enable the Google Sheets API, create a service account and download a JSON key for it.
 2. Create a sheet and share it with the service account's email as an Editor. Rows go to the first tab, in columns A to D.
-3. In Vercel, add these environment variables and redeploy.
+3. In Vercel, add these environment variables to Production only, then redeploy. Preview builds run code that has not been merged, so they should not hold a key to the real sheet; the form reports that the message was not sent there.
 
 | Variable | Value |
 | --- | --- |
@@ -36,7 +36,7 @@ The Have a problem? section posts to `api/problem.js`, a Vercel Function that ad
 | `GOOGLE_PRIVATE_KEY` | `private_key` from the JSON key, with or without its `\n` escapes |
 | `SHEET_ID` | The part of the sheet's URL between `/d/` and `/edit` |
 
-For local use, put the same variables in `.env.local`, which Git ignores; `npm run dev` reads it. Without them the form reports that the message was not sent, and the log names what is missing. Logs never include answers or credentials. A hidden field catches simple bots; add a rate limit for `/api/problem` in the Vercel Firewall for anything more persistent.
+For local use, put the same variables in `.env.local`, which Git ignores; `npm run dev` reads it. Without them the form reports that the message was not sent, and the log names what is missing. Logs never include answers or credentials. A hidden field catches simple bots; a Vercel Firewall rule allows each IP address five requests to paths starting with `/api/problem` every ten minutes. `npm run test:rate-limit` checks that rule on the live site with empty forms, so nothing is saved, but the form then refuses answers from your connection for up to ten minutes. Set `SITE_URL` to check another address.
 
 ## Interaction
 

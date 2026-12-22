@@ -996,19 +996,53 @@ a.no-script { text-decoration: underline; }
 .problem-field [aria-invalid=true] { border-color: var(--accent); }
 .problem-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .problem-send { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; }
-.problem-send button {
-  min-height: 2.875rem;
-  padding: .55rem 1.25rem;
-  border: 0;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--paper);
+.send-key {
+  --travel: 7px;
+  position: relative;
+  padding: 0 0 var(--travel);
+  margin-inline: 3px;
+  border-radius: 11px;
+  background: none;
   font-size: .9375rem;
   font-weight: 600;
-  transition: background-color .18s;
+  user-select: none;
 }
-.problem-send button:hover { background: var(--accent); }
-.problem-send button[aria-disabled=true] { background: var(--quiet); cursor: default; }
+.send-key::before {
+  content: '';
+  position: absolute;
+  inset: var(--travel) -3px -3px;
+  border-radius: 11px;
+  background: #17131f;
+  box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px transparent;
+  transition: box-shadow .35s;
+}
+.send-key-side {
+  position: absolute;
+  inset: var(--travel) 0 0;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #5f4488, #7a5ca6 12% 88%, #553c7b);
+}
+.send-key-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  height: 2.875rem;
+  padding: 0 1rem 0 1.15rem;
+  border-radius: 9px;
+  background: linear-gradient(#cdbdea, #b7a3db);
+  box-shadow: inset 0 1px 0 #fff8, inset 0 -5px 8px -4px #6d4f9566;
+  color: #251a38;
+  transition: translate .35s cubic-bezier(.3, .7, .4, 1.5);
+}
+.send-label { min-width: 5.75rem; text-align: start; }
+.send-key:is(:focus-visible, [aria-disabled=true])::before { box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px #a37be0bf; }
+@media (hover: hover) {
+  .send-key:hover::before { box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px #a37be0bf; }
+  .send-key:hover .send-key-top { translate: 0 2px; }
+}
+.send-key:is(:active, [aria-disabled=true]) .send-key-top { translate: 0 calc(var(--travel) - 1px); transition-duration: .04s; }
+.send-key[aria-disabled=true] { cursor: default; }
 .problem-send p { flex: 1 1 14rem; color: var(--muted); font-size: .9375rem; }
 .problem-send p a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .problem-send [data-tone=sent] { color: var(--accent); }
