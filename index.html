@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Instrument+Serif:ital@1&amp;family=Newsreader:ital,opsz@0,6..72;1,6..72&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;text=p&amp;display=block">
   <link rel="stylesheet" href="styles.css">
-  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.about-parts,.profile-index,.footer-scene,.contact-grid{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
+  <noscript><style>.header-actions,[data-sticker],.cat-peek,.cat-sleep,.about-parts,.profile-index,.footer-scene,.contact-grid,#problem{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}</style></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     const servedByVercel = location.protocol === 'https:';
@@ -58,6 +58,7 @@
   <script src="dot-fields.js" defer></script>
   <script src="margin-dots.js" defer></script>
   <script src="keyboard-parts.js" defer></script>
+  <script src="problem-form.js" defer></script>
 </head>
 <body>
 <div class="site-loader" id="site-loader">
@@ -153,6 +154,17 @@
           <section class="profile-group"><h3 class="profile-heading">Highlights</h3><div class="highlights" id="highlights"></div></section>
         </div>
       </section>
+      <section class="section" id="problem" aria-labelledby="problem-title">
+        <div class="section-heading"><h2 id="problem-title">Have a problem?</h2></div>
+        <p class="section-copy">Let me attempt to solve it. It can be a bug, something slow, or a thing you wish existed.</p>
+        <form class="problem-form" id="problem-form" action="/api/problem" method="post">
+          <label class="problem-field"><span>Your name <small>optional</small></span><input name="name" type="text" maxlength="100" autocomplete="name"></label>
+          <label class="problem-field"><span>Where can I reach you?</span><input name="contact" type="text" maxlength="200" autocomplete="email" autocapitalize="none" spellcheck="false" required></label>
+          <label class="problem-field problem-field-wide"><span>What’s the problem?</span><textarea name="problem" maxlength="5000" rows="5" required></textarea></label>
+          <label class="problem-trap" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+          <div class="problem-send"><button type="submit">Send it over</button><p id="problem-status" role="status"></p></div>
+        </form>
+      </section>
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">Catch me here</h2>
         <p class="contact-intro">A project, a question, or a shared curiosity. I’d like to hear it.</p>
@@ -221,7 +233,7 @@
 <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-heading">
   <div class="command-top art-surface"><h2 id="command-heading">Quick navigation</h2><button class="icon-button command-close" type="button" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
   <nav class="command-links" aria-label="Portfolio sections">
-    <a href="#work">Selected work</a><a href="#open-source">Open source</a><a href="#activity">A year in commits</a><a href="#about">Behind the pixels</a><a href="#contact">Get in touch</a>
+    <a href="#work">Selected work</a><a href="#open-source">Open source</a><a href="#activity">A year in commits</a><a href="#about">Behind the pixels</a><a href="#problem">Have a problem?</a><a href="#contact">Get in touch</a>
   </nav>
   <div class="command-footer"><button type="button" class="command-theme">Switch to dark mode</button><kbd>Esc to close</kbd></div>
 </dialog>
