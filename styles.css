@@ -972,76 +972,63 @@ a.no-script { text-decoration: underline; }
 .problem-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
+  gap: 1.3rem 1.1rem;
   position: relative;
   margin-inline: var(--gutter);
 }
 .problem-field { display: grid; gap: .4rem; font-size: .9375rem; font-weight: 600; }
 .problem-field small { margin-inline-start: .3rem; color: var(--quiet); font-size: .8125rem; font-weight: 400; }
 .problem-field-wide, .problem-send { grid-column: 1 / -1; }
-.problem-field :is(input, textarea) {
+.problem-field > span:first-child { position: relative; z-index: 1; }
+.portal-box { display: block; position: relative; isolation: isolate; padding: 12px; background: #0c0814; }
+.portal-box::before { content: ''; position: absolute; inset: 10px; z-index: -2; background: var(--raised); }
+.portal-box canvas { position: absolute; inset: -14px; z-index: -1; pointer-events: none; image-rendering: pixelated; }
+.portal-box :is(input, textarea) {
+  display: block;
   width: 100%;
-  min-height: 2.875rem;
-  padding: .65rem .8rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--raised);
+  min-height: 3.4rem;
+  padding: .95rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  outline: 2px solid transparent;
+  background: none;
   color: var(--ink);
   font: 400 1rem/1.5 var(--sans);
-  transition: border-color .18s;
 }
-.problem-field textarea { display: block; min-height: 8.5rem; resize: vertical; }
-.problem-field :is(input, textarea):hover { border-color: var(--quiet); }
-.problem-field :is(input, textarea):focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
-.problem-field [aria-invalid=true] { border-color: var(--accent); }
+.portal-box textarea { min-height: 9.5rem; resize: vertical; }
+.portal-box:has([aria-invalid=true]) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .problem-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .problem-send { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; }
 .send-key {
-  --travel: 7px;
+  --travel: 6px;
   position: relative;
   padding: 0 0 var(--travel);
-  margin-inline: 3px;
-  border-radius: 11px;
   background: none;
   font-size: .9375rem;
   font-weight: 600;
   user-select: none;
 }
-.send-key::before {
-  content: '';
-  position: absolute;
-  inset: var(--travel) -3px -3px;
-  border-radius: 11px;
-  background: #17131f;
-  box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px transparent;
-  transition: box-shadow .35s;
-}
 .send-key-side {
   position: absolute;
   inset: var(--travel) 0 0;
-  border-radius: 9px;
-  background: linear-gradient(90deg, #5f4488, #7a5ca6 12% 88%, #553c7b);
+  background: repeating-linear-gradient(90deg, #2c1d4b 0 30px, #150c26 30px 32px);
 }
 .send-key-top {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  height: 2.875rem;
-  padding: 0 1rem 0 1.15rem;
-  border-radius: 9px;
-  background: linear-gradient(#cdbdea, #b7a3db);
-  box-shadow: inset 0 1px 0 #fff8, inset 0 -5px 8px -4px #6d4f9566;
-  color: #251a38;
+  justify-content: space-between;
+  width: 11.5rem;
+  height: 3.5rem;
+  padding-inline: 1.75rem;
+  color: #efe6ff;
   transition: translate .35s cubic-bezier(.3, .7, .4, 1.5);
 }
-.send-label { min-width: 5.75rem; text-align: start; }
-.send-key:is(:focus-visible, [aria-disabled=true])::before { box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px #a37be0bf; }
+.send-key-top::before { background: #1f1038; }
+.send-key svg { width: 22px; height: 16px; fill: currentColor; stroke: none; shape-rendering: crispEdges; }
 @media (hover: hover) {
-  .send-key:hover::before { box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px #a37be0bf; }
   .send-key:hover .send-key-top { translate: 0 2px; }
 }
-.send-key:is(:active, [aria-disabled=true]) .send-key-top { translate: 0 calc(var(--travel) - 1px); transition-duration: .04s; }
+.send-key:is(:active, [aria-disabled=true]) .send-key-top { translate: 0 var(--travel); transition-duration: .04s; }
 .send-key[aria-disabled=true] { cursor: default; }
 .problem-send p { flex: 1 1 14rem; color: var(--muted); font-size: .9375rem; }
 .problem-send p a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
