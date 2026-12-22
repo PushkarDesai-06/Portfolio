@@ -2,7 +2,8 @@
   const form = document.querySelector('#problem-form');
   const status = document.querySelector('#problem-status');
   const submit = form.querySelector('[type=submit]');
-  const submitLabel = submit.textContent;
+  const label = submit.querySelector('.send-label');
+  const restingLabel = label.textContent;
   const TIMEOUT_MS = 20000;
   const complaints = {
     name: 'That name is a bit long. Could you shorten it?',
@@ -14,7 +15,7 @@
   function setSending(value) {
     sending = value;
     submit.setAttribute('aria-disabled', String(value));
-    submit.textContent = value ? 'Sending…' : submitLabel;
+    label.textContent = value ? 'Sending…' : restingLabel;
   }
 
   function show(tone, ...message) {
