@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text box options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Newsreader:opsz@6..72&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  html { overflow-x: clip; }
+  body { background: var(--paper); }
+  main { width: min(100% - 2.5rem, 44rem); margin: 0 auto; padding: 2.5rem 0 5rem; display: grid; gap: 3.5rem; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  h1 { font: 400 2rem/1.1 var(--serif); letter-spacing: -.02em; }
+  .option h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
+  .option > p { margin: .15rem 0 1.4rem; color: var(--muted); font-size: .9375rem; }
+  .option .problem-form { margin-inline: 0; gap: 1.3rem 1.1rem; }
+  .switch-theme { padding: .5rem .9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: .875rem; }
+
+  .problem-field > span:first-child { position: relative; z-index: 1; }
+  .problem-field :is(input, textarea) {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--raised);
+    color: var(--ink);
+    font: 400 1rem/1.5 var(--sans);
+    transition: border-color .18s;
+  }
+  .problem-field textarea { display: block; min-height: 8.5rem; resize: vertical; }
+  .problem-field :is(input, textarea):hover { border-color: var(--quiet); }
+  .problem-field :is(input, textarea):focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+  .problem-field [aria-invalid=true] { border-color: var(--accent); }
+
+  .box { position: relative; isolation: isolate; display: block; padding: var(--rim); }
+  .box canvas { position: absolute; z-index: -1; pointer-events: none; }
+  .box :is(input, textarea), .box :is(input, textarea):is(:hover, :focus-visible) { border-color: transparent; outline: none; }
+  .box :is(input, textarea) { background: transparent; }
+
+  .portal { --rim: 12px; }
+  .portal::before { content: ''; position: absolute; inset: 10px; z-index: -2; background: var(--raised); }
+  .portal canvas { image-rendering: pixelated; }
+  .portal :is(input, textarea) { padding: .95rem 1.25rem; }
+
+  .backlit { --rim: 7px; border-radius: 13px; }
+  .backlit::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 13px; background: #17131f; box-shadow: 0 0 0 1px var(--soft-border), inset 0 1px 0 #ffffff14; }
+  .backlit canvas { z-index: 0; }
+  .backlit :is(input, textarea), .backlit :is(input, textarea):hover { background: var(--raised); border-radius: 7px; }
+
+  .yarn { --rim: 5px; }
+  .yarn::before { content: ''; position: absolute; inset: 5px; z-index: -2; border-radius: 9px; background: var(--raised); }
+  .yarn canvas { z-index: 1; }
+  .yarn .watcher { position: absolute; right: 3.2rem; bottom: calc(100% - 7px); z-index: 0; width: 84px; height: 51px; overflow: hidden; pointer-events: none; }
+  .yarn .watcher img { display: block; width: 100%; translate: 0 62%; transition: translate .6s var(--pop-spring); }
+  .yarn:focus-within .watcher img { translate: 0 0; }
+
+  .graph { --rim: 20px; }
+  .graph::before { content: ''; position: absolute; inset: 18px; z-index: -2; border-radius: 6px; background: var(--raised); }
+
+  .halftone { --rim: 0px; }
+  .halftone::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: 6px; background: var(--raised); }
+  .halftone :is(input, textarea) { border-color: var(--border); }
+  .halftone :is(input, textarea):hover { border-color: var(--quiet); }
+  .halftone :is(input, textarea):focus-visible { border-color: var(--accent); }
+  .send-key {
+    --travel: 7px;
+    position: relative;
+    padding: 0 0 var(--travel);
+    margin-inline: 3px;
+    border-radius: 11px;
+    background: none;
+    font-size: .9375rem;
+    font-weight: 600;
+    user-select: none;
+  }
+  .send-key::before {
+    content: '';
+    position: absolute;
+    inset: var(--travel) -3px -3px;
+    border-radius: 11px;
+    background: #17131f;
+    box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px transparent;
+    transition: box-shadow .35s;
+  }
+  .send-key-side {
+    position: absolute;
+    inset: var(--travel) 0 0;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #5f4488, #7a5ca6 12% 88%, #553c7b);
+  }
+  .send-key-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    height: 2.875rem;
+    padding: 0 1rem 0 1.15rem;
+    border-radius: 9px;
+    background: linear-gradient(#cdbdea, #b7a3db);
+    box-shadow: inset 0 1px 0 #fff8, inset 0 -5px 8px -4px #6d4f9566;
+    color: #251a38;
+    transition: translate .35s cubic-bezier(.3, .7, .4, 1.5);
+  }
+  .send-label { min-width: 5.75rem; text-align: start; }
+  .send-key:is(:focus-visible, [aria-disabled=true])::before { box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px #a37be0bf; }
+  @media (hover: hover) {
+    .send-key:hover::before { box-shadow: 0 0 0 1px var(--soft-border), 0 4px 22px 3px #a37be0bf; }
+    .send-key:hover .send-key-top { translate: 0 2px; }
+  }
+  .send-key:is(:active, [aria-disabled=true]) .send-key-top { translate: 0 calc(var(--travel) - 1px); transition-duration: .04s; }
+  .send-key[aria-disabled=true] { cursor: default; }
+  .send-key svg { width: 20px; height: 20px; fill: none; stroke: currentColor; shape-rendering: auto; }
+  .send-key-top::before { content: none; }
+</style>
+</head>
+<body>
+<main><header><h1>Text box options</h1><button class="switch-theme" type="button">Switch theme</button></header></main>
+<script>
+const OPTIONS = [
+  { name: '1. Portal frame', kind: 'portal', note: 'Blocky obsidian, like the portal in your footer. Click in and it lights: purple leaks in from the edges, and typing throws off sparks.' },
+  { name: '2. Backlit case', kind: 'backlit', note: 'The dark case your Enter key already sits in. Every key you press sends light running around the edge from where you are typing.' },
+  { name: '3. Ball of yarn', kind: 'yarn', note: 'Your cat pops up to watch a ball of yarn roll around the box as you type, leaving its thread behind as the border.' },
+  { name: '4. Contribution border', kind: 'graph', note: 'A border of empty contribution dots. Each character fills one in, and deleting empties it again.' },
+  { name: '5. Halftone ripple', kind: 'halftone', note: 'The dots from your header, gathered around the box. Each key sends a ripple out through them.' },
+];
+const box = (kind, field) => `<span class="box ${kind}">${field}</span>`;
+const cat = '<span class="watcher"><img src="../assets/stickers/cat-peek-purple.webp" alt=""></span>';
+document.querySelector('main').insertAdjacentHTML('beforeend', OPTIONS.map(({ name, note, kind }) => `<section class="option"><h2>${name}</h2><p>${note}</p>
+  <form class="problem-form">
+    <label class="problem-field"><span>Your name <small>optional</small></span>${box(kind, '<input type="text" autocomplete="off">')}</label>
+    <label class="problem-field"><span>Where can I reach you?</span>${box(kind, '<input type="text" autocomplete="off" spellcheck="false">')}</label>
+    <label class="problem-field problem-field-wide"><span>What’s the problem?</span>${box(kind, `${kind === 'yarn' ? cat : ''}<textarea rows="5" spellcheck="false"></textarea>`)}</label>
+    <div class="problem-send"><button class="send-key" type="submit"><span class="send-key-side"></span><span class="send-key-top"><span class="send-label">Send it over</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8H5M9.5 8.5 5 13l4.5 4.5"/></svg></span></button></div>
+  </form></section>`).join(''));
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const mix = (a, b, amount) => a + (b - a) * amount;
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function outline(left, top, width, height, radius) {
+  const across = width - 2 * radius, down = height - 2 * radius, bend = Math.PI * radius / 2;
+  const right = left + width, bottom = top + height;
+  const arc = (cx, cy, from) => d => { const a = from + d / radius; return { x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) }; };
+  const parts = [
+    [across, d => ({ x: left + radius + d, y: top })], [bend, arc(right - radius, top + radius, -Math.PI / 2)],
+    [down, d => ({ x: right, y: top + radius + d })], [bend, arc(right - radius, bottom - radius, 0)],
+    [across, d => ({ x: right - radius - d, y: bottom })], [bend, arc(left + radius, bottom - radius, Math.PI / 2)],
+    [down, d => ({ x: left, y: bottom - radius - d })], [bend, arc(left + radius, top + radius, Math.PI)],
+  ];
+  const length = 2 * (across + down) + 4 * bend;
+  return {
+    length,
+    at(distance) {
+      let d = ((distance % length) + length) % length;
+      for (const [size, place] of parts) { if (d <= size) return place(d); d -= size; }
+      return { x: left + radius, y: top };
+    },
+    nearestTo(x, y) {
+      const along = clamp(x - left - radius, 0, across);
+      return y - top < height / 2 ? along : across + bend + down + bend + (across - along);
+    }
+  };
+}
+
+function caretIn(field) {
+  const copy = document.createElement('div');
+  const styles = getComputedStyle(field);
+  copy.style.cssText = `position:absolute;top:0;left:0;visibility:hidden;box-sizing:border-box;width:${field.offsetWidth}px;padding:${styles.padding};border:1px solid;font:${styles.font};letter-spacing:${styles.letterSpacing};white-space:${field.tagName === 'TEXTAREA' ? 'pre-wrap' : 'pre'};overflow-wrap:break-word`;
+  const mark = document.createElement('span');
+  mark.textContent = '\u200b';
+  copy.append(field.value.slice(0, field.selectionEnd), mark);
+  document.body.append(copy);
+  const point = { x: clamp(mark.offsetLeft - field.scrollLeft, 0, field.offsetWidth), y: clamp(mark.offsetTop + mark.offsetHeight / 2 - field.scrollTop, 0, field.offsetHeight) };
+  copy.remove();
+  return point;
+}
+
+class Rim {
+  constructor(box, style) {
+    Object.assign(this, { box, style, field: box.querySelector('input, textarea'), canvas: document.createElement('canvas'), focus: 0, typed: 0, pulses: [], frame: 0 });
+    this.canvas.setAttribute('aria-hidden', 'true');
+    this.canvas.style.inset = `${-style.outset}px`;
+    box.prepend(this.canvas);
+    this.context = this.canvas.getContext('2d');
+    for (const type of ['focus', 'blur']) this.field.addEventListener(type, () => this.wake());
+    this.field.addEventListener('input', () => this.pulse());
+    new ResizeObserver(() => this.fit()).observe(box);
+  }
+  fit() {
+    const texel = this.style.texel;
+    this.width = this.box.offsetWidth + 2 * this.style.outset;
+    this.height = this.box.offsetHeight + 2 * this.style.outset;
+    const scale = texel ? 1 / texel : devicePixelRatio || 1;
+    this.canvas.width = Math.round(this.width * scale);
+    this.canvas.height = Math.round(this.height * scale);
+    this.canvas.style.width = `${this.width}px`;
+    this.canvas.style.height = `${this.height}px`;
+    if (!texel) this.context.setTransform(scale, 0, 0, scale, 0, 0);
+    const colors = getComputedStyle(this.box);
+    this.color = name => colors.getPropertyValue(name).trim();
+    this.isLight = document.documentElement.dataset.theme === 'light';
+    this.accent = this.color('--accent');
+    this.style.prepare?.(this);
+    this.paint(performance.now(), 0);
+  }
+  pulse(strength = 1) {
+    if (!reducedMotion.matches) {
+      const caret = caretIn(this.field);
+      this.pulses.push({ at: performance.now(), strength, x: caret.x + this.field.offsetLeft + this.style.outset, y: caret.y + this.field.offsetTop + this.style.outset });
+      if (this.pulses.length > 14) this.pulses.shift();
+      this.style.typed?.(this);
+    }
+    this.wake();
+  }
+  wake() {
+    if (this.frame) return;
+    this.last = performance.now();
+    this.frame = requestAnimationFrame(now => this.tick(now));
+  }
+  tick(now) {
+    if (now - this.last < (this.style.gap ?? 0)) { this.frame = requestAnimationFrame(next => this.tick(next)); return; }
+    const elapsed = clamp(now - this.last, 0, 50);
+    this.last = now;
+    const focus = document.activeElement === this.field ? 1 : 0;
+    const typed = this.field.value.length;
+    const jump = reducedMotion.matches;
+    this.focus = jump ? focus : mix(this.focus, focus, 1 - Math.exp(-elapsed / 170));
+    this.typed = jump ? typed : mix(this.typed, typed, 1 - Math.exp(-elapsed / 120));
+    this.pulses = this.pulses.filter(pulse => now - pulse.at < this.style.life);
+    const isBusy = this.paint(now, elapsed);
+    const isSettled = Math.abs(this.focus - focus) < .004 && Math.abs(this.typed - typed) < .02 && !this.pulses.length;
+    if (isSettled) { this.focus = focus; this.typed = typed; }
+    this.frame = !jump && (!isSettled || isBusy) ? requestAnimationFrame(next => this.tick(next)) : 0;
+    if (!this.frame) this.paint(now, 0);
+  }
+  paint(now, elapsed) {
+    this.context.clearRect(0, 0, this.width, this.height);
+    return this.style.paint(this, now, elapsed);
+  }
+}
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(value => (value + .5) / 16);
+const PORTAL = [[46, 10, 110], [74, 20, 160], [108, 36, 208], [146, 68, 240], [186, 118, 255], [224, 184, 255]];
+const SPECKS = [['#050309', 30, 5], ['#181029', 14, 6], ['#26193d', 9, 4], ['#3a2a5c', 6, 2], ['#5d4a92', 3, 1]];
+const STYLES = {
+  portal: {
+    outset: 14, texel: 2, life: 500, gap: 38, sparks: new WeakMap(),
+    prepare(rim) {
+      const { width: w, height: h } = rim.canvas;
+      const wall = document.createElement('canvas');
+      wall.width = w; wall.height = h;
+      const ink = wall.getContext('2d');
+      const random = seeded(w * 31 + h);
+      const edge = 7, thick = 6, block = 16;
+      ink.fillStyle = '#0c0814';
+      ink.fillRect(edge, edge, w - 2 * edge, h - 2 * edge);
+      const share = (w - 2 * edge) * (h - 2 * edge) / (block * block);
+      for (const [color, count, reach] of SPECKS) {
+        ink.fillStyle = color;
+        for (let n = 0; n < count * share; n++) {
+          const x = edge + Math.floor(random() * (w - 2 * edge)), y = edge + Math.floor(random() * (h - 2 * edge)), size = 1 + Math.floor(random() * reach);
+          for (let i = 0; i < size; i++) ink.fillRect(Math.min(w - edge - 1, x + i), Math.min(h - edge - 1, y + i), 1, 1);
+        }
+      }
+      ink.fillStyle = '#7a63b540';
+      ink.fillRect(edge, edge, w - 2 * edge, 1);
+      ink.fillStyle = '#04020899';
+      ink.fillRect(edge, h - edge - 1, w - 2 * edge, 1);
+      for (let x = edge + block; x < w - edge - 4; x += block) for (const y of [edge, h - edge - thick]) ink.fillRect(x, y, 1, thick);
+      for (let y = edge + thick + block; y < h - edge - thick - 4; y += block) for (const x of [edge, w - edge - thick]) ink.fillRect(x, y, thick, 1);
+      ink.clearRect(edge + thick, edge + thick, w - 2 * (edge + thick), h - 2 * (edge + thick));
+      rim.wall = wall;
+      rim.glow = rim.context.createImageData(w, h);
+      rim.inner = edge + thick;
+    },
+    typed(rim) {
+      const sparks = this.sparks.get(rim) ?? [];
+      const at = rim.pulses.at(-1);
+      const isUpper = at.y < rim.height / 2;
+      for (let n = 0; n < 3; n++) sparks.push({ x: at.x / 2 + (Math.random() - .5) * 14, y: isUpper ? rim.inner - 2 : rim.canvas.height - rim.inner + 1, vx: (Math.random() - .5) * 9, vy: (isUpper ? -1 : 1) * (5 + Math.random() * 9), life: 0, max: 500 + Math.random() * 500, tone: 3 + Math.floor(Math.random() * 3) });
+      this.sparks.set(rim, sparks.slice(-60));
+    },
+    paint(rim, now, elapsed) {
+      const { width: w, height: h } = rim.canvas;
+      const { context, inner, focus } = rim;
+      const t = now / 1000, depth = 7 + Math.sin(t * 1.1);
+      const data = rim.glow.data;
+      data.fill(0);
+      if (focus > .01) {
+        const paintAt = (x, y) => {
+          const near = Math.min(x - inner, y - inner, w - inner - 1 - x, h - inner - 1 - y);
+          const u = x / 7, v = y / 7;
+          const swirl = (Math.sin(u * 1.9 + t * 1.3 + Math.sin(v * 1.4 - t * .8) * 1.7) + Math.sin(v * 2.3 - t * 1.6 + Math.sin(u * 2.1 + t * .7) * 1.5) + Math.sin((u + v) * 1.6 + t * 2.1) * .55) / 3;
+          const threshold = BAYER[(y & 3) * 4 + (x & 3)];
+          const strength = focus * (1 - near / depth) + swirl * .22 * focus;
+          if (strength < threshold) return;
+          const tone = PORTAL[clamp(Math.floor((swirl * .5 + .62 - near / depth * .28) * PORTAL.length + threshold * .8), 0, PORTAL.length - 1)];
+          const i = (y * w + x) * 4;
+          data[i] = tone[0]; data[i + 1] = tone[1]; data[i + 2] = tone[2]; data[i + 3] = 235 - 150 * near / depth;
+        };
+        const reach = 9;
+        for (let y = inner; y < h - inner; y++) {
+          const isEdgeRow = y < inner + reach || y >= h - inner - reach;
+          for (let x = inner; x < w - inner; x++) { if (!isEdgeRow && x === inner + reach) x = w - inner - reach; paintAt(x, y); }
+        }
+      }
+      context.putImageData(rim.glow, 0, 0);
+      context.drawImage(rim.wall, 0, 0);
+      if (focus > .01) {
+        context.globalAlpha = focus * .5;
+        context.strokeStyle = '#9b5cff';
+        context.strokeRect(inner - .5, inner - .5, w - 2 * inner + 1, h - 2 * inner + 1);
+        context.globalAlpha = 1;
+      }
+      const sparks = (this.sparks.get(rim) ?? []).filter(spark => (spark.life += elapsed) < spark.max);
+      this.sparks.set(rim, sparks);
+      for (const spark of sparks) {
+        spark.x += spark.vx * elapsed / 1000; spark.y += spark.vy * elapsed / 1000;
+        context.globalAlpha = 1 - spark.life / spark.max;
+        context.fillStyle = `rgb(${PORTAL[spark.tone]})`;
+        context.fillRect(Math.round(spark.x), Math.round(spark.y), 1, 1);
+      }
+      context.globalAlpha = 1;
+      return focus > .01 || sparks.length > 0;
+    }
+  },
+
+  backlit: {
+    outset: 26, life: 1500,
+    prepare(rim) {
+      rim.line = outline(this.outset + 3.5, this.outset + 3.5, rim.width - 2 * this.outset - 7, rim.height - 2 * this.outset - 7, 10);
+      const sprite = rim.sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 64;
+      const ink = sprite.getContext('2d');
+      const fade = ink.createRadialGradient(32, 32, 0, 32, 32, 32);
+      const glow = rim.isLight ? '139,92,208' : '163,123,224';
+      fade.addColorStop(0, `rgba(${glow},.5)`); fade.addColorStop(.35, `rgba(${glow},.2)`); fade.addColorStop(1, `rgba(${glow},0)`);
+      ink.fillStyle = fade; ink.fillRect(0, 0, 64, 64);
+    },
+    paint(rim, now) {
+      const { context, line, focus } = rim;
+      const pulses = rim.pulses.map(pulse => ({ age: (now - pulse.at) / this.life, from: line.nearestTo(pulse.x, pulse.y), strength: pulse.strength }));
+      const steps = Math.round(line.length / 5), gap = line.length / steps;
+      const lights = Array.from({ length: steps }, (_, step) => {
+        const s = step * gap;
+        let light = focus * .3;
+        for (const { age, from, strength } of pulses) {
+          const apart = Math.abs(s - from), distance = Math.min(apart, line.length - apart);
+          const front = (1 - (1 - age) ** 2) * line.length * .42;
+          light += strength * .85 * (1 - age) ** 1.4 * Math.exp(-(((distance - front) / 34) ** 2));
+        }
+        return { ...line.at(s), light: Math.min(1, light) };
+      });
+      for (const { x, y, light } of lights) if (light > .01) { context.globalAlpha = light * .55; context.drawImage(rim.sprite, x - 24, y - 24, 48, 48); }
+      context.lineWidth = 2; context.lineCap = 'butt';
+      lights.forEach((from, index) => {
+        const to = lights[(index + 1) % steps];
+        context.globalAlpha = .16 + .84 * from.light;
+        context.strokeStyle = from.light > .62 ? '#efe4ff' : from.light > .02 ? '#b08be6' : '#5f4488';
+        context.beginPath(); context.moveTo(from.x, from.y); context.lineTo(to.x, to.y); context.stroke();
+      });
+      context.globalAlpha = 1;
+    }
+  },
+
+  yarn: {
+    outset: 12, life: 200,
+    prepare(rim) { rim.line = outline(this.outset + 5, this.outset + 5, rim.width - 2 * this.outset - 10, rim.height - 2 * this.outset - 10, 9); },
+    paint(rim) {
+      const { context, line } = rim;
+      const wobble = s => { const p = line.at(s), q = line.at(s + 1); const sway = 1.1 * Math.sin(s / 17) + .7 * Math.sin(s / 7.3 + 2); return { x: p.x - (q.y - p.y) * sway, y: p.y + (q.x - p.x) * sway }; };
+      const trace = (from, to) => { context.beginPath(); for (let s = from; s <= to; s += 4) { const { x, y } = wobble(s); s === from ? context.moveTo(x, y) : context.lineTo(x, y); } };
+      context.lineCap = 'round'; context.lineJoin = 'round';
+      trace(0, line.length);
+      context.strokeStyle = rim.color('--border'); context.lineWidth = 1.5; context.stroke();
+      const short = rim.field.tagName === 'INPUT' ? 16 : 95;
+      const rolled = (1 - Math.exp(-rim.typed / short)) * (line.length - 26);
+      if (rolled > 1) {
+        trace(0, rolled);
+        context.strokeStyle = rim.accent; context.lineWidth = 3.4; context.stroke();
+        context.setLineDash([2.5, 4]); context.strokeStyle = rim.isLight ? '#c9b2e0' : '#7d63a8'; context.lineWidth = 1.3; context.stroke(); context.setLineDash([]);
+      }
+      const size = rim.focus * 8.5 + (rolled > 1 ? 1 - rim.focus : 0) * 7;
+      if (size < .5) return;
+      const { x, y } = line.at(rolled);
+      context.save();
+      context.translate(x, y); context.rotate(rolled / 8.5);
+      context.beginPath(); context.arc(0, 0, size, 0, 7); context.fillStyle = rim.accent; context.fill(); context.clip();
+      context.strokeStyle = rim.isLight ? '#d9c6ec' : '#6d5496'; context.lineWidth = 1.2;
+      for (const [turn, bow] of [[0, 3], [0, 7], [1.1, 4], [1.1, 9], [2.3, 5]]) { context.save(); context.rotate(turn); context.beginPath(); context.ellipse(0, -size, size * 1.1, bow + size * .45, 0, 0, Math.PI); context.stroke(); context.restore(); }
+      context.restore();
+    }
+  },
+
+  graph: {
+    outset: 0, life: 900,
+    prepare(rim) {
+      const random = seeded(7), margin = 4.5;
+      const columns = Math.round((rim.width - 2 * margin) / 9.5), rows = Math.round((rim.height - 2 * margin) / 9.5);
+      const stepX = (rim.width - 2 * margin) / columns, stepY = (rim.height - 2 * margin) / rows;
+      const ring = inset => {
+        const [left, top, right, bottom] = [inset, inset, columns - inset, rows - inset], cells = [];
+        for (let x = left; x < right; x++) cells.push([x, top]);
+        for (let y = top; y < bottom; y++) cells.push([right, y]);
+        for (let x = right; x > left; x--) cells.push([x, bottom]);
+        for (let y = bottom; y > top; y--) cells.push([left, y]);
+        return cells.map(([x, y], index) => ({ x: margin + x * stepX, y: margin + y * stepY, turn: index / cells.length, level: [.35, .56, .56, .78, 1, 1][Math.floor(random() * 6)] }));
+      };
+      rim.dots = [...ring(0), ...ring(1)].sort((a, b) => a.turn - b.turn);
+    },
+    paint(rim, now) {
+      const { context, dots, typed } = rim;
+      context.fillStyle = rim.accent;
+      dots.forEach((dot, index) => {
+        const filled = clamp(typed - index, 0, 1);
+        const lap = clamp(typed - dots.length - index, 0, 1);
+        let ripple = 0;
+        for (const pulse of rim.pulses) {
+          const age = (now - pulse.at) / this.life, distance = Math.hypot(dot.x - pulse.x, dot.y - pulse.y);
+          ripple += pulse.strength * (1 - age) * Math.exp(-(((distance - age * 230) / 24) ** 2));
+        }
+        const pop = Math.sin(filled * Math.PI) * 1.4;
+        context.globalAlpha = Math.min(1, mix((rim.isLight ? .2 : .15) + .1 * rim.focus, mix(dot.level, 1, lap), filled) + ripple * .1);
+        context.beginPath(); context.arc(dot.x, dot.y, 3 + pop + Math.min(1, ripple) * .7, 0, 7); context.fill();
+      });
+      context.globalAlpha = 1;
+    }
+  },
+
+  halftone: {
+    outset: 26, life: 1100,
+    prepare(rim) {
+      const pitch = 5.5, reach = this.outset;
+      rim.dots = [];
+      for (let y = pitch / 2, row = 0; y < rim.height; y += pitch, row++) for (let x = pitch / 2 + row % 2 * pitch / 2; x < rim.width; x += pitch) {
+        const away = Math.hypot(Math.max(reach - x, 0, x - rim.width + reach), Math.max(reach - y, 0, y - rim.height + reach));
+        if (away > 1.5 && away < reach - 2) rim.dots.push({ x, y, near: 1 - away / (reach - 2) });
+      }
+    },
+    paint(rim, now) {
+      const { context } = rim;
+      context.fillStyle = rim.color('--art-dots');
+      for (const dot of rim.dots) {
+        let ripple = 0;
+        for (const pulse of rim.pulses) {
+          const age = (now - pulse.at) / this.life, distance = Math.hypot(dot.x - pulse.x, dot.y - pulse.y);
+          ripple += pulse.strength * (1 - age) ** 1.3 * Math.exp(-(((distance - age * 420) / 30) ** 2));
+        }
+        const size = dot.near ** 1.1 * (1.45 + rim.focus * .7) + Math.min(1.2, ripple) * 1.7 * (.35 + .65 * dot.near);
+        if (size < .22) continue;
+        context.globalAlpha = Math.min(1, .42 + .3 * rim.focus + ripple * .6);
+        context.beginPath(); context.arc(dot.x, dot.y, size, 0, 7); context.fill();
+      }
+      context.globalAlpha = 1;
+    }
+  }
+};
+
+const rims = [...document.querySelectorAll('.box')].map(element => new Rim(element, STYLES[element.classList[1]]));
+document.querySelector('.switch-theme').addEventListener('click', () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  rims.forEach(rim => rim.fit());
+});
+if (new URLSearchParams(location.search).get('theme') === 'light') document.querySelector('.switch-theme').click();
+document.querySelectorAll('form').forEach(form => form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const key = form.querySelector('.send-key');
+  if (key.getAttribute('aria-disabled') === 'true') return;
+  const label = key.querySelector('.send-label');
+  const own = rims.filter(rim => form.contains(rim.box));
+  key.setAttribute('aria-disabled', 'true'); label.textContent = 'Sending…';
+  await new Promise(done => setTimeout(done, 1200));
+  form.reset();
+  own.forEach(rim => rim.pulse(1.4));
+  key.setAttribute('aria-disabled', 'false'); label.textContent = 'Send it over';
+}));
+</script>
+</body>
+</html>
