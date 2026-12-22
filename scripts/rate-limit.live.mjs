@@ -1,11 +1,11 @@
 // Runs against the deployed site, because the limit is a Vercel Firewall rule and not code in this repo.
 // Every request is an empty form, which is rejected before anything is saved.
-// Uses up this connection's allowance, so the form refuses real answers from here for up to ten minutes.
+// Uses up this connection's allowance, so the form refuses real answers from here for up to five minutes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { siteUrl } from './site-url.mjs';
 
-const LIMIT = 5;
+const LIMIT = 10;
 const REACHED_THE_FORM = 422;
 const REFUSED = 429;
 const site = siteUrl();
@@ -22,7 +22,7 @@ test(`refuses a connection after at most ${LIMIT} requests`, async context => {
   while (statuses.length <= LIMIT && statuses.at(-1) !== REFUSED) statuses.push((await sendEmptyForm()).status);
   context.diagnostic(`answers from ${site}: ${statuses.join(' ')}`);
 
-  if (statuses[0] === REFUSED) context.diagnostic('The allowance was already used up. Wait ten minutes to see requests get through first.');
+  if (statuses[0] === REFUSED) context.diagnostic('The allowance was already used up. Wait five minutes to see requests get through first.');
   assert.equal(statuses.pop(), REFUSED, `request ${LIMIT + 1} should be refused`);
   assert.ok(statuses.every(status => status === REACHED_THE_FORM), 'requests under the limit should reach the form');
 });
