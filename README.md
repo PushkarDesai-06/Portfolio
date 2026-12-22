@@ -28,7 +28,7 @@ The Have a problem? section posts to `api/problem.js`, a Vercel Function that ad
 
 1. In Google Cloud, enable the Google Sheets API, create a service account and download a JSON key for it.
 2. Create a sheet and share it with the service account's email as an Editor. Rows go to the first tab, in columns A to D.
-3. In Vercel, add these environment variables and redeploy.
+3. In Vercel, add these environment variables to Production only, then redeploy. Preview builds run code that has not been merged, so they should not hold a key to the real sheet; the form reports that the message was not sent there.
 
 | Variable | Value |
 | --- | --- |
