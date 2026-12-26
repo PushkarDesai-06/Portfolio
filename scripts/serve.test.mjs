@@ -9,6 +9,7 @@ import content from '../content.js';
 let server;
 let origin;
 let html;
+let css;
 
 before(async () => {
   const cli = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
@@ -25,6 +26,8 @@ before(async () => {
   const response = await fetch(origin);
   assert.equal(response.status, 200);
   html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const styles = [...html.matchAll(/href="([^"]+\.css(?:\?[^"]*)?)"/g)];
+  css = (await Promise.all(styles.map(async ([, href]) => (await fetch(new URL(href, origin))).text()))).join(' ');
 }, { timeout: 15000 });
 
 after(() => server?.kill());
@@ -40,9 +43,7 @@ test('the initial HTML includes portfolio content and responds to the stats quer
 });
 
 test('production serves all sticker images referenced by the HTML and CSS', async () => {
-  const styles = [...html.matchAll(/href="([^"]+\.css(?:\?[^"]*)?)"/g)];
-  const css = await Promise.all(styles.map(async ([, href]) => (await fetch(new URL(href, origin))).text()));
-  const assets = new Set([html, ...css].join(' ').match(/\/assets\/stickers\/[\w./-]+\.webp/g));
+  const assets = new Set((html + css).match(/\/assets\/stickers\/[\w./-]+\.webp/g));
   assert.ok(assets.has('/assets/stickers/voxel-cat/gaze.webp'));
   assert.ok(assets.has('/assets/stickers/voxel-cat/peek.webp'));
   for (const path of assets) {
@@ -75,4 +76,12 @@ test('the form on the page asks for exactly what the function accepts', async ()
   assert.deepEqual(Object.fromEntries(visible.map(field => [field.name, field.limit])), { ...LIMITS });
   assert.deepEqual(visible.filter(field => field.required).map(field => field.name).sort(), ['contact', 'problem']);
   assert.ok(fields.some(field => field.name === 'website'), 'the honeypot is present');
+});
+
+test('production CSS keeps the standard backdrop filter on all eight blur layers', () => {
+  const layers = css.match(/\.bottom-blur\s*>\s*span:(?:first-child|nth-child\(\d+\))\s*\{[^}]*\}/g) ?? [];
+  assert.equal(layers.length, 8);
+  for (const layer of layers) {
+    assert.match(layer, /[{;]\s*backdrop-filter:\s*blur\(/);
+  }
 });

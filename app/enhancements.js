@@ -22,10 +22,18 @@ function initialize(effect) {
   }
 }
 
-const canvasAvailable = Boolean(document.createElement('canvas').getContext('2d'));
+function supportsCanvas() {
+  try {
+    return Boolean(document.createElement('canvas').getContext('2d'));
+  } catch {
+    return false;
+  }
+}
+
+const canvasAvailable = supportsCanvas();
 if (canvasAvailable) initialize(initLogoMark);
 if (canvasAvailable) initialize(initFooterPortal);
-initialize(initGithubHeatmap);
+initialize(() => initGithubHeatmap(canvasAvailable));
 if (canvasAvailable) initialize(initOssRain);
 initialize(initStickerMotion);
 if (canvasAvailable) initialize(initDitherShadow);

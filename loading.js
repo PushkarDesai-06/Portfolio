@@ -61,7 +61,12 @@
     if (motion.matches || document.hidden) return revealPage();
 
     const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
+    let context;
+    try {
+      context = canvas.getContext('2d');
+    } catch {
+      return revealPage();
+    }
     if (!context) return revealPage();
     canvas.className = 'opening-dots';
     canvas.setAttribute('aria-hidden', 'true');

@@ -1,4 +1,4 @@
-export default function initGithubHeatmap() {
+export default function initGithubHeatmap(canvasAvailable) {
   const figure = document.querySelector('#contrib');
   if (!figure) return;
   const chart = figure.querySelector('.contrib-chart');
@@ -401,7 +401,7 @@ export default function initGithubHeatmap() {
     });
     scroller.addEventListener('scroll', syncEdgeFades, { passive: true });
     addEventListener('resize', syncEdgeFades);
-    if (reducedMotion.matches || !window.whenFirstSeen) return;
+    if (!canvasAvailable || reducedMotion.matches || !window.whenFirstSeen) return;
     scroller.classList.add('awaits-view');
     window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => { if (isAwaitingEntrance()) burstFromCentre(days, dots); });
   }
