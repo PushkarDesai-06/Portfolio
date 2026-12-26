@@ -11,6 +11,61 @@
   const peekClicks = [];
   const peek = document.querySelector('.cat-peek');
 
+  function trackSignatureCat(face) {
+    const columns = 7;
+    const rows = 5;
+    const views = new Image();
+    let pointer;
+    let pending;
+    let current = -1;
+
+    function look() {
+      pending = null;
+      if (!pointer || !views.naturalWidth) return;
+      const rect = face.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight) return;
+      const dx = pointer.clientX - (rect.left + rect.width / 2);
+      const dy = pointer.clientY - (rect.top + rect.height / 2);
+      const range = Math.max(140, Math.hypot(dx, dy));
+      const column = Math.round((1 + dx / range) * (columns - 1) / 2);
+      const row = Math.round((1 + dy / range) * (rows - 1) / 2);
+      const frame = row * columns + column;
+      if (frame === current) return;
+      current = frame;
+      face.style.objectPosition = `${100 * frame / (columns * rows - 1)}% center`;
+      if (face.src !== views.src) face.src = views.src;
+    }
+
+    function scheduleLook() {
+      if (pointer && pending == null) pending = requestAnimationFrame(look);
+    }
+
+    function reset() {
+      pointer = null;
+      if (current === -1) return;
+      current = -1;
+      face.src = still;
+      face.style.removeProperty('object-position');
+    }
+
+    const still = face.src;
+    views.onload = scheduleLook;
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return reset();
+      if (preference.matches) return;
+      pointer = event;
+      if (!views.src) views.src = face.dataset.views;
+      scheduleLook();
+    });
+    window.addEventListener('scroll', scheduleLook, { passive: true });
+    window.addEventListener('resize', scheduleLook);
+    window.addEventListener('blur', reset);
+    document.documentElement.addEventListener('pointerleave', reset);
+    controllers.push(reset);
+  }
+
+  trackSignatureCat(document.querySelector('.cat-signature'));
+
   for (const [button, shakeTarget] of [[cat, cat], [peek, peek.querySelector('.peek-face')]]) {
     let shake;
     button.addEventListener('click', () => {

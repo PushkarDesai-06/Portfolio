@@ -55,10 +55,10 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   user-select: none;
 }
 .cat-signature {
+  object-fit: cover;
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  rotate: -8deg;
 }
 #work > .section-heading { position: relative; }
 .cat-peek {
@@ -87,7 +87,7 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   left: 12%;
   width: 76%;
   height: auto;
-  translate: 0 37%;
+  translate: 0 31%;
   transform-origin: center bottom;
 }
 .cat-peek.is-raised .peek-face { translate: 0 6%; }
@@ -227,8 +227,8 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   height: 42px;
   background: currentColor;
 }
-.escape-notice[data-achievement="wake"] { --cat-emblem: url("assets/stickers/cat-sleep-purple.webp"); }
-.escape-notice[data-achievement="peek"] { --cat-emblem: url("assets/stickers/cat-peek-purple.webp"); }
+.escape-notice[data-achievement="wake"] { --cat-emblem: url("assets/stickers/voxel-cat/sleep.webp"); }
+.escape-notice[data-achievement="peek"] { --cat-emblem: url("assets/stickers/voxel-cat/peek.webp"); }
 .escape-notice:is([data-achievement="wake"], [data-achievement="peek"]) .escape-emblem::before {
   mask: none;
   background: var(--cat-emblem) center / contain no-repeat;
@@ -338,7 +338,11 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   gap: calc(var(--hero-name-size) * .14);
 }
 .personal-name { font-size: .875rem; font-weight: 550; }
-.name-line .cat-signature { width: calc(var(--hero-name-size) * .72); height: calc(var(--hero-name-size) * .72); }
+.name-line .cat-signature {
+  width: calc(var(--hero-name-size) * .72);
+  height: calc(var(--hero-name-size) * .72);
+  translate: 0 calc(var(--hero-name-size) * -.125);
+}
 .hero h1 {
   max-width: 19ch;
   font: 400 var(--hero-name-size)/.99 var(--serif);
@@ -1335,5 +1339,5 @@ a.no-script { text-decoration: underline; }
 @keyframes cat-peekaboo {
   0% { translate: 0 100%; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
   29%, 80% { translate: 0 6%; animation-timing-function: cubic-bezier(.4, 0, .25, 1); }
-  100% { translate: 0 37%; }
+  100% { translate: 0 31%; }
 }
