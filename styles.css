@@ -1243,7 +1243,7 @@ a.no-script { text-decoration: underline; }
 .portal-ring .track{fill:none;stroke:rgb(190 140 255/.28);stroke-width:3}
 .portal-ring .bar{fill:none;stroke:#c99bff;stroke-width:3;stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:113.1}
 .portal-ring span{margin-top:-22px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:#e8d6ff;background:rgb(30 10 60/.75);padding:5px 8px;border-radius:6px;white-space:nowrap;transition:opacity .2s}
-.portal-travel{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;opacity:0;image-rendering:pixelated}
+.portal-travel{position:fixed;inset:0;width:100vw;height:100%;z-index:40;pointer-events:none;opacity:0;image-rendering:pixelated}
 .portal-arrival {
   position:fixed; inset:auto 0 max(8vh,env(safe-area-inset-bottom)); margin:0 auto;
   width:min(19rem,calc(100% - 2rem)); max-height:90%; padding:5px;
@@ -1253,7 +1253,9 @@ a.no-script { text-decoration: underline; }
 .portal-arrival,.portal-arrival::backdrop{transition:opacity 160ms ease-out}
 .portal-arrival::backdrop{background:linear-gradient(transparent 45%,rgb(16 4 27 / .5))}
 .portal-arrival[inert],.portal-arrival[inert]::backdrop{opacity:0}
+:root{overflow-x:clip}
 :root:has(.portal-arrival[open]){overflow:hidden}
+:root:has(.portal-arrival[open]) body{padding-right:var(--scrollbar-width,0)}
 .portal-arrival :is(a,button) {
   --wash:rgb(24 20 31 / .25); --rim-light:#bebdbb; --rim-dark:#37353a;
   position:relative; min-height:48px; padding:6px 34px; border:3px solid #19151d; border-radius:0;

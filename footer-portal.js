@@ -1384,6 +1384,7 @@ function finishTravel() {
   audio.humGain?.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.1)
   arrival.style.setProperty('--menu-stone', `url(${texture('stone', 4, 2, 12, 'front', false)})`)
   setCaption('Portal crossed.')
+  document.body.style.setProperty('--scrollbar-width', `${innerWidth - document.documentElement.clientWidth}px`)
   arrival.showModal()
   updateCursorVisibility()
   window.location.href = mailLink.href
