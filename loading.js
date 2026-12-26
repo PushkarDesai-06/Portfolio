@@ -49,6 +49,13 @@
     };
   }
 
+  let cleanupTransition;
+  function finishOpening() {
+    cleanupTransition?.();
+    cleanupTransition = undefined;
+    revealPage();
+  }
+
   function playDotTransition() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches || document.hidden) return revealPage();
@@ -90,13 +97,21 @@
     const start = performance.now();
     document.body.append(canvas);
 
+    function onVisibilityChange() {
+      if (document.hidden) finishOpening();
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    let frameId = requestAnimationFrame(frame);
+    cleanupTransition = () => {
+      cancelAnimationFrame(frameId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      canvas.remove();
+    };
+
     function frame(now) {
       const elapsed = Math.max(0, now - start);
-      if (elapsed >= 1300 || motion.matches || document.hidden) {
-        canvas.remove();
-        revealPage();
-        return;
-      }
+      if (elapsed >= 1300 || motion.matches || document.hidden) return finishOpening();
       const cover = Math.min(1, elapsed / 550);
       while (covered < cells.length * cover) {
         const { x, y, radius } = cells[covered++];
@@ -115,9 +130,8 @@
         const { x, y } = cells[cleared++];
         context.clearRect(x, y, pitch, pitch);
       }
-      requestAnimationFrame(frame);
+      frameId = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
   }
 
   let revealed = false;
@@ -132,7 +146,7 @@
     loader.hidden = true;
     document.dispatchEvent(new Event('portfolio-ready'));
   }
-  const revealTimeout = setTimeout(revealPage, Math.max(0, 6000 - performance.now()));
+  const revealTimeout = setTimeout(finishOpening, Math.max(0, 6000 - performance.now()));
 
   async function prepareStickers(retry = false) {
     retryButton.hidden = true;
