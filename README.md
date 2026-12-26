@@ -1,20 +1,23 @@
 # The workbench
 
-A responsive, dark-first developer portfolio inspired by the personal, tactile presentation at [Akoder](https://www.akoder.xyz/). Built with HTML, CSS, and JavaScript, without a framework or build dependency.
+A Next.js App Router portfolio. The server renders the introduction, projects, open source work, biography and contact links on every request. Browser code adds the animations, keyboard controls and live GitHub counts after hydration.
 
 ## Run
 
+Use Node.js 22 or newer.
+
 ```sh
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:4173`. Set `PORT` to use another port. Run `npm run check` for JavaScript syntax validation and `npm test` for the site URL, contribution parsing, problem form and dev server checks.
+Open http://127.0.0.1:4173. To use another address, pass the hostname and port explicitly, for example `npm run dev -- --hostname 127.0.0.1 --port 4321`.
 
-For another device on Tailscale, run `HOST=<this-computer-tailscale-ip> npm run dev` and open `http://<this-computer-tailscale-ip>:4173` on that device. The default listener remains loopback-only.
+Run `npm run check` for syntax checks and `npm test` for the production build, unit tests and integration tests. The tests start Next.js on an ephemeral loopback port, inspect the server HTML, request the sticker images and validate the problem form.
+
+Run `npm run build` and `npm start` to serve the production build locally on port 3000.
 
 ## Content
-
-Run `npm run build` to prepare the static files in `dist/`. Sites hosting configuration lives in `.openai/hosting.json`; generated output is ignored by Git.
 
 The mechanical keyboard opens the page on a lavender halftone field. A centered introduction leads into a ruled project index with a featured Kreo Hive 65 study. A keyboard that comes apart into keycaps, switches, controller and case sits beside the Behind the pixels biography. Each project row expands to show its diagram and case study. Section breaks and type treatments carry through the profile, contact, footer, and utility states.
 
@@ -24,7 +27,7 @@ Each project supports a title, description, discipline, a diagram with labelled 
 
 ## Problem form
 
-The Have a problem? section posts to `api/problem.js`, a Vercel Function that adds one row to a Google Sheet: time (UTC), name, contact, problem. The logic lives in `server/problem.js`, outside `api/`, so it does not become a route of its own. It needs no npm packages.
+The Have a problem? section posts to `/api/problem`, a Next.js route handler in `app/api/problem/route.js` that adds one row to a Google Sheet: time (UTC), name, contact, problem. The logic lives in `server/problem.js`, outside the route tree.
 
 1. In Google Cloud, enable the Google Sheets API, create a service account and download a JSON key for it.
 2. Create a sheet and share it with the service account's email as an Editor. Rows go to the first tab, in columns A to D.
@@ -46,7 +49,7 @@ The loading screen tracks the keyboard illustration and offers a retry if an ima
 - `Command K` or `Ctrl K` opens quick navigation. Escape dismisses it.
 - Click a project row or activate it with Enter or Space to expand or collapse its case study. Opening another project closes the current one.
 - The keyboard sticker responds to activation through continuous damped-spring motion on the image. Repeated taps add momentum without resetting position, while the button and tooltip stay stationary. A small star glitches once, with reduced-motion support.
-- Activity: a dot heatmap of the last year of public GitHub contributions, followed by 30 fainter days that are still to come, read from `assets/github-contributions.json`. `npm run build` refreshes that file from the public contributions page and keeps the saved copy if GitHub is unreachable. Run `npm run contributions` to update the saved copy. Point to or tap a dot to read its date and count; the year scrolls sideways without a visible scrollbar and opens on the latest weeks.
+- Activity: a dot heatmap of the last year of public GitHub contributions, followed by 30 fainter days that are still to come, read from `public/assets/github-contributions.json`. On Vercel, `npm run build` refreshes that file from the public contributions page and keeps the saved copy if GitHub is unreachable. Run `npm run contributions` to update the saved copy. Point to or tap a dot to read its date and count; the year scrolls sideways without a visible scrollbar and opens on the latest weeks.
 - Semantic navigation, skip link, visible focus, responsive layout, and reduced-motion styles.
 - Entrances (`entrances.js`): a dot flies into the heatmap from the left and every day springs out from where it lands, the keyboard beside the biography comes apart, the cat pops up over the work divider for a second before ducking back to its peek and the contact grid ripples, each once when it scrolls into view. Project steps and pull requests stagger in whenever their panel opens. Reduced motion and print show everything at once.
 - Page margins (`margin-dots.js`): empty until the mouse enters the space beside the content, then a soft circle of dots shows around the cursor. It never runs on touch and is hidden under 900 px, where there is no margin to fill.
@@ -72,12 +75,16 @@ The keyboard sticker, and the tablet, Xbox controller and coffee cup now used on
 
 The X contact icon is the original SVG from X’s official brand toolkit. Source details are in `assets/brand/README.md`.
 
-Four generated cat stickers share the ivory paper, graphite hatching, and lavender accents of the desk objects. A smirking face replaces the name-line emoji, a cat peeks over the work divider, a seated cat occupies the about margin note, and a sleeping cat rests above the footer rule. Their PNG masters and transparent WebP delivery images live at `assets/stickers/cat-*-purple.*`. Exact built-in image generation prompts are saved in `assets/stickers/prompts-cats.json`. Decorations have empty alternative text and do not intercept pointer events. Footer clearance and smaller mobile sizes keep the artwork clear of text and links.
+The voxel cat stickers in `public/assets/stickers/voxel-cat/` use the cat from the footer and share card. The cat beside the name follows the pointer using 35 views in one WebP strip. The peeking and sleeping cats react to four taps.
 
 The earlier code-drawn mockups remain in `design/akoder-concepts.html` for comparison. `design/STICKERS.md` documents the updated art direction and research.
 
 Headlines use Bogue Thin when installed locally. Newsreader is the web fallback, and DM Sans sets the interface and body copy. Both web fonts load through Google Fonts with system fallbacks. Shipping Bogue Thin as a webfont requires a licensed file from Melvastype.
 
-## Scope
+## Deployment
 
-The website runs as a static site, plus one Vercel Function for the problem form, with a local development server. Vercel builds it with `npm run build` and serves `dist/`, as set in `vercel.json`. Link previews on LinkedIn, X and other sites use the Open Graph and Twitter tags in `index.html`. Their absolute URLs come from `%SITE_URL%`, which the build and the dev server replace with `SITE_URL` when it is set, otherwise with the canonical domain https://pushkardesai.com. The same placeholder fills `robots.txt`, `sitemap.xml` and the JSON-LD profile in `index.html`. Kreo's star and fork counts start from the values in `content.js`, then refresh from the GitHub API and are cached in the browser for six hours. Set `repoStatsPlacement` in `content.js`, or add `?stats=eyebrow|art|status|all` to the URL, to choose where they appear; the GitHub tile in the case study always shows them. Page views are counted by Vercel Web Analytics, which is cookieless; `index.html` loads `/_vercel/insights/script.js` only over HTTPS, so the local dev server stays quiet. Turn it on under the project's Analytics tab in Vercel. The share image is `assets/og-image.jpg`, rendered from `design/og-card.html` at 1200 by 630. Public content is stored separately from presentation and can be updated in `content.js`. The source candidate JSON is not copied into the project or served by the development server.
+Use Vercel’s Next.js preset with the default output directory. Clear any project-level override pointing to `dist`. The site requires a Next.js runtime for the homepage and the problem form. Vercel Web Analytics loads over HTTPS.
+
+Keep browser assets under `public/assets/`. Next.js serves them at `/assets/`, including nested sticker folders. The root `assets/` directory holds design sources. Set `SITE_URL` to override the canonical https://pushkardesai.com URL for link previews, structured data, robots and the sitemap.
+
+Kreo’s star and fork counts start with the values in `content.js`. The browser refreshes counts from GitHub and caches them for six hours. Set `repoStatsPlacement` or use `?stats=eyebrow|art|status|all` to choose where they appear.

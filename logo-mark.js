@@ -28,7 +28,7 @@
         });
       };
       sprite.onerror = reject;
-      sprite.src = 'assets/favicon-sprite.png';
+      sprite.src = '/assets/favicon-sprite.png';
     });
     return faviconFrames;
   }
@@ -37,13 +37,13 @@
     clearInterval(faviconTimer);
     if (reducedMotion.matches) {
       favicon.type = 'image/svg+xml';
-      favicon.href = 'assets/favicon.svg';
+      favicon.href = '/assets/favicon.svg';
       return;
     }
 
     if (/Firefox\//.test(navigator.userAgent)) {
       favicon.type = 'image/gif';
-      favicon.href = 'assets/favicon.gif';
+      favicon.href = '/assets/favicon.gif';
       return;
     }
 

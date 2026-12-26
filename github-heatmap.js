@@ -405,7 +405,7 @@
     window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => { if (isAwaitingEntrance()) burstFromCentre(days, dots); });
   }
 
-  fetch('assets/github-contributions.json')
+  fetch('/assets/github-contributions.json')
     .then(response => response.ok ? response.json() : Promise.reject(new Error(response.status)))
     .then(render)
     .catch(() => { figure.hidden = true; });

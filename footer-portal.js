@@ -2,7 +2,7 @@
 const footer = document.querySelector('#site-footer')
 if (!footer || footer.dataset.footerStyle !== 'portal') return
 
-const EMAIL = window.portfolioContent?.email || 'pushkarjdesai@gmail.com'
+const EMAIL = document.querySelector('.footer-poster-hello').href.slice(7)
 const PERSPECTIVE = 1400
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const lite = matchMedia('(max-width: 640px), (pointer: coarse)').matches

@@ -35,7 +35,7 @@
 
   function showNotSent() {
     const email = document.createElement('a');
-    email.href = `mailto:${window.portfolioContent.email}`;
+    email.href = document.querySelector(".footer-poster-hello").href;
     email.textContent = 'email me';
     show('error', 'That didn’t go through. Your answers are still here, so try again or ', email, '.');
   }

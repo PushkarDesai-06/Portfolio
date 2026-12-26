@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 export const githubUser = 'PushkarDesai-06';
-export const snapshotPath = fileURLToPath(new URL('../assets/github-contributions.json', import.meta.url));
+export const snapshotPath = fileURLToPath(new URL('../public/assets/github-contributions.json', import.meta.url));
 
 const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
@@ -42,6 +42,12 @@ export async function writeContributions(path = snapshotPath) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { counts, start } = await writeContributions();
+  if (process.argv.includes('--deploy') && !process.env.VERCEL) process.exit(0);
+  const snapshot = await writeContributions().catch(error => {
+    if (!process.argv.includes('--deploy')) throw error;
+    console.warn('Keeping the saved GitHub contributions snapshot.', error.message);
+  });
+  if (!snapshot) process.exit(0);
+  const { counts, start } = snapshot;
   process.stdout.write(`Saved ${counts.length} days from ${start}, ${counts.reduce((a, b) => a + b, 0)} contributions\n`);
 }
