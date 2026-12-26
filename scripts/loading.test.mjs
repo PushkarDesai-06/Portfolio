@@ -6,9 +6,12 @@ import { runInNewContext } from 'node:vm';
 
 const source = await readFile(new URL('../loading.js', import.meta.url), 'utf8');
 
+const webgl = new Proxy(() => {}, { get: () => webgl, apply: () => webgl });
+
 async function startOpening(start = 5900, getContext) {
   const document = new EventTarget();
   const element = Object.assign(new EventTarget(), {
+    clientWidth: 16,
     classList: { add() {}, remove() {} },
     setAttribute() {}, removeAttribute() {},
     querySelector: () => element,
@@ -24,7 +27,7 @@ async function startOpening(start = 5900, getContext) {
     body: { append(canvas) { overlay = canvas; } },
     createElement: () => ({
       setAttribute() {},
-      getContext: getContext ?? (() => ({ fillRect() {}, beginPath() {}, arc() {}, fill() {}, clearRect() {} })),
+      getContext: getContext ?? (() => webgl),
       remove() { overlay = undefined; },
     }),
   });
@@ -43,15 +46,22 @@ async function startOpening(start = 5900, getContext) {
     cancelAnimationFrame(id) { assert.equal(id, frameId); pendingFrame = undefined; },
   });
   await new Promise(resolve => setImmediate(resolve));
+  let clock = start;
+  const advance = (duration, step = 16) => {
+    for (const end = clock + duration; clock < end;) pendingFrame(clock += step);
+  };
   if (!getContext) {
     assert.ok(overlay);
-    pendingFrame(start + 50);
+    advance(50);
   }
 
   return {
     expire: () => timeout(),
+    advance,
+    isRevealed: () => readyCount === 1,
+    isPlaying: () => Boolean(pendingFrame),
     reachReveal() {
-      pendingFrame(start + 550);
+      advance(640);
       assert.equal(readyCount, 1);
       assert.ok(overlay);
       assert.equal(timeout, undefined);
@@ -92,5 +102,23 @@ test('hiding the tab during the reveal removes the remaining dots without firing
 
 test('the page opens immediately when canvas access throws', async () => {
   const opening = await startOpening(100, () => { throw new Error('Canvas unavailable'); });
+  opening.assertFinished();
+});
+
+test('a browser without WebGL opens the page immediately', async () => {
+  const opening = await startOpening(100, () => null);
+  opening.assertFinished();
+});
+
+test('a stalled frame does not skip the dots ahead', async () => {
+  const opening = await startOpening(100);
+  opening.advance(700, 700);
+  assert.equal(opening.isRevealed(), false);
+  assert.equal(opening.isPlaying(), true);
+});
+
+test('the opening plays through and cleans up after itself', async () => {
+  const opening = await startOpening(100);
+  while (opening.isPlaying()) opening.advance(16);
   opening.assertFinished();
 });
