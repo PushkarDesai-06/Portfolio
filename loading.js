@@ -56,85 +56,152 @@
     revealPage();
   }
 
-  function playDotTransition() {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || document.hidden) return revealPage();
+  const COVER_MS = 620;
+  const HOLD_MS = 90;
+  const CLEAR_MS = 760;
+  const MAX_FRAME_MS = 34;
 
-    const canvas = document.createElement('canvas');
-    let context;
-    try {
-      context = canvas.getContext('2d');
-    } catch {
-      return revealPage();
+  const DOT_VERTEX = `#version 300 es
+    layout(location = 0) in vec4 cell;
+    uniform vec2 size;
+    uniform float pitch, cover, clear;
+    out vec2 offset;
+    flat out float radius, grown;
+    const float SOFTNESS = .45;
+    float stage(float front) { return smoothstep(0., 1., (front * (1. + SOFTNESS) - cell.w) / SOFTNESS); }
+    void main() {
+      vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+      vec2 place = (cell.xy + corner * pitch) / size * 2. - 1.;
+      offset = (corner - .5) * pitch;
+      radius = cell.z;
+      grown = stage(cover) * (1. - stage(clear));
+      gl_Position = vec4(place.x, -place.y, 0., 1.);
+    }`;
+  const DOT_FRAGMENT = `#version 300 es
+    precision highp float;
+    uniform float pitch;
+    uniform vec3 background, accent;
+    in vec2 offset;
+    flat in float radius, grown;
+    out vec4 pigment;
+    void main() {
+      if (grown <= 0.) discard;
+      vec2 away = abs(offset);
+      float tile = mix(length(away), max(away.x, away.y), grown);
+      float alpha = clamp(grown * (pitch * .5 + 1.) - tile + .5, 0., 1.);
+      float dot_ = clamp(radius * smoothstep(.2, 1., grown) - length(offset) + .5, 0., 1.);
+      pigment = vec4(mix(background, accent, dot_ * .72) * alpha, alpha);
+    }`;
+
+  function createDotPainter(canvas, cells, pitch, colors) {
+    const gl = canvas.getContext('webgl2', { antialias: false, failIfMajorPerformanceCaveat: true });
+    if (!gl) return;
+    const program = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, DOT_VERTEX], [gl.FRAGMENT_SHADER, DOT_FRAGMENT]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
     }
-    if (!context) return revealPage();
-    canvas.className = 'opening-dots';
-    canvas.setAttribute('aria-hidden', 'true');
-    const ratio = Math.min(2, Math.sqrt(4000000 / (innerWidth * innerHeight)), devicePixelRatio);
-    canvas.width = Math.ceil(innerWidth * ratio);
-    canvas.height = Math.ceil(innerHeight * ratio);
-    const pitch = Math.ceil(Math.max(8, Math.sqrt(innerWidth * innerHeight / 30000)) * ratio);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, cells, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(0, 1);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const uniform = name => gl.getUniformLocation(program, name);
+    const rgb = hex => [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+    gl.uniform2f(uniform('size'), canvas.width, canvas.height);
+    gl.uniform1f(uniform('pitch'), pitch);
+    gl.uniform3fv(uniform('background'), rgb(colors.background));
+    gl.uniform3fv(uniform('accent'), rgb(colors.accent));
+    const cover = uniform('cover');
+    const clear = uniform('clear');
+    return {
+      draw(covered, cleared) {
+        gl.uniform1f(cover, covered);
+        gl.uniform1f(clear, cleared);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, cells.length / 4);
+      },
+      release: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
+    };
+  }
 
+  function layOutDots(width, height, ratio, pitch) {
     const mark = loader.querySelector('.loading-mark').getBoundingClientRect();
     const cx = mark.left + mark.width / 2;
     const cy = mark.top + mark.height / 2;
     const scale = Math.min(innerWidth, innerHeight);
     const blobs = noiseField(scale * .28);
     const edges = noiseField(scale * .075);
-    const cells = [];
-    for (let y = 0; y < canvas.height; y += pitch) {
-      for (let x = 0; x < canvas.width; x += pitch) {
+    const dots = [];
+    for (let y = 0; y < height; y += pitch) {
+      for (let x = 0; x < width; x += pitch) {
         const px = x / ratio;
         const py = y / ratio;
-        const distance = Math.hypot((px - cx) / innerWidth, (py - cy) / innerHeight);
-        const noise = .46 * blobs(px, py) + .17 * edges(px, py) + .08 * Math.random();
-        const size = .5 + .6 * edges(px, py) + .4 * (Math.random() - .5);
-        const radius = pitch * (.09 + .31 * size);
-        cells.push({ x, y, radius, order: distance + noise });
+        const distance = Math.hypot((px - cx) / root.clientWidth, (py - cy) / innerHeight);
+        const edge = edges(px, py);
+        const noise = .46 * blobs(px, py) + .17 * edge + .08 * Math.random();
+        const size = .5 + .6 * edge + .4 * (Math.random() - .5);
+        dots.push({ x, y, radius: pitch * (.09 + .31 * size), order: distance + noise });
       }
     }
-    cells.sort((a, b) => a.order - b.order);
+    dots.sort((a, b) => a.order - b.order);
+    const cells = new Float32Array(dots.length * 4);
+    dots.forEach(({ x, y, radius }, index) => cells.set([x, y, radius, index / dots.length], index * 4));
+    return cells;
+  }
+
+  function playDotTransition() {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || document.hidden) return revealPage();
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'opening-dots';
+    canvas.setAttribute('aria-hidden', 'true');
+    const viewWidth = root.clientWidth;
+    const ratio = Math.min(2, Math.sqrt(4000000 / (viewWidth * innerHeight)), devicePixelRatio);
+    canvas.width = Math.ceil(viewWidth * ratio);
+    canvas.height = Math.ceil(innerHeight * ratio);
+    const pitch = Math.ceil(Math.max(8, Math.sqrt(viewWidth * innerHeight / 30000)) * ratio);
     const theme = getComputedStyle(root);
-    const background = theme.getPropertyValue('--accent-soft').trim();
-    const accent = theme.getPropertyValue('--accent').trim();
-    let covered = 0;
-    let cleared = 0;
-    const start = performance.now();
-    document.body.append(canvas);
+    let painter;
+    try {
+      painter = createDotPainter(canvas, layOutDots(canvas.width, canvas.height, ratio, pitch), pitch, {
+        background: theme.getPropertyValue('--accent-soft').trim(),
+        accent: theme.getPropertyValue('--accent').trim(),
+      });
+    } catch {}
+    if (!painter) return revealPage();
 
     function onVisibilityChange() {
       if (document.hidden) finishOpening();
     }
 
+    const ease = t => .5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;
+    let elapsed = 0;
+    let previous;
+    painter.draw(0, 0);
+    document.body.append(canvas);
     document.addEventListener('visibilitychange', onVisibilityChange);
     let frameId = requestAnimationFrame(frame);
     cleanupTransition = () => {
       cancelAnimationFrame(frameId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.remove();
+      painter.release();
     };
 
+    // A slow frame pauses the dots instead of making them jump ahead.
     function frame(now) {
-      const elapsed = Math.max(0, now - start);
-      if (elapsed >= 1300 || motion.matches || document.hidden) return finishOpening();
-      const cover = Math.min(1, elapsed / 550);
-      while (covered < cells.length * cover) {
-        const { x, y, radius } = cells[covered++];
-        context.fillStyle = background;
-        context.fillRect(x, y, pitch, pitch);
-        context.fillStyle = accent;
-        context.globalAlpha = .72;
-        context.beginPath();
-        context.arc(x + pitch / 2, y + pitch / 2, radius, 0, 2 * Math.PI);
-        context.fill();
-        context.globalAlpha = 1;
-      }
-      if (cover === 1) revealPage();
-      const clear = (elapsed - 650) / 650;
-      while (cleared < cells.length * clear) {
-        const { x, y } = cells[cleared++];
-        context.clearRect(x, y, pitch, pitch);
-      }
+      elapsed += Math.min(MAX_FRAME_MS, Math.max(0, now - (previous ?? now)));
+      previous = now;
+      if (elapsed >= COVER_MS + HOLD_MS + CLEAR_MS || motion.matches || document.hidden) return finishOpening();
+      painter.draw(ease(elapsed / COVER_MS), ease((elapsed - COVER_MS - HOLD_MS) / CLEAR_MS));
+      if (elapsed >= COVER_MS) revealPage();
       frameId = requestAnimationFrame(frame);
     }
   }
