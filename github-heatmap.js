@@ -1,4 +1,4 @@
-(() => {
+export default function initGithubHeatmap() {
   const figure = document.querySelector('#contrib');
   if (!figure) return;
   const chart = figure.querySelector('.contrib-chart');
@@ -290,6 +290,7 @@
     canvas.style.width = `${viewBoxWidth * scale}px`;
     canvas.style.height = `${viewBoxHeight * scale}px`;
     const context = canvas.getContext('2d');
+    if (!context) return endEntrance();
     context.scale(ratio, ratio);
     scroller.append(canvas);
 
@@ -409,4 +410,4 @@
     .then(response => response.ok ? response.json() : Promise.reject(new Error(response.status)))
     .then(render)
     .catch(() => { figure.hidden = true; });
-})();
+}

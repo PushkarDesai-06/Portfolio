@@ -1,4 +1,4 @@
-(() => {
+export default function bindProblemForm() {
   const form = document.querySelector('#problem-form');
   const status = document.querySelector('#problem-status');
   const submit = form.querySelector('[type=submit]');
@@ -40,7 +40,7 @@
     show('error', 'That didn’t go through. Your answers are still here, so try again or ', email, '.');
   }
 
-  form.addEventListener('submit', async event => {
+  async function submitProblem(event) {
     event.preventDefault();
     if (sending) return;
     clearInvalid();
@@ -68,5 +68,8 @@
     } finally {
       setSending(false);
     }
-  });
-})();
+  }
+
+  form.addEventListener('submit', submitProblem);
+  return () => form.removeEventListener('submit', submitProblem);
+}

@@ -1,9 +1,10 @@
-(() => {
+export default function initOssRain() {
   const header = document.querySelector('.oss-header');
   const canvas = header?.querySelector('.oss-rain');
   if (!canvas) return;
 
   const context = canvas.getContext('2d');
+  if (!context) return;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const STEP = 9;
   const DOT_ALPHA = .62;
@@ -122,4 +123,4 @@
     stop();
     if (visible) play();
   });
-})();
+}

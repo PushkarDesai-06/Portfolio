@@ -1,4 +1,4 @@
-(() => {
+export default function initFooterPortal() {
 const footer = document.querySelector('#site-footer')
 if (!footer || footer.dataset.footerStyle !== 'portal') return
 
@@ -1667,4 +1667,4 @@ document.addEventListener('visibilitychange', syncRunning)
 if ('ResizeObserver' in window) new ResizeObserver(measureStage).observe(document.body)
 else addEventListener('resize', measureStage)
 syncRunning()
-})()
+}

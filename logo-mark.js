@@ -1,4 +1,4 @@
-(() => {
+export default function initLogoMark() {
   const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const favicon = document.querySelector('#animated-favicon');
@@ -204,4 +204,4 @@
     measureGlyph();
     drawAll();
   });
-})();
+}

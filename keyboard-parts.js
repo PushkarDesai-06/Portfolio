@@ -1,4 +1,4 @@
-(() => {
+export default function initKeyboardParts() {
   const holder = document.querySelector('#keyboard-parts');
   if (!holder) return;
   const UNIT = 17.4;
@@ -153,4 +153,4 @@
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.whenFirstSeen) setOpen(true);
   else window.whenFirstSeen(button, .55, () => setOpen(true));
-})();
+}

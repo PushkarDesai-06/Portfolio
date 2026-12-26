@@ -1,4 +1,4 @@
-(() => {
+export default function initPortalField() {
   const TEXEL = 2;
   const SPILL = 14;
   const FRAME = 6;
@@ -331,4 +331,4 @@
   }
 
   document.querySelectorAll('.portal-box').forEach(attachPortal);
-})();
+}
