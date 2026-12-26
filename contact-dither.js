@@ -1,4 +1,4 @@
-(() => {
+export default function initContactDither() {
   const grid = document.querySelector('#contact-grid');
   if (!grid) return;
   const root = document.documentElement;
@@ -153,4 +153,4 @@
   window.whenFirstSeen?.(grid, WELCOME_VISIBLE_SHARE, welcome);
   syncMotionPreference();
   reducedMotion.addEventListener('change', syncMotionPreference);
-})();
+}

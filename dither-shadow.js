@@ -1,4 +1,4 @@
-(() => {
+export default function initDitherShadow() {
   const root = document.documentElement;
   const cats = [...document.querySelectorAll('[data-dither-shadow]')];
   if (!cats.length) return;
@@ -70,4 +70,4 @@
   cats.forEach(cat => resizeObserver.observe(cat));
   new MutationObserver(layoutAll).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', layoutAll);
-})();
+}

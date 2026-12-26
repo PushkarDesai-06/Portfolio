@@ -48,7 +48,7 @@ test('a refusal gives the form nothing it could mistake for success', async () =
 });
 
 test('the rest of the site stays open', async () => {
-  for (const path of ['/', '/styles.css', '/problem-form.js']) {
+  for (const path of ['/', '/assets/favicon.svg', '/assets/stickers/voxel-cat/face.webp']) {
     assert.equal((await fetch(`${site}${path}`, { signal: AbortSignal.timeout(10_000) })).status, 200, path);
   }
 });

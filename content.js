@@ -1,4 +1,4 @@
-window.portfolioContent = {
+export default {
   name: 'Pushkar Desai',
   fullName: 'Pushkar Jitendra Desai',
   initials: 'pd',
@@ -125,7 +125,7 @@ window.portfolioContent = {
     },
     {
       id: 'portfolio', name: 'This portfolio', description: 'The site you’re on, and why it has a portal in it', type: 'Frontend / interaction design', sticker: 'portfolio',
-      tags: ['HTML / CSS', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'],
+      tags: ['Next.js', 'React', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'],
       letter: {
         title: 'I had a lot of fun making this one.',
         paragraphs: [
@@ -136,7 +136,7 @@ window.portfolioContent = {
         link: { text: 'go light the portal', url: '#site-footer' },
         signature: '~Pushkar :)'
       },
-      links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Portfolio', language: 'HTML' }]
+      links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Portfolio', language: 'JavaScript' }]
     },
     {
       id: 'browser-agent', name: 'Website Automation Agent', description: 'Natural-language tasks, real browser actions', type: 'AI tooling / browser automation', sticker: 'browser-agent',

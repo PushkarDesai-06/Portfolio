@@ -1,4 +1,4 @@
-(() => {
+export default function initGithubHeatmap(canvasAvailable) {
   const figure = document.querySelector('#contrib');
   if (!figure) return;
   const chart = figure.querySelector('.contrib-chart');
@@ -290,6 +290,7 @@
     canvas.style.width = `${viewBoxWidth * scale}px`;
     canvas.style.height = `${viewBoxHeight * scale}px`;
     const context = canvas.getContext('2d');
+    if (!context) return endEntrance();
     context.scale(ratio, ratio);
     scroller.append(canvas);
 
@@ -400,13 +401,13 @@
     });
     scroller.addEventListener('scroll', syncEdgeFades, { passive: true });
     addEventListener('resize', syncEdgeFades);
-    if (reducedMotion.matches || !window.whenFirstSeen) return;
+    if (!canvasAvailable || reducedMotion.matches || !window.whenFirstSeen) return;
     scroller.classList.add('awaits-view');
     window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => { if (isAwaitingEntrance()) burstFromCentre(days, dots); });
   }
 
-  fetch('assets/github-contributions.json')
+  fetch('/assets/github-contributions.json')
     .then(response => response.ok ? response.json() : Promise.reject(new Error(response.status)))
     .then(render)
     .catch(() => { figure.hidden = true; });
-})();
+}

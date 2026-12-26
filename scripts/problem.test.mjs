@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { inspect } from 'node:util';
 import { createProblemHandler, LIMITS } from '../server/problem.js';
 
@@ -192,27 +191,12 @@ test('responses are never cached', async () => {
   assert.equal((await handler(post(answers))).headers.get('cache-control'), 'no-store');
 });
 
-test('the Vercel function exposes POST and nothing else', async () => {
+test('the Next.js route exposes POST and nothing else', async () => {
   for (const name of Object.keys(env)) delete process.env[name];
-  const endpoint = await import('../api/problem.js');
+  const endpoint = await import('../app/api/problem/route.js');
   assert.deepEqual(Object.keys(endpoint), ['POST']);
   assert.equal((await endpoint.POST(post({ contact: '@asha' }))).status, 422);
   const response = await endpoint.POST(post(answers));
   assert.equal(response.status, 502, 'without credentials a real submission reports failure');
   assert.deepEqual(await response.json(), { error: 'not_saved' });
-});
-
-test('the form on the page asks for exactly what the function accepts', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const form = html.match(/<form[^>]*id="problem-form"[\s\S]*?<\/form>/)?.[0];
-  assert.ok(form, 'the page has a problem form');
-  const fields = [...form.matchAll(/<(?:input|textarea)\b[^>]*>/g)].map(([tag]) => ({
-    name: tag.match(/\bname="([^"]+)"/)?.[1],
-    limit: Number(tag.match(/\bmaxlength="(\d+)"/)?.[1]),
-    required: /\srequired\b/.test(tag)
-  }));
-  const visible = fields.filter(field => field.name !== 'website');
-  assert.deepEqual(Object.fromEntries(visible.map(field => [field.name, field.limit])), { ...LIMITS });
-  assert.deepEqual(visible.filter(field => field.required).map(field => field.name).sort(), ['contact', 'problem']);
-  assert.ok(fields.some(field => field.name === 'website'), 'the honeypot is present');
 });

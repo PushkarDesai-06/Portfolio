@@ -1,4 +1,4 @@
-(() => {
+export default function initStickerMotion() {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const controllers = [];
   const star = document.querySelector('.desk-star');
@@ -201,4 +201,4 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) controllers.forEach(reset => reset());
   });
-})();
+}

@@ -1,33 +1,87 @@
-import test from 'node:test';
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { LIMITS } from '../server/problem.js';
+import content from '../content.js';
 
-async function startServer(context) {
-  const { GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, SHEET_ID, ...env } = process.env;
-  const script = fileURLToPath(new URL('./serve.mjs', import.meta.url));
-  const server = spawn(process.execPath, [script], { env: { ...env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'ignore'] });
-  context.after(() => server.kill());
+let server;
+let origin;
+let html;
+let css;
+
+before(async () => {
+  const cli = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
+  server = spawn(process.execPath, [cli, 'start', '--hostname', '127.0.0.1', '--port', '0'], {
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', GOOGLE_SERVICE_ACCOUNT_EMAIL: '', GOOGLE_PRIVATE_KEY: '', SHEET_ID: '' },
+    stdio: ['ignore', 'pipe', 'inherit']
+  });
   for await (const line of createInterface({ input: server.stdout })) {
-    const origin = line.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-    if (origin) return origin;
+    const address = line.match(/http:\/\/127\.0\.0\.1:\d+/);
+    if (address) origin = address[0];
+    if (origin && line.includes('Ready')) break;
   }
-  throw new Error('The dev server stopped before printing its address');
-}
+  assert.ok(origin, 'Next.js production server started');
+  const response = await fetch(origin);
+  assert.equal(response.status, 200);
+  html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const styles = [...html.matchAll(/href="([^"]+\.css(?:\?[^"]*)?)"/g)];
+  css = (await Promise.all(styles.map(async ([, href]) => (await fetch(new URL(href, origin))).text()))).join(' ');
+}, { timeout: 15000 });
 
-test('the dev server runs the problem function and stays read-only elsewhere', { timeout: 10_000 }, async context => {
-  const origin = await startServer(context);
+after(() => server?.kill());
+
+test('the initial HTML includes portfolio content and responds to the stats query', async () => {
+  for (const item of [...content.projects, ...content.openSource]) {
+    assert.ok(html.includes(item.name || item.repoTitle));
+  }
+  assert.ok(html.includes(content.email));
+  assert.match(html, /data-stats-placement="art"/);
+  const other = await fetch(origin + '/?stats=eyebrow');
+  assert.match(await other.text(), /data-stats-placement="eyebrow"/);
+});
+
+test('production serves all sticker images referenced by the HTML and CSS', async () => {
+  const assets = new Set((html + css).match(/\/assets\/stickers\/[\w./-]+\.webp/g));
+  assert.ok(assets.has('/assets/stickers/voxel-cat/gaze.webp'));
+  assert.ok(assets.has('/assets/stickers/voxel-cat/peek.webp'));
+  for (const path of assets) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('content-type'), 'image/webp', path);
+    assert.ok((await response.arrayBuffer()).byteLength > 0, path);
+  }
+});
+
+test('the production route validates input and rejects unsupported methods', async () => {
   const send = (path, body) => fetch(`${origin}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
   const invalid = await send('/api/problem', { contact: '@asha' });
   assert.equal(invalid.status, 422);
   assert.deepEqual(await invalid.json(), { error: 'invalid', fields: ['problem'] });
 
-  const unsaved = await send('/api/problem', { contact: '@asha', problem: 'Help' });
-  assert.equal(unsaved.status, 502, 'without credentials a real submission reports failure');
-  assert.deepEqual(await unsaved.json(), { error: 'not_saved' });
+  assert.equal((await fetch(origin + '/api/problem')).status, 405);
+});
 
-  assert.equal((await send('/index.html', {})).status, 405);
-  assert.equal((await fetch(`${origin}/`)).status, 200);
+test('the form on the page asks for exactly what the function accepts', async () => {
+  const form = html.match(/<form[^>]*id="problem-form"[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form, 'the page has a problem form');
+  const fields = [...form.matchAll(/<(?:input|textarea)\b[^>]*>/g)].map(([tag]) => ({
+    name: tag.match(/\bname="([^"]+)"/)?.[1],
+    limit: Number(tag.match(/\bmaxlength="(\d+)"/i)?.[1]),
+    required: /\srequired\b/.test(tag)
+  }));
+  const visible = fields.filter(field => field.name !== 'website');
+  assert.deepEqual(Object.fromEntries(visible.map(field => [field.name, field.limit])), { ...LIMITS });
+  assert.deepEqual(visible.filter(field => field.required).map(field => field.name).sort(), ['contact', 'problem']);
+  assert.ok(fields.some(field => field.name === 'website'), 'the honeypot is present');
+});
+
+test('production CSS keeps the standard backdrop filter on all eight blur layers', () => {
+  const layers = css.match(/\.bottom-blur\s*>\s*span:(?:first-child|nth-child\(\d+\))\s*\{[^}]*\}/g) ?? [];
+  assert.equal(layers.length, 8);
+  for (const layer of layers) {
+    assert.match(layer, /[{;]\s*backdrop-filter:\s*blur\(/);
+  }
 });

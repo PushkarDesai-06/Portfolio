@@ -1,4 +1,4 @@
-(() => {
+export default function initMarginDots() {
   const frame = document.querySelector('.site-frame');
   if (!frame) return;
   const RADIUS = 136;
@@ -33,4 +33,4 @@
   }, { passive: true });
   for (const change of ['scroll', 'resize']) addEventListener(change, () => { if (pointer) schedule(); }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { pointer = null; schedule(); });
-})();
+}

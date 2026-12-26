@@ -1,4 +1,4 @@
-(() => {
+export default function initDotFields() {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const FULL_CIRCLE = 2 * Math.PI;
   const SWELL_MS = 320;
@@ -227,4 +227,4 @@
   document.querySelectorAll('.command-top').forEach(top => attachHalftone(top, top, { wakesOnFocus: false }));
   document.querySelectorAll('.project-featured').forEach(row => attachHalftone(row, row.querySelector('.project-image')));
   document.querySelectorAll('.link-tile').forEach(attachBlinks);
-})();
+}

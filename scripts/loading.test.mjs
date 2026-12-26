@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 const source = await readFile(new URL('../loading.js', import.meta.url), 'utf8');
 
-async function startOpening(start = 5900) {
+async function startOpening(start = 5900, getContext) {
   const document = new EventTarget();
   const element = Object.assign(new EventTarget(), {
     classList: { add() {}, remove() {} },
@@ -24,7 +24,7 @@ async function startOpening(start = 5900) {
     body: { append(canvas) { overlay = canvas; } },
     createElement: () => ({
       setAttribute() {},
-      getContext: () => ({ fillRect() {}, beginPath() {}, arc() {}, fill() {}, clearRect() {} }),
+      getContext: getContext ?? (() => ({ fillRect() {}, beginPath() {}, arc() {}, fill() {}, clearRect() {} })),
       remove() { overlay = undefined; },
     }),
   });
@@ -43,8 +43,10 @@ async function startOpening(start = 5900) {
     cancelAnimationFrame(id) { assert.equal(id, frameId); pendingFrame = undefined; },
   });
   await new Promise(resolve => setImmediate(resolve));
-  assert.ok(overlay);
-  pendingFrame(start + 50);
+  if (!getContext) {
+    assert.ok(overlay);
+    pendingFrame(start + 50);
+  }
 
   return {
     expire: () => timeout(),
@@ -85,5 +87,10 @@ test('hiding the tab during the reveal removes the remaining dots without firing
   const opening = await startOpening(100);
   opening.reachReveal();
   opening.hide();
+  opening.assertFinished();
+});
+
+test('the page opens immediately when canvas access throws', async () => {
+  const opening = await startOpening(100, () => { throw new Error('Canvas unavailable'); });
   opening.assertFinished();
 });
