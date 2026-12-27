@@ -26,6 +26,7 @@ export default function OpalCard() {
             </svg>
             <div className="opal-sheet" style={{ maskImage: 'url(#opal-cut)' }}>
               <canvas className="opal-foil" width="1260" height="700" />
+              <div className="opal-glint" />
               <svg viewBox="0 0 900 500">
                 <rect width="900" height="500" rx="24" stroke="#ffffff54" strokeWidth="3" fill="none" />
                 <use href="#opal-slots" y="2.5" fill="#ffffff70" />

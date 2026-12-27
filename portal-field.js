@@ -256,6 +256,7 @@ export default function initPortalField() {
     }
 
     function wake() {
+      if (!light) return;
       if (reducedMotion.matches) {
         cancelAnimationFrame(frame);
         frame = 0;

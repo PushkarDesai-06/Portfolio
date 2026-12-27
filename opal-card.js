@@ -80,34 +80,98 @@ function createFinish(canvas, fragment) {
   };
 }
 
-export default function initOpalCard() {
+export default function initOpalCard(mobile) {
   const stage = document.querySelector('.opal');
   const card = stage.querySelector('.opal-card');
   const button = stage.querySelector('.opal-toggle');
   const contact = stage.querySelector('.opal-back');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function flip() {
+  let angle = 0;
+  let swipe;
+  let suppressClick = false;
+
+  function turnTo(degrees) {
+    card.style.transform = `rotateY(${degrees}deg)`;
+  }
+
+  function flip(direction) {
     const open = card.classList.toggle('is-flipped');
+    angle += 180 * (direction ?? (open ? 1 : -1));
+    turnTo(angle);
     contact.inert = !open;
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', open ? 'Show card front' : 'Show contact details');
   }
 
   button.hidden = false;
-  button.addEventListener('click', flip);
+  button.addEventListener('click', () => flip());
+
+  card.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    suppressClick = false;
+    if (event.pointerType !== 'touch') return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, width: card.clientWidth };
+  });
+
+  card.addEventListener('pointermove', event => {
+    if (event.pointerId !== swipe?.id) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (!swipe.dragging) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      suppressClick = true;
+      if (Math.abs(dx) <= Math.abs(dy)) {
+        swipe = undefined;
+        return;
+      }
+      swipe.dragging = true;
+      reset();
+    }
+    if (motion.matches) return;
+    card.style.transition = 'none';
+    turnTo(angle + Math.max(-75, Math.min(75, dx / swipe.width * 150)));
+  });
+
+  function endSwipe(event) {
+    if (event.pointerId !== swipe?.id) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    const threshold = Math.min(48, swipe.width * .12);
+    swipe = undefined;
+    card.style.transition = '';
+    if (event.type === 'pointerup' && Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy)) {
+      suppressClick = true;
+      flip(Math.sign(dx));
+    } else {
+      turnTo(angle);
+    }
+  }
+
+  card.addEventListener('pointerup', endSwipe);
+  card.addEventListener('pointercancel', endSwipe);
+  card.addEventListener('click', event => {
+    if (!suppressClick || !event.detail) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 
   let x = 0, y = 0;
   let targetX = 0, targetY = 0;
   let velocityX = 0, velocityY = 0;
   const canvas = card.querySelector('.opal-foil');
+  if (mobile) {
+    canvas.width = Math.min(canvas.width, Math.ceil(card.clientWidth * Math.min(2, devicePixelRatio)));
+    canvas.height = Math.round(canvas.width / 1.8);
+  }
   const root = document.documentElement;
   const themeLevel = () => root.dataset.theme === 'light' ? 1 : 0;
   let daylight = themeLevel();
   let entrance;
   let drawCard;
+  const foilProgress = () => mobile ? 1 : entrance?.effect.getComputedTiming().progress ?? 1;
   function paint() {
-    drawCard?.(x, y, entrance?.effect.getComputedTiming().progress ?? 1, daylight);
+    drawCard?.(x, y, foilProgress(), daylight);
   }
   let fade;
   function syncFinish() {
@@ -132,7 +196,11 @@ export default function initOpalCard() {
   motion.addEventListener('change', syncFinish);
 
   function start() {
-    drawCard = createFinish(canvas, foil);
+    try {
+      drawCard = createFinish(canvas, foil);
+    } catch {
+      drawCard = undefined;
+    }
     canvas.hidden = !drawCard;
     paint();
   }
@@ -144,7 +212,7 @@ export default function initOpalCard() {
   canvas.addEventListener('webglcontextrestored', start);
   start();
 
-  const slots = [...card.querySelectorAll('#opal-slots rect')];
+  const slots = mobile ? [] : [...card.querySelectorAll('#opal-slots rect')];
   const slotProgress = new Float32Array(slots.length).fill(-1);
   function openSlots(progress) {
     slots.forEach((slot, i) => {
@@ -174,7 +242,7 @@ export default function initOpalCard() {
     velocityX = (velocityX - response * stepX) * decay;
     velocityY = (velocityY - response * stepY) * decay;
 
-    const progress = entrance?.effect.getComputedTiming().progress ?? 1;
+    const progress = foilProgress();
     if (entrance) openSlots(progress);
     const settled = Math.hypot(x - targetX, y - targetY, velocityX / response, velocityY / response) < 0.0001;
     if ((settled && progress === 1) || motion.matches) {
@@ -199,55 +267,72 @@ export default function initOpalCard() {
   }
 
   function dealCard() {
-    if (motion.matches || document.hidden || stage.getBoundingClientRect().bottom <= 0) return;
-    const delay = document.querySelector('.opening-dots') ? 360 : 0;
-    openSlots(0);
-    const duration = 1280;
     const tilt = stage.querySelector('.opal-tilt');
-    const timing = { duration, delay, fill: 'backwards' };
-    entrance = tilt.animate([
+    if (motion.matches || document.hidden || !tilt.animate || stage.getBoundingClientRect().bottom <= 0) return;
+    openSlots(0);
+    const duration = mobile ? 1080 : 1280;
+    const path = mobile ? [
+      { transform: 'translate3d(-112%, 16%, -60px) rotateZ(-16deg) rotateY(-17deg) rotateX(49deg) scale(.91)', easing: 'cubic-bezier(.22,.54,.25,1)' },
+      { offset: .68, transform: 'translate3d(.5%, -1%, 15px) rotateZ(-1.6deg) rotateY(2deg) rotateX(-3deg) scale(1.006)', easing: 'ease-in-out' },
+      { transform: 'translate3d(0%, 0%, 0px) rotateZ(-3deg) rotateY(0deg) rotateX(0deg) scale(1)' }
+    ] : [
       { offset: 0, transform: 'translate3d(-18%, 22%, -280px) rotateZ(-21deg) rotateY(-36deg) rotateX(84deg) scale(.7)', easing: 'cubic-bezier(.28,.05,.38,1)' },
       { offset: .48, transform: 'translate3d(1%, -2%, 48px) rotateZ(4deg) rotateY(6deg) rotateX(-8deg) scale(1.015)', easing: 'ease-in-out' },
       { offset: .72, transform: 'translate3d(0%, .5%, -7px) rotateZ(-.7deg) rotateY(-1deg) rotateX(1.6deg) scale(1)', easing: 'ease-out' },
       { offset: 1, transform: 'translate3d(0%, 0%, 0px) rotateZ(0deg) rotateY(0deg) rotateX(0deg) scale(1)' }
-    ], { ...timing, composite: 'add' });
+    ];
+    entrance = tilt.animate(path, { duration, fill: 'backwards', composite: mobile ? 'replace' : 'add' });
+    const foilFade = card.querySelector('.opal-metal').animate([
+      { opacity: 0 }, { opacity: 1 }
+    ], { duration: 220, easing: 'cubic-bezier(.24,.45,.32,1)', fill: 'backwards' });
 
-    const lettering = [...card.querySelectorAll('.opal-front text')].map((line, i) =>
+    const lettering = [...card.querySelectorAll(mobile ? '.opal-front svg' : '.opal-front text')].map((line, i) =>
       line.animate([
         { opacity: 0, transform: 'translateY(16px)' },
         { opacity: 1, transform: 'translateY(0)' }
-      ], { delay: delay + 265 + i * 58, duration: 390, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' })
+      ], { delay: i * 58, duration: 390, easing: 'cubic-bezier(.28,.28,.25,1)', fill: 'backwards' })
     );
+    const glint = mobile && card.querySelector('.opal-glint').animate([
+      { transform: 'translateX(-75%)', opacity: 0 },
+      { offset: .5, transform: 'translateX(0%)', opacity: .85 },
+      { transform: 'translateX(75%)', opacity: 0 }
+    ], { duration: 810, easing: 'ease-in-out' });
 
     function finishDeal() {
       entrance.onfinish = null;
-      entrance.finish();
+      entrance.oncancel = null;
+      if (entrance.playState !== 'idle') entrance.finish();
+      foilFade.finish();
+      if (glint) glint.finish();
       lettering.forEach(animation => animation.finish());
       slots.forEach(slot => slot.removeAttribute('transform'));
       motion.removeEventListener('change', finishDeal);
       document.removeEventListener('visibilitychange', finishDeal);
       entrance = null;
-      paint();
+      if (!mobile) paint();
     }
     motion.addEventListener('change', finishDeal);
     document.addEventListener('visibilitychange', finishDeal);
     entrance.onfinish = finishDeal;
-    aim(targetX, targetY);
+    entrance.oncancel = finishDeal;
+    if (!mobile) aim(targetX, targetY);
+    return entrance;
   }
-
-  if (document.documentElement.classList.contains('is-ready')) dealCard();
-  else document.addEventListener('portfolio-ready', dealCard, { once: true });
 
   function follow(event) {
     if (motion.matches) return;
+    if (event.pointerType === 'touch' && (entrance || suppressClick || event.type === 'pointerenter')) return;
     const rect = stage.getBoundingClientRect();
     aim((event.clientX - rect.left) / rect.width - .5, (event.clientY - rect.top) / rect.height - .5);
   }
 
-  const reset = () => aim(0, 0);
+  const reset = () => {
+    if (targetX || targetY) aim(0, 0);
+  };
   stage.addEventListener('pointerenter', follow);
   stage.addEventListener('pointermove', follow);
   stage.addEventListener('pointerleave', reset);
   stage.addEventListener('pointercancel', reset);
   motion.addEventListener('change', reset);
+  return dealCard;
 }

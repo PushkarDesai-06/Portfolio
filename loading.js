@@ -25,11 +25,14 @@
     cleanupTransition?.();
     cleanupTransition = undefined;
     revealPage();
+    root.classList.remove('is-opening');
+    document.dispatchEvent(new Event('portfolio-opened'));
   }
 
   const COVER_MS = 620;
   const HOLD_MS = 90;
   const CLEAR_MS = 760;
+  const FADE_MS = 160;
   const MAX_FRAME_MS = 34;
 
   const DOT_VERTEX = `#version 300 es
@@ -128,13 +131,14 @@
 
   function playDotTransition() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || document.hidden) return revealPage();
+    if (motion.matches || document.hidden) return finishOpening();
 
     const canvas = document.createElement('canvas');
     canvas.className = 'opening-dots';
     canvas.setAttribute('aria-hidden', 'true');
     const viewWidth = root.clientWidth;
-    const ratio = Math.min(2, Math.sqrt(4000000 / (viewWidth * innerHeight)), devicePixelRatio);
+    const maxRatio = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+    const ratio = Math.min(maxRatio, Math.sqrt(4000000 / (viewWidth * innerHeight)), devicePixelRatio);
     canvas.width = Math.ceil(viewWidth * ratio);
     canvas.height = Math.ceil(innerHeight * ratio);
     const pitch = Math.ceil(Math.max(8, Math.sqrt(viewWidth * innerHeight / 30000)) * ratio);
@@ -146,7 +150,7 @@
         accent: theme.getPropertyValue('--accent').trim(),
       });
     } catch {}
-    if (!painter) return revealPage();
+    if (!painter) return finishOpening();
 
     function onVisibilityChange() {
       if (document.hidden) finishOpening();
@@ -156,12 +160,21 @@
     let elapsed = 0;
     let previous;
     painter.draw(0, 0);
+    root.classList.add('is-opening');
     document.body.append(canvas);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    motion.addEventListener('change', finishOpening);
+    let fade;
     let frameId = requestAnimationFrame(frame);
     cleanupTransition = () => {
       cancelAnimationFrame(frameId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      motion.removeEventListener('change', finishOpening);
+      if (fade) {
+        fade.onfinish = null;
+        fade.oncancel = null;
+        fade.cancel();
+      }
       canvas.remove();
       painter.release();
     };
@@ -170,9 +183,16 @@
     function frame(now) {
       elapsed += Math.min(MAX_FRAME_MS, Math.max(0, now - (previous ?? now)));
       previous = now;
-      if (elapsed >= COVER_MS + HOLD_MS + CLEAR_MS || motion.matches || document.hidden) return finishOpening();
-      painter.draw(ease(elapsed / COVER_MS), ease((elapsed - COVER_MS - HOLD_MS) / CLEAR_MS));
+      const clearing = (elapsed - COVER_MS - HOLD_MS) / CLEAR_MS;
+      if (clearing >= 1 || motion.matches || document.hidden) return finishOpening();
+      painter.draw(ease(elapsed / COVER_MS), ease(clearing));
       if (elapsed >= COVER_MS) revealPage();
+      if (clearing >= .5 && canvas.animate) {
+        fade = canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'ease-out', fill: 'forwards' });
+        fade.onfinish = finishOpening;
+        fade.oncancel = finishOpening;
+        return;
+      }
       frameId = requestAnimationFrame(frame);
     }
   }
