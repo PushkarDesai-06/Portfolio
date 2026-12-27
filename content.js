@@ -71,7 +71,7 @@ export default {
   ],
   projects: [
     {
-      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'Linux support for a keyboard that had none', type: 'Systems / open source', sticker: 'kreo', featured: true, expanded: true,
+      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'I traced USB traffic to control per-key RGB lighting on Linux.', type: 'Systems / open source', sticker: 'kreo', featured: true,
       diagram: { title: 'From command to key', steps: [['Linux CLI', 'Set colours and effects'], ['USB HID', 'Send device reports'], ['Kreo Hive 65', 'Apply per-key lighting']] },
       tags: ['Python', 'Linux', 'USB / HID', 'Reverse engineering'], status: 'Sole author · open source',
       summary: 'A Linux CLI for per-key RGB, gradients, colour sweeps, and audio-reactive lighting on the Kreo Hive 65. Built without pip dependencies, with a udev rule scoped to the keyboard.',
@@ -82,18 +82,21 @@ export default {
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux', language: 'Python' }]
     },
     {
-      id: 'typeahead', name: 'TypeaheadHLD', description: 'A sharded search autocomplete service', type: 'Backend / distributed systems', sticker: 'typeahead',
+      id: 'typeahead', name: 'TypeaheadHLD', description: 'Search autocomplete across three Redis shards.', type: 'Backend / distributed systems', sticker: 'typeahead', featured: true,
       diagram: { title: 'A prefix lookup', steps: [['Hash ring', 'Route the prefix'], ['Redis shard', 'Read cached top results'], ['Postgres', 'Load durable results on a cache miss']] },
       tags: ['TypeScript', 'Bun', 'PostgreSQL', 'Redis', 'Consistent hashing'], status: 'Sole author · systems project',
       summary: 'Postgres stores durable query counts. Three Redis shards cache each prefix’s top-K results behind a MurmurHash3 consistent-hash ring with 150 virtual nodes. Cache misses fall back to Postgres and rewarm.',
       problem: 'Build a low-latency autocomplete path while keeping writes efficient and distributing hot data more evenly across cache shards.',
       approach: 'Batched the write path, benchmarked through the load balancer, fixed concurrent-flush deadlocks with a global lock order, and replaced FNV-1a with MurmurHash3 to improve shard balance.',
       decision: 'Keep durable counts in Postgres and cache ranked prefixes in Redis. The load balancer still has no load shedding, a known limit under overload.',
-      evidence: 'Local benchmark: 10,000 requests/s sustained, p95 0.74 ms and p99 1.85 ms. Single i7-13620H machine, through the load balancer, open-loop generator, 70/20/10 prefix/typo/novel-string mix, median of three runs on 2 Nov 2026.',
+      benchmark: {
+        results: ['10,000 requests/s', 'p95 0.74 ms', 'p99 1.85 ms'],
+        method: 'I measured sustained throughput and latency through the load balancer on a single i7-13620H machine. An open-loop generator sent a 70/20/10 mix of prefixes, typos and novel strings. The figures are the median of three runs on 2 Nov 2026.'
+      },
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/TypeaheadHLD', language: 'TypeScript' }]
     },
     {
-      id: 'learnpath', name: 'LearnPath', description: 'Learning paths that adapt to understanding', type: 'Full-stack / adaptive learning', sticker: 'learnpath',
+      id: 'learnpath', name: 'LearnPath', description: 'A learning platform that reorders lessons as you master each topic.', type: 'Full-stack / adaptive learning', sticker: 'learnpath', featured: true,
       diagram: { title: 'How the path adapts', steps: [['Diagnostic', 'Assess current understanding'], ['Mastery model', 'Track topics to practise'], ['Learning path', 'Reorder what comes next']] },
       tags: ['Next.js', 'TypeScript', 'MongoDB', 'REST APIs', 'JWT'], status: 'Sole author · end-to-end product',
       summary: 'An adaptive learning platform built end to end, with diagnostic assessments, a mastery model, a Socratic tutor, and deterministically reordered learning paths.',

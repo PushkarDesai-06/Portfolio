@@ -19,7 +19,7 @@ Run `npm run build` and `npm start` to serve the production build locally on por
 
 ## Content
 
-The mechanical keyboard opens the page on a lavender halftone field. A centered introduction leads into a ruled project index with a featured Kreo Hive 65 study. A keyboard that comes apart into keycaps, switches, controller and case sits beside the Behind the pixels biography. Each project row expands to show its diagram and case study. Section breaks and type treatments carry through the profile, contact, footer, and utility states.
+A centered introduction leads into a ruled project index featuring Kreo Hive 65, TypeaheadHLD and LearnPath. All projects start collapsed. TypeaheadHLD shows local benchmark results beneath its title and the measurement method inside its case study. A keyboard that comes apart into keycaps, switches, controller and case sits beside the Behind the pixels biography.
 
 Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, open source contributions, and public contact links. The Open source section lists pull requests to Caelestia, Vicinae and CrownOS; star counts refresh from the GitHub API like Kreo's. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. The Have a problem? form is the only thing that collects data; its answers go to a Google Sheet.
 

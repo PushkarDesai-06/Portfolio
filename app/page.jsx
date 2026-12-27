@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Portfolio({ searchParams }) {
   const params = await searchParams;
-  const placement = params.stats || content.repoStatsPlacement;
+  const placement = ['art', 'eyebrow', 'status', 'tile'].includes(params.stats) ? params.stats : content.repoStatsPlacement;
   const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(new Date());
 
   return (
@@ -84,7 +84,7 @@ export default async function Portfolio({ searchParams }) {
               <div className="about-layout">
                 <div className="about-copy">
                   <div className="section-heading"><h2 id="about-title">Behind the pixels</h2></div>
-                  <h3>Good things come from paying attention.</h3>
+                  <h3>I learn by taking things apart.</h3>
                   <div id="about-paragraphs">{content.about.map((text, i) => <p key={text}><StickerText text={text} placements={content.aboutStickers?.[i]} /></p>)}</div>
                 </div>
                 <div className="about-parts" id="keyboard-parts"></div>
