@@ -1,12 +1,14 @@
 import content from '../content';
 import { Projects, OpenSource } from './projects';
 import { Contacts, Profile, Stack, Highlights, StickerText } from './profile';
+import OpalCard from './opal-card';
 import Interactions from './interactions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Portfolio({ searchParams }) {
-  const placement = (await searchParams).stats || content.repoStatsPlacement;
+  const params = await searchParams;
+  const placement = params.stats || content.repoStatsPlacement;
   const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(new Date());
 
   return (
@@ -15,9 +17,7 @@ export default async function Portfolio({ searchParams }) {
         <div className="loader-art art-surface"><canvas className="loading-mark" data-stamp data-stamp-size="64" width="64" height="64" aria-hidden="true"></canvas></div>
         <div className="loader-copy">
           <h2>Pushkar Desai</h2>
-          <p id="loading-message" role="status">Loading the workbench illustrations.</p>
-          <progress id="loading-progress" aria-label="Illustrations loaded" max="4" value="0"></progress>
-          <button id="loading-retry" type="button" hidden>Retry illustrations</button>
+          <p id="loading-message" role="status">Opening portfolio…</p>
         </div>
       </div>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -33,24 +33,11 @@ export default async function Portfolio({ searchParams }) {
           </header>
           <main id="main">
             <section className="hero" id="top" aria-labelledby="hero-title">
-              <div className="desk art-surface">
-                <button className="sticker sticker-keyboard" type="button" aria-label="Nudge the mechanical keyboard" data-sticker="keyboard">
-                  <img src="/assets/stickers/keyboard-purple.webp" srcSet="/assets/stickers/keyboard-purple-small.webp 576w, /assets/stickers/keyboard-purple.webp 1024w" sizes="(max-width: 600px) 83vw, (max-width: 800px) 68vw, 544px" width="1774" height="887" alt="An ivory mechanical keyboard with lavender accent keys and ink-hatched shadows" fetchPriority="high" decoding="async" draggable="false" />
-                </button>
-                <span className="desk-star" aria-hidden="true">✳</span>
-                <noscript><img className="keyboard-fallback" src="/assets/stickers/keyboard-purple-small.webp" width="576" height="288" alt="Illustrated mechanical keyboard" /></noscript>
-              </div>
-              <div className="hero-intro">
-                <span className="personal-name">{content.headline}</span>
-                <div className="name-line">
-                  <h1 id="hero-title">{content.name}</h1>
-                  <img className="cat-sticker cat-signature" data-views="/assets/stickers/voxel-cat/gaze.webp" data-dither-shadow="0.06,0.94,0.97" src="/assets/stickers/voxel-cat/face.webp" width="160" height="160" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" />
-                </div>
-                <p className="hero-copy"><StickerText text={content.intro} placements={content.introStickers} /></p>
-              </div>
+              <OpalCard />
+              <p className="hero-copy">{content.intro}</p>
             </section>
             <section className="section" id="work" aria-labelledby="work-title">
-              <div className="section-heading"><h2 id="work-title">Selected work</h2>
+              <div className="section-heading"><h2 id="work-title">My Projects</h2>
                 <button className="cat-peek" type="button" aria-label="Pet the peeking cat">
                   <span className="peek-ledge">
                     <img className="peek-face" src="/assets/stickers/voxel-cat/bust.webp" width="240" height="229" alt="" draggable="false" />
@@ -71,7 +58,12 @@ export default async function Portfolio({ searchParams }) {
               <ul className="project-list oss-list" id="oss-list" role="list"><OpenSource /></ul>
             </section>
             <section className="section" id="activity" aria-labelledby="activity-title">
-              <div className="section-heading"><h2 id="activity-title">A year in commits</h2></div>
+              <div className="section-heading">
+                <h2 id="activity-title">
+                  My Github
+                  <img className="builder-cat" src="/assets/stickers/voxel-cat/builder.webp?v=2" width="263" height="322" alt="" loading="lazy" draggable="false" />
+                </h2>
+              </div>
               <p className="section-copy">Each dot is a day of public work on GitHub. Point to one to see the date.</p>
               <figure className="contrib" id="contrib" hidden>
                 <div className="contrib-scroll"><svg className="contrib-chart" role="application" tabIndex="0"></svg></div>
@@ -103,8 +95,11 @@ export default async function Portfolio({ searchParams }) {
                 <section className="profile-group"><h3 className="profile-heading">Highlights</h3><div className="highlights" id="highlights"><Highlights /></div></section>
               </div>
             </section>
-            <section className="section" id="problem" aria-labelledby="problem-title">
-              <div className="section-heading"><h2 id="problem-title">Have a problem?</h2></div>
+            <details className="section" id="problem">
+              <summary className="section-heading">
+                <h2 id="problem-title">Have a problem?</h2>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+              </summary>
               <p className="section-copy">Let me attempt to solve it. It can be a bug, something slow, or a thing you wish existed.</p>
               <form className="problem-form" id="problem-form" action="/api/problem" method="post">
                 <label className="problem-field"><span>Your name <small>optional</small></span><span className="portal-box"><input name="name" type="text" maxLength="100" autoComplete="name" /></span></label>
@@ -113,7 +108,7 @@ export default async function Portfolio({ searchParams }) {
                 <label className="problem-trap" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex="-1" autoComplete="off" /></label>
                 <div className="problem-send"><button className="send-key" type="submit"><span className="send-key-side"></span><span className="send-key-top portal-box"><span className="send-label">Send it over</span><svg viewBox="0 0 11 8" aria-hidden="true"><path d="M10 0h1v5H2v1H1V5H0V4h1V3h1v1h8zM2 2h1v1H2zM3 1h1v1H3zM2 6h1v1H2zM3 7h1v1H3z"/></svg></span></button><p id="problem-status" role="status"></p></div>
               </form>
-            </section>
+            </details>
             <section className="contact-section" id="contact" aria-labelledby="contact-title">
               <h2 id="contact-title">Catch me here</h2>
               <p className="contact-intro">A project, a question, or a shared curiosity. I’d like to hear it.</p>
@@ -151,7 +146,7 @@ export default async function Portfolio({ searchParams }) {
       <dialog className="command-dialog" id="command-dialog" aria-labelledby="command-heading">
         <div className="command-top art-surface"><h2 id="command-heading">Quick navigation</h2><button className="icon-button command-close" type="button" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
         <nav className="command-links" aria-label="Portfolio sections">
-          <a href="#work">Selected work</a><a href="#open-source">Open source</a><a href="#activity">A year in commits</a><a href="#about">Behind the pixels</a><a href="#problem">Have a problem?</a><a href="#contact">Get in touch</a>
+          <a href="#work">My Projects</a><a href="#open-source">Open source</a><a href="#activity">My Github</a><a href="#about">Behind the pixels</a><a href="#problem">Have a problem?</a><a href="#contact">Get in touch</a>
         </nav>
         <div className="command-footer"><button type="button" className="command-theme">Switch to dark mode</button><kbd>Esc to close</kbd></div>
       </dialog>

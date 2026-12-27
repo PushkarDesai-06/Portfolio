@@ -5,8 +5,7 @@ export default {
   repoStatsPlacement: 'art',
   role: 'Systems, software & a feel for design',
   headline: 'Backend · Linux · Web · Design',
-  intro: 'I’m Pushkar, a CS undergraduate in Bengaluru. I build backend systems, developer tools, and end-to-end products. I like understanding the layers underneath, then making what sits on top feel simple.',
-  introStickers: [['backend systems', 'database'], ['developer tools', 'tools']],
+  intro: 'I’m a CS student in Bengaluru. I build backend systems, developer tools and things I wish existed on Linux.',
   location: 'Bengaluru, India',
   email: 'pushkarjdesai@gmail.com',
   socials: [

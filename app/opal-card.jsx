@@ -1,0 +1,57 @@
+import content from '../content';
+
+const slots = Array.from({ length: 24 }, (_, i) => `rotate(${i * 15} 710 250) rotate(19 710 170)`);
+export default function OpalCard() {
+  const [first, last] = content.name.split(' ');
+  const profiles = content.socials.filter(item => ['github', 'linkedin'].includes(item.icon)).reverse();
+  return (
+    <div className="opal">
+      <div className="opal-tilt">
+        <div className="opal-card">
+          <div className="opal-metal" aria-hidden="true">
+            <svg viewBox="0 0 900 500">
+              <defs>
+                <g id="opal-slots">
+                  {slots.map(transform => (
+                    <g key={transform} transform={transform}>
+                      <rect x="705" y="116" width="10" height="81" rx="5" />
+                    </g>
+                  ))}
+                </g>
+                <mask id="opal-cut" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
+                  <rect width="1" height="1" fill="white" />
+                  <use href="#opal-slots" transform={`scale(${1 / 900} ${1 / 500})`} fill="black" />
+                </mask>
+              </defs>
+            </svg>
+            <div className="opal-sheet" style={{ maskImage: 'url(#opal-cut)' }}>
+              <canvas className="opal-foil" width="1260" height="700" />
+              <svg viewBox="0 0 900 500">
+                <rect width="900" height="500" rx="24" stroke="#ffffff54" strokeWidth="3" fill="none" />
+                <use href="#opal-slots" y="2.5" fill="#ffffff70" />
+                <use href="#opal-slots" y="-2" fill="#000000cc" />
+              </svg>
+            </div>
+          </div>
+          <h1 className="opal-front" id="hero-title" aria-label={content.name}>
+            <svg viewBox="0 0 900 500" aria-hidden="true">
+              <text x="52" y="68" fontSize="21" fontWeight="650" letterSpacing="3">✳　 SOFTWARE DEVELOPER</text>
+              <text x="43" y="227" className="opal-first" textLength="446" lengthAdjust="spacingAndGlyphs">{first}</text>
+              <text x="50" y="354" className="opal-last" textLength="325" lengthAdjust="spacingAndGlyphs">{last}</text>
+              <text x="54" y="449" fontSize="24">Backend　·　Linux　·　Design</text>
+              <text x="834" y="447" fontSize="19" letterSpacing="2" textAnchor="end">BLR, IN</text>
+            </svg>
+          </h1>
+          <button type="button" className="opal-toggle" aria-label="Show contact details" aria-expanded="false" aria-controls="opal-contact" hidden />
+          <div className="opal-back" id="opal-contact" inert>
+            <strong>Say hello.</strong>
+            <a href={`mailto:${content.email}`}>{content.email}<span aria-hidden="true">↗</span></a>
+            {profiles.map(({ label, url }) => (
+              <a href={url} key={url} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true">↗</span></a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

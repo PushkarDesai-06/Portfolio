@@ -176,6 +176,16 @@
 
   refreshRepoStats();
 
+  const problem = document.querySelector('#problem');
+  function openLinkedProblem() {
+    if (location.hash === '#problem') problem.open = true;
+  }
+  openLinkedProblem();
+  window.addEventListener('hashchange', openLinkedProblem);
+  document.querySelector('.command-links a[href="#problem"]').addEventListener('click', () => {
+    problem.open = true;
+  });
+
   const commandDialog = document.querySelector('#command-dialog');
   const showCommands = () => {
     if (root.classList.contains('is-loading')) return;
@@ -207,10 +217,6 @@
       syncTheme();
     }
   });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => root.classList.toggle('hero-offscreen', !entry.isIntersecting))
-      .observe(document.querySelector('.desk'));
-  }
   const bottomBlur = document.querySelector('.bottom-blur');
   const BOTTOM_BLUR_FADE_DISTANCE = 220;
   let bottomBlurFrame = null;

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pushkar Desai · Calling card</title>
+<style>
+*{box-sizing:border-box}body{margin:0}main{max-width:830px;margin:auto;container-type:inline-size}
+.stage{background:radial-gradient(ellipse at 30% 0%,#faf8f1,#dcd8ce);padding:8cqw 10cqw;border-radius:12px;perspective:1400px;overflow:hidden}
+#tilt{transform:rotate(-4deg) rotateX(var(--x,0deg)) rotateY(var(--y,0deg));transition:transform .22s;transform-style:preserve-3d}
+#card{position:relative;aspect-ratio:1.81;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.75,.25,1)}
+#card.flipped{transform:rotateY(180deg)}
+section{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;border-radius:1cqw;padding:3.6cqw 4cqw;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:#ddcefc;color:#302045;box-shadow:0 .22cqw #ac99ca,0 .45cqw #8d78ad,0 1.2cqw 1.6cqw #27143829,0 3cqw 5cqw -1.3cqw #24163755;font:600 1.65cqw/1.25 monospace;letter-spacing:.045em}
+section:after,.stage:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.32' d='M0 0H180V180H0Z'/%3E%3C/svg%3E");mix-blend-mode:multiply;pointer-events:none}
+.stage{position:relative}header,footer,a{display:flex;justify-content:space-between;align-items:center}header span{display:flex;gap:1cqw;align-items:center}b{font:900 3cqw/1 Arial}h1{font:400 10.8cqw/.81 Georgia,serif;letter-spacing:-.077em;margin:0 0 0 -.5cqw;text-shadow:0 .17cqw #fff9}i{font-weight:400;letter-spacing:-.065em}
+#seal{width:36%;position:absolute;right:4%;top:50%;transform:translateY(-50%);color:#6239b0}button{color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;border:1px solid;border-radius:3cqw;padding:.7cqw 1.6cqw;background:none}button:hover,button:focus-visible{background:#f8f2db;color:#2c1545}
+#back{background:#302045;color:#e4d5ff;transform:rotateY(180deg);box-shadow:0 .4cqw #1e112c,0 2cqw 4cqw #220d3644}
+a{color:inherit;text-decoration:none;font:3.3cqw Georgia;letter-spacing:-.03em;border-bottom:1px solid #d8bfff55;padding:.96cqw 0}a:hover{color:white}a span{font:1.6cqw monospace;letter-spacing:.04em}footer{font-size:1.8cqw}
+@media(prefers-reduced-motion:reduce){#card,#tilt{transition:none}}
+</style>
+<main><div class="stage"><div id="tilt"><div id="card">
+<section id="front"><header><span><b>✳</b> SOFTWARE DEVELOPER</span>BENGALURU, IN</header>
+<h1>Pushkar<br><i>Desai</i></h1>
+<svg id="seal" viewBox="-152 -152 304 304" aria-hidden="true" fill="none" stroke="currentColor"></svg>
+<footer>Backend · Linux · Web · Design<button aria-label="Flip to contact details">FLIP ↻</button></footer></section>
+<section id="back" inert><header><span><b>✳</b> PUSHKAR DESAI</span>GET IN TOUCH</header>
+<div><a href="mailto:pushkarjdesai@gmail.com">pushkarjdesai@gmail.com <span>EMAIL ↗</span></a>
+<a href="https://github.com/PushkarDesai-06" target="_blank" rel="noopener">PushkarDesai-06 <span>GITHUB ↗</span></a>
+<a href="https://linkedin.com/in/pushkarjdesai/" target="_blank" rel="noopener">Pushkar Desai <span>LINKEDIN ↗</span></a></div>
+<footer>India · UTC +05:30<button aria-label="Flip to name">BACK ↻</button></footer></section>
+</div></div></div></main>
+<script>
+const seal=document.querySelector('#seal'),card=document.querySelector('#card'),tilt=document.querySelector('#tilt'),stage=document.querySelector('.stage');
+for(let i=0;i<72;i++)seal.insertAdjacentHTML('beforeend','<ellipse cx="0" cy="-50" rx="42" ry="96" stroke-width="1.1" transform="rotate('+i*5+')"/>');
+const faces=[...card.querySelectorAll('section')];
+card.addEventListener('click',e=>{
+ if(e.target.closest('a'))return;
+ const flipped=card.classList.toggle('flipped');
+ faces.forEach((face,i)=>face.inert=i!==Number(flipped));
+ if(!e.detail)faces[Number(flipped)].querySelector('button').focus({preventScroll:true});
+});
+stage.onpointermove=e=>{
+ if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=stage.getBoundingClientRect();
+ tilt.style.setProperty('--x',(.5-(e.clientY-r.top)/r.height)*10+'deg');
+ tilt.style.setProperty('--y',((e.clientX-r.left)/r.width-.5)*13+'deg');
+};
+stage.onpointerleave=()=>tilt.removeAttribute('style');
+</script></html>

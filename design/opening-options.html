@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dither openings</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #08090b; font: 500 .875rem/1 'DM Sans', Arial, sans-serif; }
+  #site, #cover { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #cover { pointer-events: none; }
+
+  nav { position: fixed; left: 50%; bottom: 1rem; display: flex; gap: .25rem; padding: .3rem; border-radius: 99px; background: #17131fee; box-shadow: 0 6px 24px #0005; translate: -50% 0; transition: opacity .25s, translate .25s; }
+  nav.away { opacity: 0; translate: -50% 1rem; pointer-events: none; }
+  nav button { padding: .65rem 1rem; border: 0; border-radius: 99px; background: none; color: #ddd5ee; font: inherit; white-space: nowrap; cursor: pointer; }
+  nav button:hover { background: #ffffff14; }
+  nav button[aria-pressed=true] { background: #bcaadd; color: #17131f; }
+  nav button:focus-visible { outline: 2px solid #bcaadd; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<iframe id="site" src="/" title="Portfolio"></iframe>
+<canvas id="cover"></canvas>
+
+<nav class="away" aria-label="Openings">
+  <button type="button" data-play="stamp">Stamp</button>
+  <button type="button" data-play="curtain">Curtain</button>
+  <button type="button" data-play="eye">Cat eye</button>
+  <button type="button" data-theme-switch>Dark</button>
+</nav>
+
+<script type="module">
+  const site = document.querySelector('#site');
+  const canvas = document.querySelector('#cover');
+  const nav = document.querySelector('nav');
+  const themeSwitch = document.querySelector('[data-theme-switch]');
+  const siteRoot = () => site.contentDocument.documentElement;
+  const headerLogo = () => site.contentDocument.querySelector('.wordmark-mark');
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
+
+  const TONES = {
+    dark: { shade: ['#14101f', '#2c2443', '#67568e', '#c1b4e0'], logo: ['#4a3d70', '#8b77b6', '#ddd3f3'] },
+    light: { shade: ['#4e3570', '#7d62a6', '#b19dcd', '#e6dff1'], logo: ['#b9abd3', '#8467ab', '#4e3570'] }
+  };
+
+  const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+  const span = (time, from, to) => clamp((time - from) / (to - from));
+  const mix = (from, to, amount) => from + (to - from) * amount;
+  const easeInOut = t => t * t * (3 - 2 * t);
+  const easeOut = t => 1 - (1 - t) ** 3;
+
+  const PRELUDE = `#version 300 es
+    precision highp float;
+    uniform vec2 size;
+    uniform float ratio, seconds;
+    uniform vec3 paper, shade[4], logo[3];
+    out vec4 pigment;
+    const float TAU = 6.2831853;
+
+    float bayer2(vec2 cell) { cell = floor(cell); return fract(cell.x / 2. + cell.y * cell.y * .75); }
+    float bayer(vec2 cell) { return bayer2(cell * .5) * .25 + bayer2(cell) + .03125; }
+    float hash(vec2 cell) { return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 at) {
+      vec2 cell = floor(at), part = fract(at);
+      part *= part * (3. - 2. * part);
+      return mix(mix(hash(cell), hash(cell + vec2(1., 0.)), part.x), mix(hash(cell + vec2(0., 1.)), hash(cell + 1.), part.x), part.y);
+    }
+    vec2 here() { return vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio; }
+    vec3 dithered(float light, float threshold) { return shade[int(clamp(floor(light * 3. + threshold), 0., 3.))]; }
+    `;
+
+  function makeShader(body) {
+    const program = gl.createProgram();
+    const vertex = '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }';
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, PRELUDE + body]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    return values => {
+      gl.useProgram(program);
+      for (const [name, value] of Object.entries({ ...surface, ...values })) {
+        const place = gl.getUniformLocation(program, name);
+        if (typeof value === 'number') gl.uniform1f(place, value);
+        else if (value.length === 2) gl.uniform2fv(place, value);
+        else gl.uniform3fv(place, value);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+  }
+
+  const toRgb = color => {
+    const probe = document.createElement('canvas').getContext('2d');
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    return [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)].map(value => value / 255);
+  };
+
+  let surface;
+  function measureSurface() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * ratio);
+    canvas.height = Math.round(innerHeight * ratio);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const tones = TONES[siteRoot().dataset.theme === 'dark' ? 'dark' : 'light'];
+    surface = {
+      size: [innerWidth, innerHeight], ratio,
+      paper: toRgb(getComputedStyle(siteRoot()).getPropertyValue('--bg').trim()),
+      'shade[0]': tones.shade.flatMap(toRgb), 'logo[0]': tones.logo.flatMap(toRgb)
+    };
+  }
+
+  const stamp = (() => {
+    const HOLD_END = 380, LAND = 1980, PULSE_END = 2380, CELLS = 32;
+    let paint, home, middleCell;
+
+    // Same measurements as logo-mark.js, so the big stamp and the header logo are the same drawing.
+    function drawGlyph() {
+      const size = CELLS * 8, reference = 200;
+      const scratch = site.contentDocument.createElement('canvas');
+      scratch.width = scratch.height = size;
+      const context = scratch.getContext('2d', { willReadFrequently: true });
+      const font = height => `700 ${height}px 'Space Grotesk', 'DM Sans', sans-serif`;
+      context.font = font(reference);
+      const box = context.measureText('p');
+      const wide = box.actualBoundingBoxLeft + box.actualBoundingBoxRight, tall = box.actualBoundingBoxAscent + box.actualBoundingBoxDescent;
+      const scale = Math.min(size * .52 / wide, size * .7 / tall);
+      context.font = font(reference * scale);
+      context.fillText('p', size * .24 + (size * .52 - wide * scale) / 2 + box.actualBoundingBoxLeft * scale, size * .15 + (size * .7 - tall * scale) / 2 + box.actualBoundingBoxAscent * scale);
+      const pixels = context.getImageData(0, 0, size, size).data;
+      const coverage = new Uint8Array(CELLS * CELLS);
+      for (let row = 0; row < CELLS; row++) for (let column = 0; column < CELLS; column++) {
+        let total = 0;
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) total += pixels[((row * 8 + y) * size + column * 8 + x) * 4 + 3];
+        coverage[row * CELLS + column] = total / 64;
+      }
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, CELLS, CELLS, 0, gl.RED, gl.UNSIGNED_BYTE, coverage);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+      const solid = (column, row) => [-1, 0, 1].every(dx => [-1, 0, 1].every(dy => coverage[(row + dy) * CELLS + column + dx] === 0));
+      const [counter] = Array.from({ length: CELLS * CELLS }, (_, index) => [index % CELLS, Math.floor(index / CELLS)])
+        .filter(([column, row]) => column > 9 && column < 23 && row > 6 && row < 20 && solid(column, row))
+        .sort((a, b) => Math.hypot(a[0] - 16.5, a[1] - 12.5) - Math.hypot(b[0] - 16.5, b[1] - 12.5));
+      return counter;
+    }
+
+    function prepare() {
+      if (!paint) {
+        middleCell = drawGlyph();
+        paint = makeShader(`
+          uniform sampler2D glyph;
+          uniform vec2 center, centerBefore;
+          uniform float reach, reachBefore, phase, pulse, landed;
+
+          bool onTile(vec2 uv) { return length(max(abs(uv - .5) - .28, 0.)) <= .2; }
+          int toneAt(vec2 cell) {
+            vec2 uv = (cell + .5) / 32.;
+            if (!onTile(uv)) return -1;
+            float threshold = bayer(cell);
+            if (1. - clamp(texelFetch(glyph, ivec2(cell), 0).r * 1.6, 0., 1.) <= threshold) return -1;
+            float light = clamp(1.05 - length(vec2(uv.x - .25 - .2 * cos(phase), uv.y - .2)) * 1.25, 0., 1.);
+            return min(2, int(floor(light * 2. + threshold)));
+          }
+
+          void main() {
+            vec2 point = here();
+            vec2 place = ((point - center) / reach + .5) * 32.;
+            int tone = landed > .5 ? -1 : toneAt(floor(place));
+            if (tone >= 0) {
+              float grain = reach / 1024. * ratio;
+              int small = toneAt(floor(fract(place) * 32.));
+              float tinted = 1. - smoothstep(1.6, 9., grain);
+              vec3 own = small < 0 ? mix(paper, logo[tone], tinted * .3) : mix(logo[small], logo[tone], tinted);
+              pigment = vec4(mix(logo[tone], own, smoothstep(.7, 1.5, grain)), 1.);
+              return;
+            }
+            vec2 cell = floor(point / 3.), middle = (cell + .5) * 3.;
+            float left = 0.;
+            if (!onTile((middle - center) / reach + .5) && onTile((middle - centerBefore) / reachBefore + .5)) {
+              vec2 out_ = abs(middle - center) - reach * .5;
+              left = .5 * (1. - clamp(max(out_.x, out_.y) / ((reachBefore - reach) * .5 + 1.), 0., 1.));
+            }
+            float ring = length(middle - center) - pulse * 190.;
+            left = max(left, step(.001, pulse) * .55 * (1. - pulse) * exp(-ring * ring / 320.));
+            bool dot_ = all(lessThan(point - cell * 3., vec2(2.)));
+            pigment = dot_ && left > bayer(cell) ? vec4(left > .4 ? logo[2] : left > .2 ? logo[1] : logo[0], 1.) : vec4(0.);
+          }`);
+      }
+      const bounds = headerLogo().getBoundingClientRect();
+      home = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2, size: bounds.width };
+    }
+
+    function camera(time) {
+      const start = Math.max(innerWidth, innerHeight) * 1.02 * CELLS;
+      const zoom = easeInOut(span(time, HOLD_END, LAND)), fly = easeInOut(span(time, mix(HOLD_END, LAND, .45), LAND));
+      const reach = start * (home.size / start) ** zoom * mix(1.06, 1, easeOut(span(time, 0, HOLD_END)));
+      const drift = axis => ((middleCell[axis] + .5) / CELLS - .5) * reach * (1 - fly);
+      return { reach, center: [mix(innerWidth / 2, home.x, fly) - drift(0), mix(innerHeight / 2, home.y, fly) - drift(1)] };
+    }
+
+    function draw(time) {
+      const now = camera(time), before = camera(Math.max(0, time - 90)), landed = time >= LAND;
+      headerLogo().style.visibility = landed ? '' : 'hidden';
+      paint({
+        reach: now.reach, center: now.center, reachBefore: before.reach, centerBefore: before.center,
+        landed: Number(landed), phase: (time - LAND) / 1000 * 3.2, pulse: easeOut(span(time, LAND, PULSE_END))
+      });
+    }
+
+    return { prepare, draw, length: PULSE_END };
+  })();
+
+  const curtain = (() => {
+    const HOLD_END = 280, LENGTH = 1720;
+    let paint;
+
+    function prepare() {
+      paint ??= makeShader(`
+        uniform float drawn;
+        const float CELL = 5., FOLDS = 9.;
+
+        float glide(float t) { t = clamp(t, 0., 1.); return t * t * (3. - 2. * t); }
+
+        void main() {
+          vec2 point = here(), cell = floor(point / CELL), at = (cell + .5) * CELL;
+          float threshold = bayer(cell);
+          float middle = size.x * .5, side = at.x < middle ? -1. : 1.;
+          float down = at.y / size.y;
+
+          float late = .2 * down * down + (side > 0. ? .03 : 0.);
+          float pull = glide(drawn * 1.23 - late);
+          float swing = pull * (1. - pull) * 4.;
+          float edge = mix(-26., middle + 24., pull) + swing * (sin(down * 4.2 + seconds * 5. + side) * 16. - 60. * down * down);
+          float inward = abs(at.x - middle) - edge;
+
+          if (inward < 0.) {
+            float shadow = .36 * exp(inward / min(34., size.x * .035)) * step(.002, drawn) * (1. - smoothstep(.7, .95, pull));
+            pigment = shadow > threshold ? vec4(shade[0], 1.) * .5 : vec4(0.);
+            return;
+          }
+
+          float room = middle + 150. - edge;
+          float along = inward / room;
+          along += .035 * sin(along * 17. + side * 2.) + .012 * sin(along * 41. + side);
+          float tight = 1. - room / (middle + 176.);
+          float phase = along * FOLDS * TAU + (side > 0. ? 2.3 : .9) + sin(down * 2.6 + seconds * 2.2 + along * 7.) * (.35 + swing * .8) + down * .5;
+          float ridge = sin(phase) * .5 + .5;
+          float light = .5 + mix(.33, .46, tight) * (pow(ridge, 1.3) * 2. - 1.) + .12 * sin(phase * 2. + 1.1);
+          light *= mix(1.02, .72, smoothstep(.25, 1., down));
+          light *= mix(.62, 1., smoothstep(0., .16, down));
+          light += .5 * exp(-pow((inward - 9.) / 7., 2.)) - .3 * exp(-pow((inward - 26.) / 10., 2.));
+          pigment = vec4(dithered(clamp(light, 0., 1.), threshold), 1.);
+        }`);
+    }
+
+    return { prepare, draw: time => paint({ seconds: time / 1000, drawn: span(time, HOLD_END, LENGTH) }), length: LENGTH };
+  })();
+
+  const eye = (() => {
+    const LIDS_START = 160, LIDS_END = 600, NARROW_END = 820, LENGTH = 1960;
+    let paint;
+
+    function prepare() {
+      paint ??= makeShader(`
+        uniform float lids, narrow, wide;
+        const float CELL = 5.;
+
+        void main() {
+          vec2 point = here(), cell = floor(point / CELL), at = (cell + .5) * CELL;
+          float threshold = bayer(cell);
+          vec2 from = at - size * .5;
+          float corner = length(size) * .5, across = from.x / (size.x * .5);
+
+          float open = size.y * (lids * .58 + wide * 1.5);
+          float bow = 1. - across * across;
+          float lid = open * (1. - across * across * .55) - abs(from.y - size.y * .1 * (1. - lids) * (bow - .5));
+          if (lid < 0.) {
+            float hair = noise(vec2(at.x * .045 + from.y * .02 * sign(from.x), at.y * .013));
+            float fine = noise(vec2(at.x * .16 + from.y * .05 * sign(from.x), at.y * .03));
+            float light = .34 + .34 * (hair - .5) + .26 * (fine - .5) + .2 * smoothstep(-size.y * .5, -20., lid);
+            light = mix(light, 0., exp(lid / 13.));
+            pigment = vec4(dithered(clamp(light, 0., 1.), threshold), 1.);
+            return;
+          }
+
+          float a = mix(mix(size.y * .042, size.y * .018, narrow), corner * 1.5, wide * wide);
+          float b = mix(size.y * .36, corner * 1.7, wide);
+          float round_ = smoothstep(0., .55, wide);
+          float pointed = abs(from.x) / a + pow(from.y / b, 2.), rounded = length(from / vec2(a, b));
+          float inside = mix(pointed, rounded, round_);
+          float slope = mix(length(vec2(1. / a, 2. * from.y / (b * b))), length(from / vec2(a * a, b * b)) / max(rounded, .001), round_);
+          float past = (inside - 1.) / max(slope, .0001);
+          if (past < 0.) {
+            float rim = .75 * exp(past / 16.);
+            pigment = rim > threshold ? vec4(shade[0], 1.) : vec4(0.);
+            return;
+          }
+
+          float angle = atan(from.y, from.x);
+          float outer = corner * 1.02 - (length(from) - past);
+          float ring = clamp(past / max(outer, 1.), 0., 1.);
+          vec2 around = vec2(cos(angle), sin(angle));
+          float strands = noise(around * 15. + ring * 1.6), hairs = noise(around * 46. + ring * 2.4);
+          float light = .66 - .34 * ring + .44 * (strands - .5) + .34 * (hairs - .5);
+          light += .22 * exp(-pow((ring - .16 - .05 * (strands - .5)) / .07, 2.));
+          light -= .85 * exp(-past / 15.);
+          light -= .55 * smoothstep(.7, 1., ring);
+          light -= .5 * exp(-lid / 60.);
+
+          vec2 seen = from / min(size.x, size.y), glint = seen + vec2(.19, .2);
+          glint = vec2(glint.x * .8 - glint.y * .6, glint.y * .8 + glint.x * .6);
+          float shine = max(1.4 - length(glint / vec2(.082, .046)), 1.2 - length((seen - vec2(.15, .19)) / .03));
+          light = max(light, clamp(shine * 1.3, 0., 1.2) * (1. - smoothstep(.1, .5, wide)));
+          pigment = vec4(dithered(clamp(light, 0., 1.), threshold), 1.);
+        }`);
+    }
+
+    const draw = time => paint({
+      seconds: time / 1000,
+      lids: easeInOut(span(time, LIDS_START, LIDS_END)),
+      narrow: easeInOut(span(time, LIDS_END - 120, NARROW_END)),
+      wide: span(time, NARROW_END, LENGTH) ** 1.7
+    });
+
+    return { prepare, draw, length: LENGTH };
+  })();
+
+  const openings = { stamp, curtain, eye };
+  let frameRequest = 0;
+
+  function show(name, time) {
+    canvas.hidden = false;
+    measureSurface();
+    openings[name].prepare();
+    openings[name].draw(time);
+  }
+
+  function play(name) {
+    cancelAnimationFrame(frameRequest);
+    site.contentWindow.scrollTo(0, 0);
+    headerLogo().style.visibility = '';
+    nav.classList.add('away');
+    nav.querySelectorAll('[data-play]').forEach(button => button.setAttribute('aria-pressed', button.dataset.play === name));
+    show(name, 0);
+    const { draw, length } = openings[name];
+    let start;
+    const step = now => {
+      start ??= now;
+      draw(Math.min(length, now - start));
+      if (now - start < length) {
+        frameRequest = requestAnimationFrame(step);
+        return;
+      }
+      canvas.hidden = true;
+      nav.classList.remove('away');
+    };
+    frameRequest = requestAnimationFrame(step);
+  }
+
+  nav.addEventListener('click', ({ target }) => target.dataset.play && play(target.dataset.play));
+  themeSwitch.addEventListener('click', () => {
+    const dark = siteRoot().dataset.theme !== 'dark';
+    siteRoot().dataset.theme = dark ? 'dark' : 'light';
+    themeSwitch.textContent = dark ? 'Light' : 'Dark';
+  });
+
+  await new Promise(resolve => {
+    const check = () => site.contentDocument?.documentElement?.classList.contains('is-ready') ? resolve() : setTimeout(check, 60);
+    check();
+  });
+  await site.contentDocument.fonts.load("700 40px 'Space Grotesk'", 'p').catch(() => {});
+  themeSwitch.textContent = siteRoot().dataset.theme === 'dark' ? 'Light' : 'Dark';
+  window.showOpeningAt = show;
+  const query = new URLSearchParams(location.search);
+  if (!query.has('still')) play(openings[query.get('play')] ? query.get('play') : 'stamp');
+</script>
+</body>
+</html>
