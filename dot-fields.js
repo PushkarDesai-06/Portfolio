@@ -1,4 +1,4 @@
-export default function initDotFields() {
+export default function initDotFields(mobile) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const FULL_CIRCLE = 2 * Math.PI;
   const SWELL_MS = 320;
@@ -280,7 +280,7 @@ export default function initDotFields() {
   }
 
   animateDotWave(document.querySelector('.header'), 'header-dots', headerDepth);
-  animateDotWave(document.querySelector('.opal-sheet'), 'opal-dots');
+  if (!mobile) animateDotWave(document.querySelector('.opal-sheet'), 'opal-dots');
 
   // Opening the dialog focuses its close button, which would keep the dots moving behind the heading.
   document.querySelectorAll('.command-top').forEach(top => attachHalftone(top, top, { wakesOnFocus: false }));

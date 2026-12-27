@@ -117,6 +117,7 @@ export default function initOssRain() {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    header.classList.toggle('is-visible', visible);
     if (visible) play(); else stop();
   }).observe(header);
   reducedMotion.addEventListener('change', () => {

@@ -10,16 +10,22 @@ const webgl = new Proxy(() => {}, { get: () => webgl, apply: () => webgl });
 
 async function startOpening(start = 5900, getContext) {
   const document = new EventTarget();
+  const classes = new Set();
   const element = Object.assign(new EventTarget(), {
     clientWidth: 16,
-    classList: { add() {}, remove() {} },
+    classList: { add: name => classes.add(name), remove: name => classes.delete(name) },
     setAttribute() {}, removeAttribute() {},
     querySelector: () => element,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 8, height: 8 }),
   });
   let overlay;
+  let fade;
   let readyCount = 0;
   document.addEventListener('portfolio-ready', () => readyCount++);
+  const openings = [];
+  document.addEventListener('portfolio-opened', () => {
+    openings.push({ readyCount, overlay, opening: classes.has('is-opening') });
+  });
   Object.assign(document, {
     documentElement: element,
     querySelector: () => element,
@@ -27,6 +33,10 @@ async function startOpening(start = 5900, getContext) {
     body: { append(canvas) { overlay = canvas; } },
     createElement: () => ({
       setAttribute() {},
+      animate() {
+        fade = { cancel() { this.oncancel?.(); } };
+        return fade;
+      },
       getContext: getContext ?? (() => webgl),
       remove() { overlay = undefined; },
     }),
@@ -38,7 +48,7 @@ async function startOpening(start = 5900, getContext) {
   runInNewContext(source, {
     document, Event, innerWidth: 16, innerHeight: 16, devicePixelRatio: 1,
     getComputedStyle: () => ({ getPropertyValue: () => '#eee' }),
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
     performance: { now: () => start },
     setTimeout(callback, delay) { assert.equal(delay, 6000 - start); timeout = callback; },
     clearTimeout() { timeout = undefined; },
@@ -48,7 +58,11 @@ async function startOpening(start = 5900, getContext) {
   await new Promise(resolve => setImmediate(resolve));
   let clock = start;
   const advance = (duration, step = 16) => {
-    for (const end = clock + duration; clock < end;) pendingFrame(clock += step);
+    for (const end = clock + duration; clock < end && pendingFrame;) {
+      const frame = pendingFrame;
+      pendingFrame = undefined;
+      frame(clock += step);
+    }
   };
   if (!getContext) {
     assert.ok(overlay);
@@ -62,13 +76,26 @@ async function startOpening(start = 5900, getContext) {
     isPlaying: () => Boolean(pendingFrame),
     reachReveal() {
       advance(640);
+      this.assertClearing();
+    },
+    assertClearing() {
       assert.equal(readyCount, 1);
       assert.ok(overlay);
+      assert.equal(classes.has('is-opening'), true);
+      assert.equal(openings.length, 0);
       assert.equal(timeout, undefined);
     },
     hide() {
       document.hidden = true;
       document.dispatchEvent(new Event('visibilitychange'));
+    },
+    finishFade() {
+      this.assertClearing();
+      assert.equal(pendingFrame, undefined);
+      fade.onfinish();
+    },
+    cancelFade() {
+      fade.cancel();
     },
     assertFinished() {
       assert.equal(overlay, undefined);
@@ -76,6 +103,7 @@ async function startOpening(start = 5900, getContext) {
       assert.equal(timeout, undefined);
       assert.equal(getEventListeners(document, 'visibilitychange').length, 0);
       assert.equal(readyCount, 1);
+      assert.deepEqual(openings, [{ readyCount: 1, overlay: undefined, opening: false }]);
       assert.equal(element.inert, false);
     },
   };
@@ -117,8 +145,27 @@ test('a stalled frame does not skip the dots ahead', async () => {
   assert.equal(opening.isPlaying(), true);
 });
 
-test('the opening plays through and cleans up after itself', async () => {
+test('the card starts as soon as the dot fade finishes without waiting another frame', async () => {
   const opening = await startOpening(100);
   while (opening.isPlaying()) opening.advance(16);
+  opening.finishFade();
+  opening.assertFinished();
+});
+
+test('hiding the tab mid-fade clears the dots before releasing the card', async () => {
+  const opening = await startOpening(100);
+  opening.reachReveal();
+  opening.advance(1000, 200);
+  opening.assertClearing();
+  while (opening.isPlaying()) opening.advance(16);
+  opening.assertClearing();
+  opening.hide();
+  opening.assertFinished();
+});
+
+test('cancelling the dot fade releases the card exactly once', async () => {
+  const opening = await startOpening(100);
+  while (opening.isPlaying()) opening.advance(16);
+  opening.cancelFade();
   opening.assertFinished();
 });

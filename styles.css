@@ -327,6 +327,8 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   font-display: swap;
 }
 .hero { container-type: inline-size; }
+.is-opening .opal-tilt { visibility: hidden; }
+.is-opening[data-theme=dark] .opal::before { opacity: .32; }
 .opal {
   position: relative;
   display: flex;
@@ -351,6 +353,7 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
 .opal-card {
   position: relative;
   aspect-ratio: 1.8;
+  touch-action: pan-y pinch-zoom;
   color: #fafafa;
   transform-style: preserve-3d;
   transition: transform .68s cubic-bezier(.22, .68, .19, 1);
@@ -363,7 +366,6 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
   background: transparent;
   border-radius: 2.67% / 4.8%;
 }
-.opal-card.is-flipped { transform: rotateY(180deg); }
 .opal-metal, .opal-sheet, .opal-front, .opal-back, .opal svg, .opal canvas {
   position: absolute;
   inset: 0;
@@ -394,6 +396,21 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--border);padd
 }
 [data-theme=light] .opal::before, [data-theme=light] .opal-sheet::before { opacity: 0; }
 [data-theme=light] .opal-metal { filter: drop-shadow(0 .25cqw .05cqw #19191999) drop-shadow(0 1.6cqw 1.4cqw #11111138); }
+.opal-glint {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 32%, #b79bff30 43%, #fff9 48%, #97eee94a 51%, transparent 62%);
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .hero { contain: paint; overflow-clip-margin: 24px; }
+  .opal .opal-metal {
+    filter: none;
+    border-radius: 2.67% / 4.8%;
+    box-shadow: 0 .25cqw #64646c, 0 .5cqw #333338, .7cqw 1.6cqw 1.2cqw #000c;
+  }
+  [data-theme=light] .opal-metal { box-shadow: 0 .25cqw #19191999, 0 1.6cqw 1.4cqw #11111138; }
+}
 :root:not(.theme-waving) .opal::before, :root:not(.theme-waving) .opal-sheet::before { transition: opacity .38s ease; }
 .opal-sheet {
   overflow: hidden;
@@ -553,7 +570,7 @@ html.projects-resizing { overflow-anchor: none; }
   stroke-linejoin: round;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .oss-star { animation: oss-star-twinkle 3.2s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+  .oss-header.is-visible .oss-star { animation: oss-star-twinkle 3.2s cubic-bezier(.3, 1.6, .5, 1) infinite; }
 }
 @keyframes oss-star-twinkle {
   0%, 70%, 100% { scale: 1; rotate: 0deg; }

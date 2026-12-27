@@ -17,7 +17,7 @@ import initPortalField from '../portal-field.js';
 
 function initialize(effect) {
   try {
-    effect();
+    return effect();
   } catch (error) {
     console.error('Portfolio effect failed to initialize', error);
   }
@@ -31,8 +31,22 @@ function supportsCanvas() {
   }
 }
 
-initialize(initOpalCard);
 const canvasAvailable = supportsCanvas();
+const mobile = matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+const startCard = initialize(() => initOpalCard(mobile));
+function startHero() {
+  const entry = startCard && initialize(startCard);
+  if (!canvasAvailable) return;
+  const startDots = () => initialize(() => initDotFields(mobile));
+  if (mobile && entry) entry.finished.then(startDots, startDots);
+  else startDots();
+}
+if (document.documentElement.classList.contains('is-opening')) {
+  document.addEventListener('portfolio-opened', startHero, { once: true });
+} else {
+  startHero();
+}
+
 if (canvasAvailable) initialize(initLogoMark);
 if (canvasAvailable) initialize(initFooterPortal);
 initialize(() => initGithubHeatmap(canvasAvailable));
@@ -41,7 +55,6 @@ initialize(initStickerMotion);
 if (canvasAvailable) initialize(initDitherShadow);
 if (canvasAvailable) initialize(initContactDither);
 if (canvasAvailable) initialize(initThemeWave);
-if (canvasAvailable) initialize(initDotFields);
 initialize(initMarginDots);
 initialize(initKeyboardParts);
 if (canvasAvailable) initialize(initPortalField);
