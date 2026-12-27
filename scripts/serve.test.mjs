@@ -42,6 +42,46 @@ test('the initial HTML includes portfolio content and responds to the stats quer
   assert.match(await other.text(), /data-stats-placement="eyebrow"/);
 });
 
+test('the project index leads with three featured case studies and starts fully collapsed', () => {
+  const rows = [...html.matchAll(/<button ([^>]*aria-controls="project-details-([^"]+)"[^>]*)>(.*?)<\/button>/gs)];
+  assert.deepEqual(rows.map(([, , id]) => id), content.projects.map(project => project.id));
+  assert.deepEqual(rows.slice(0, 3).map(([, , id]) => id), ['kreo-linux', 'typeahead', 'learnpath']);
+  for (const [index, [, attrs, id, heading]] of rows.entries()) {
+    assert.equal(attrs.includes('project-featured'), index < 3, id);
+    assert.match(attrs, /aria-expanded="false"/);
+    assert.ok(html.match(new RegExp('<div [^>]*id="project-details-' + id + '"[^>]*>'))?.[0].includes(' inert'), id);
+    if (attrs.includes('project-featured')) assert.match(heading, /Read the case study/);
+  }
+  assert.match(rows[0][3], /Linux/);
+  assert.match(rows[0][3], /lighting|RGB/);
+  assert.equal(html.match(/class="case-study"/g)?.length, 6);
+  assert.match(html, /class="letter-signature">~Pushkar :\)/);
+  assert.ok(html.includes('href="#site-footer"'));
+  assert.ok(html.includes('id="oss-list"'));
+});
+
+test('TypeaheadHLD shows local results up front and keeps the method in the panel', () => {
+  const heading = html.match(/id="project-name-typeahead"(.*?)<\/button>/s)?.[1];
+  const panel = html.match(/id="project-details-typeahead"(.*?)<\/button>/s)?.[1];
+  for (const text of ['Local benchmark', '10,000 requests/s', 'p95 0.74 ms', 'p99 1.85 ms']) {
+    assert.ok(heading.includes(text), text);
+  }
+  for (const text of ['i7-13620H', 'load balancer', 'open-loop', '70/20/10', 'median of three runs', '2 Nov 2026']) {
+    assert.ok(!heading.includes(text) && panel.includes(text), text);
+  }
+});
+
+test('Kreo repository counts appear only once', () => {
+  const kreo = content.projects.find(project => project.id === 'kreo-linux');
+  assert.equal(html.split('data-repo="' + kreo.repo.slug + '"').length - 1, 1);
+});
+
+test('Behind the pixels pairs the taking-things-apart heading with the keyboard', () => {
+  const about = html.match(/id="about-title"(.*?)<div class="profile-index"/s)?.[1];
+  assert.match(about, /<h3>I learn by taking things apart\.<\/h3>/);
+  assert.match(about, /id="keyboard-parts"/);
+});
+
 test('the Opal hero renders the name and contact links before hydration', () => {
   const hero = html.match(/<section class="hero"[^>]*>(.*?)<\/section>/s)?.[1];
   assert.ok(hero);

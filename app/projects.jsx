@@ -80,17 +80,25 @@ function CaseStudy({ project }) {
   </>;
 }
 
-function Entry({ id, label, heading, children, expanded = false, featured, upstream }) {
+function Entry({ id, label, heading, children, featured, upstream }) {
   const rowClass = upstream ? 'oss-row' : featured ? 'project-featured' : '';
+  const action = id + '-action';
   return (
     <li>
       <h3 className="project-heading">
-        <button type="button" className={'project-row ' + rowClass} aria-labelledby={label} aria-controls={id} aria-expanded={expanded}>
+        <button type="button" className={'project-row ' + rowClass} aria-labelledby={featured ? label + ' ' + action : label}
+          aria-describedby={featured ? id + '-preview' : undefined} aria-controls={id} aria-expanded="false">
           {heading}
-          <span className="project-open" aria-hidden="true" />
+          {featured ? (
+            <span className="project-action" id={action}>
+              <span className="project-open" aria-hidden="true" />
+              <span className="project-read">Read the case study</span>
+              <span className="project-close">Close the case study</span>
+            </span>
+          ) : <span className="project-open" aria-hidden="true" />}
         </button>
       </h3>
-      <div className="project-details" role="region" id={id} aria-labelledby={label} inert={!expanded}>
+      <div className="project-details" role="region" id={id} aria-labelledby={label} inert>
         <div className={upstream ? 'project-details-content oss-details' : 'project-details-content'}>{children}</div>
       </div>
     </li>
@@ -99,32 +107,42 @@ function Entry({ id, label, heading, children, expanded = false, featured, upstr
 
 export function Projects({ placement }) {
   return content.projects.map(project => {
-    const { id, featured, repo, letter, links } = project;
+    const { id, featured, repo, letter, links, benchmark } = project;
     const label = 'project-name-' + id;
-    const stats = position => (placement === 'all' || position === placement) && <Stats repo={repo} position={position} />;
+    const panel = 'project-details-' + id;
+    const stats = position => position === placement && <Stats repo={repo} position={position} />;
     const heading = <>
-      <span className={featured ? 'project-image art-surface' : 'project-image'} aria-hidden="true">
-        <span className="sticker-art project-sticker" data-art={project.sticker} aria-hidden="true" />
+      <span className="project-art">
+        <span className={featured ? 'project-image art-surface' : 'project-image'}>
+          <span className="sticker-art project-sticker" data-art={project.sticker} aria-hidden="true" />
+        </span>
         {stats('art')}
       </span>
       <span className="project-text">
         <span className="project-type">{project.type}{stats('eyebrow')}</span>
         <span className="project-name" id={label}>{project.name}</span>
-        <span className="project-description">{project.description}</span>
-        {featured && <span className="project-flow">{project.diagram.steps.slice(0, 2).map(([step]) => <span key={step}>{step}</span>)}</span>}
+        <span className="project-description" id={panel + '-preview'}>
+          {benchmark && (
+            <span className="project-results">
+              <span>Local benchmark</span>
+              {benchmark.results.map(result => <strong key={result}>{result}</strong>)}
+            </span>
+          )}
+          {project.description}
+        </span>
       </span>
     </>;
     return (
-      <Entry key={id} id={'project-details-' + id} label={label} featured={featured} heading={heading} expanded={project.expanded}>
+      <Entry key={id} id={panel} label={label} featured={featured} heading={heading}>
         {letter ? <Letter letter={letter} /> : <>
           <p className="project-status">{project.status}{stats('status')}</p>
           <p className="project-summary">{project.summary}</p>
         </>}
         <div className="project-links" hidden={!links.length}>
-          {links.map(link => <LinkTile key={link.url} link={link} repo={repo} />)}
+          {links.map(link => <LinkTile key={link.url} link={link} repo={placement === 'tile' ? repo : undefined} />)}
         </div>
         {!letter && <CaseStudy project={project} />}
-        {project.evidence && <section className="project-evidence"><h4>Local benchmark</h4><p className="project-benchmark">{project.evidence}</p></section>}
+        {benchmark && <section className="project-evidence"><h4>How I benchmarked it</h4><p>{benchmark.method}</p></section>}
         <section className="case-stack">
           <h4>Technology</h4>
           <ul className="tags" role="list">{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
