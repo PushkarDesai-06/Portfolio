@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 96" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="white"/>
+      <stop offset=".33" stop-color="white" stop-opacity=".5"/>
+      <stop offset=".7" stop-color="white" stop-opacity=".38"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="feather" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="0 8"/>
+    </filter>
+  </defs>
+  <path filter="url(#feather)" fill="url(#fade)" d="M0 -24H768V61C720 49 691 79 646 73S588 42 529 62S471 98 411 88S334 46 279 56S229 80 171 69S105 47 60 66Q29 80 0 77Z"/>
+</svg>

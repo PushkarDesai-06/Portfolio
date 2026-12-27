@@ -42,9 +42,29 @@ test('the initial HTML includes portfolio content and responds to the stats quer
   assert.match(await other.text(), /data-stats-placement="eyebrow"/);
 });
 
+test('the Opal hero renders the name and contact links before hydration', () => {
+  const hero = html.match(/<section class="hero"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.ok(hero);
+  assert.match(hero, /<h1 [^>]*id="hero-title"/);
+  assert.ok(hero.includes(content.name));
+  assert.ok(hero.includes('mailto:' + content.email));
+  for (const profile of content.socials.filter(item => item.icon !== 'x')) {
+    assert.ok(hero.includes(profile.url));
+  }
+  assert.match(hero, /aria-controls="opal-contact"/);
+  assert.doesNotMatch(hero, /keyboard-purple|desk-shortcuts/);
+});
+
+test('Opal keeps the foil on the card without external edge effects', () => {
+  const hero = html.match(/<section class="hero"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.match(hero, /class="opal-sheet"/);
+  assert.equal(hero.match(/<canvas/g)?.length, 1);
+  assert.doesNotMatch(hero, /opal-options|opal-laser|opal-edge|data-edge=/);
+});
+
 test('production serves all sticker images referenced by the HTML and CSS', async () => {
   const assets = new Set((html + css).match(/\/assets\/stickers\/[\w./-]+\.webp/g));
-  assert.ok(assets.has('/assets/stickers/voxel-cat/gaze.webp'));
+  assert.ok(assets.has('/assets/stickers/voxel-cat/bust.webp'));
   assert.ok(assets.has('/assets/stickers/voxel-cat/peek.webp'));
   for (const path of assets) {
     const response = await fetch(origin + path);
@@ -67,6 +87,11 @@ test('the production route validates input and rejects unsupported methods', asy
 test('the form on the page asks for exactly what the function accepts', async () => {
   const form = html.match(/<form[^>]*id="problem-form"[\s\S]*?<\/form>/)?.[0];
   assert.ok(form, 'the page has a problem form');
+  const disclosure = html.match(/<details([^>]*id="problem"[^>]*)>(.*?)<\/details>/s);
+  assert.ok(disclosure, 'the form is collapsible');
+  assert.doesNotMatch(disclosure[1], /\bopen\b/);
+  assert.match(disclosure[2], /<summary[^>]*>.*Have a problem\?.*<\/summary>/s);
+  assert.ok(disclosure[2].includes(form));
   const fields = [...form.matchAll(/<(?:input|textarea)\b[^>]*>/g)].map(([tag]) => ({
     name: tag.match(/\bname="([^"]+)"/)?.[1],
     limit: Number(tag.match(/\bmaxlength="(\d+)"/i)?.[1]),

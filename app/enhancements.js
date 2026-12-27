@@ -1,6 +1,7 @@
 import '../loading.js';
 import '../app.js';
 import '../entrances.js';
+import initOpalCard from '../opal-card.js';
 import initLogoMark from '../logo-mark.js';
 import initFooterPortal from '../footer-portal.js';
 import initGithubHeatmap from '../github-heatmap.js';
@@ -30,6 +31,7 @@ function supportsCanvas() {
   }
 }
 
+initialize(initOpalCard);
 const canvasAvailable = supportsCanvas();
 if (canvasAvailable) initialize(initLogoMark);
 if (canvasAvailable) initialize(initFooterPortal);

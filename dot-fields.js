@@ -222,7 +222,66 @@ export default function initDotFields() {
     animateOnHover(tile, canvas, { prepare, draw, swellMs: TILE_SWELL_MS });
   }
 
-  document.querySelectorAll('.desk').forEach(desk => attachHalftone(desk, desk));
+  function headerDepth(x) {
+    const angle = x * FULL_CIRCLE;
+    return .76 + .11 * Math.cos(3.5 * angle) + .06 * Math.sin(2 * angle + 1);
+  }
+
+  function animateDotWave(surface, className, depth) {
+    const canvas = addCanvas(surface, className);
+    canvas.hidden = true;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+
+    let visible = true;
+    let frame;
+    let lastDraw = -Infinity;
+    let width, height, ratio;
+
+    function draw(time) {
+      frame = requestAnimationFrame(draw);
+      if (time - lastDraw < 32) return;
+      lastDraw = time;
+      if (width !== canvas.clientWidth || height !== canvas.clientHeight || ratio !== devicePixelRatio) {
+        ({ width, height, ratio } = fitToLayout(canvas, context));
+      }
+      context.clearRect(0, 0, width, height);
+      context.fillStyle = getComputedStyle(canvas).color;
+      context.beginPath();
+      const phase = time * FULL_CIRCLE / 5200;
+      for (let x = width / 2 % 6; x < width; x += 6) {
+        const bottom = depth ? height * depth(x / width) : height;
+        for (let y = 3; y < bottom; y += 6) {
+          const taper = depth ? Math.min(1, (bottom - y) / 34) : 1;
+          const motion = depth ? Math.max(0, Math.min(1, (y - 9) / 18)) : 1;
+          const radius = (1.1 + .52 * motion * Math.sin(x / 54 + y / 31 - phase)) * taper;
+          context.moveTo(x + radius, y);
+          context.arc(x, y, radius, 0, FULL_CIRCLE);
+        }
+      }
+      context.fill();
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame);
+      canvas.hidden = reducedMotion.matches || !visible || document.hidden;
+      if (!canvas.hidden) draw(performance.now());
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      }).observe(surface);
+    }
+    reducedMotion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  }
+
+  animateDotWave(document.querySelector('.header'), 'header-dots', headerDepth);
+  animateDotWave(document.querySelector('.opal-sheet'), 'opal-dots');
+
   // Opening the dialog focuses its close button, which would keep the dots moving behind the heading.
   document.querySelectorAll('.command-top').forEach(top => attachHalftone(top, top, { wakesOnFocus: false }));
   document.querySelectorAll('.project-featured').forEach(row => attachHalftone(row, row.querySelector('.project-image')));

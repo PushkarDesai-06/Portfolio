@@ -93,7 +93,7 @@ export default function Layout({ children }) {
             document.head.append(Object.assign(document.createElement('script'), { src: '/_vercel/insights/script.js' }));
           }
         ` }} />
-        <noscript><style>{`.header-actions,[data-sticker],.cat-peek,.cat-sleep,.about-parts,.footer-scene,#problem{display:none}.desk{min-height:0;padding:0}.desk-star{display:none}`}</style></noscript>
+        <noscript><style>{`.header-actions,.cat-peek,.cat-sleep,.about-parts,.footer-scene,#problem{display:none}`}</style></noscript>
       </head>
       <body>{children}</body>
     </html>
