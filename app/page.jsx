@@ -61,7 +61,7 @@ export default async function Portfolio({ searchParams }) {
               <div className="section-heading">
                 <h2 id="activity-title">
                   My Github
-                  <img className="builder-cat" src="/assets/stickers/voxel-cat/builder.webp?v=2" width="263" height="322" alt="" loading="lazy" draggable="false" />
+                  <img className="builder-cat" src="/assets/stickers/voxel-cat/builder.webp?v=3" width="183" height="322" alt="" loading="lazy" draggable="false" />
                 </h2>
               </div>
               <p className="section-copy">Each dot is a day of public work on GitHub. Point to one to see the date.</p>
