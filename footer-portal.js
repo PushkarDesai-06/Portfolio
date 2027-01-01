@@ -434,16 +434,13 @@ function catLocalToWorld(lx, ly, lz) {
   return [CAT.x * B + lx * Math.cos(a) + lz * Math.sin(a), ly, CAT.z * B - lx * Math.sin(a) + lz * Math.cos(a)]
 }
 
-function updateCat(t, dt, now) {
+function updateCat(t, dt, now, look) {
   if (!cat) return
   const B = cfg.block
   const headWorld = catLocalToWorld(0, -11 * T * B, 1.5 * T * B)
   const headScreen = project(headWorld[0], headWorld[1] + bob, headWorld[2])
   let targetYaw = Math.sin(t * 0.37) * 22 + Math.sin(t * 0.13) * 10, targetPitch = Math.sin(t * 0.29) * 5
-  const r = stageRect()
-  let look = null
-  if (pointer.inside && pointer.x >= 0) look = { x: pointer.x - r.left, y: pointer.y - r.top }
-  else if (state !== 'unlit') { const q = project(0, -2.5 * B + bob, 0); if (q) look = q }
+  if (!look && state !== 'unlit') look = project(0, -2.5 * B + bob, 0)
   if (look && headScreen && !reducedMotion) {
     targetYaw = clamp((look.x - headScreen.x) * 0.16, -75, 75) - CAT.ry
     targetPitch = clamp(-(look.y - headScreen.y) * 0.09, -22, 28)
@@ -1058,7 +1055,7 @@ let travel = 0, holding = false, traveled = false
 let holdStartedAt = 0, travelAtHoldStart = 0
 const returnDurationMs = reducedMotion ? 160 : 800
 let returnStartedAt = null
-let pointer = { x: -1, y: -1, inside: false, type: 'mouse' }
+const pointer = { x: -1, y: -1, type: 'mouse' }
 let inZone = false, nearness = 0
 const cam = { rx: -17, ry: -24 }
 let M = new DOMMatrix(), bob = 0, stageW = 0, stageH = 0, dpr = 1
@@ -1334,11 +1331,22 @@ function updateCursorVisibility() {
   const showFlint = inZone && mouse && (state === 'unlit' || state === 'igniting')
   flintEl.classList.toggle('show', showFlint)
   ring.classList.toggle('show', inZone && mouse && state === 'lit' && !arrival.open)
+  placeCursor()
 }
 
-function placeCursor(x, y) {
-  flintEl.style.transform = `translate(${x - FLINT_HOTSPOT.x}px, ${y - FLINT_HOTSPOT.y}px)`
-  ring.style.transform = `translate(${x}px, ${y}px)`
+function trackPointer(e) {
+  pointer.x = e.clientX
+  pointer.y = e.clientY
+  pointer.type = e.pointerType
+}
+
+function placeCursor() {
+  const { x, y } = pointer
+  if (flintEl.classList.contains('show')) {
+    flintEl.style.transform = `translate(${x - FLINT_HOTSPOT.x}px, ${y - FLINT_HOTSPOT.y}px)`
+  } else if (ring.classList.contains('show')) {
+    ring.style.transform = `translate(${x}px, ${y}px)`
+  }
 }
 
 function swing() {
@@ -1391,24 +1399,22 @@ function finishTravel() {
 }
 
 addEventListener('pointermove', e => {
-  pointer.x = e.clientX; pointer.y = e.clientY; pointer.type = e.pointerType
-  const r = stageRect()
-  pointer.inside = e.clientY >= r.top && e.clientY <= r.bottom
-  placeCursor(e.clientX, e.clientY)
+  trackPointer(e)
+  if (inZone) placeCursor()
 }, { passive: true })
 
-hit.addEventListener('pointerenter', e => { inZone = true; pointer.type = e.pointerType; updateCursorVisibility() })
+hit.addEventListener('pointerenter', e => { inZone = true; trackPointer(e); updateCursorVisibility() })
 hit.addEventListener('pointerleave', () => { inZone = false; holding = false; updateCursorVisibility() })
 hit.addEventListener('contextmenu', e => e.preventDefault())
 hit.addEventListener('pointerdown', e => {
   if (e.button !== 0) return
   e.preventDefault()
-  pointer.type = e.pointerType
+  trackPointer(e)
   ensureAudio()
-  placeCursor(e.clientX, e.clientY)
   if (state === 'unlit') {
     if (e.pointerType !== 'mouse') {
       flintEl.classList.add('show')
+      placeCursor()
       clearTimeout(hit.touchTimer)
       hit.touchTimer = setTimeout(() => flintEl.classList.remove('show'), 700)
     }
@@ -1543,11 +1549,15 @@ function frame(now) {
     return
   }
 
-  const r = stageRect()
   let tx = Math.sin(t * 0.35) * 0.18, ty = 0
-  if (pointer.inside && pointer.x >= 0) {
-    tx = clamp((pointer.x - r.left) / r.width - 0.5, -0.5, 0.5) * 2
-    ty = clamp((pointer.y - r.top) / r.height - 0.5, -0.5, 0.5) * 2
+  let stagePointer = null
+  if (pointer.x >= 0 && !reducedMotion) {
+    const r = stageRect()
+    if (pointer.y >= r.top && pointer.y <= r.bottom) {
+      stagePointer = { x: pointer.x - r.left, y: pointer.y - r.top }
+      tx = clamp(stagePointer.x / r.width - 0.5, -0.5, 0.5) * 2
+      ty = clamp(stagePointer.y / r.height - 0.5, -0.5, 0.5) * 2
+    }
   }
   const follow = reducedMotion ? 0 : cfg.tilt
   const ease = 1 - Math.exp(-dt * 4)
@@ -1575,6 +1585,7 @@ function frame(now) {
       returnStartedAt = null
       arrival.close()
       arrival.inert = false
+      updateCursorVisibility()
       hit.focus({ preventScroll: true })
     }
   } else if (state === 'lit' && holding && !traveled) {
@@ -1616,7 +1627,6 @@ function frame(now) {
 
   ringBar.style.strokeDashoffset = (113.1 * (1 - travel)).toFixed(1)
   ringLabel.style.opacity = travel > 0.05 ? 0 : 1
-  ring.classList.toggle('show', inZone && pointer.type === 'mouse' && state === 'lit' && !arrival.open)
 
   nearness = lerp(nearness, inZone ? 1 : 0, ease)
   if (traveled) {
@@ -1625,7 +1635,7 @@ function frame(now) {
     return
   }
   updateAudio(nearness, k)
-  updateCat(t, dt, now)
+  updateCat(t, dt, now, stagePointer)
 
   if (!reducedMotion) {
     let motes = 0

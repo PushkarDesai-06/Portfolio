@@ -25,14 +25,14 @@
     cleanupTransition?.();
     cleanupTransition = undefined;
     revealPage();
-    root.classList.remove('is-opening');
+    root.classList.remove('is-opening', 'is-clearing');
     document.dispatchEvent(new Event('portfolio-opened'));
   }
 
-  const COVER_MS = 620;
-  const HOLD_MS = 90;
-  const CLEAR_MS = 760;
-  const FADE_MS = 160;
+  const COVER_MS = 460;
+  const HOLD_MS = 60;
+  const CLEAR_MS = 600;
+  const FADE_MS = 135;
   const MAX_FRAME_MS = 34;
 
   const DOT_VERTEX = `#version 300 es
@@ -104,11 +104,11 @@
     };
   }
 
-  function layOutDots(width, height, ratio, pitch) {
+  function layOutDots({ width, height }, ratio, pitch, viewWidth, viewHeight) {
     const mark = loader.querySelector('.loading-mark').getBoundingClientRect();
     const cx = mark.left + mark.width / 2;
     const cy = mark.top + mark.height / 2;
-    const scale = Math.min(innerWidth, innerHeight);
+    const scale = Math.min(innerWidth, viewHeight);
     const blobs = noiseField(scale * .28);
     const edges = noiseField(scale * .075);
     const dots = [];
@@ -116,7 +116,7 @@
       for (let x = 0; x < width; x += pitch) {
         const px = x / ratio;
         const py = y / ratio;
-        const distance = Math.hypot((px - cx) / root.clientWidth, (py - cy) / innerHeight);
+        const distance = Math.hypot((px - cx) / viewWidth, (py - cy) / viewHeight);
         const edge = edges(px, py);
         const noise = .46 * blobs(px, py) + .17 * edge + .08 * Math.random();
         const size = .5 + .6 * edge + .4 * (Math.random() - .5);
@@ -137,15 +137,17 @@
     canvas.className = 'opening-dots';
     canvas.setAttribute('aria-hidden', 'true');
     const viewWidth = root.clientWidth;
+    const viewHeight = innerHeight;
+    const area = viewWidth * viewHeight;
     const maxRatio = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
-    const ratio = Math.min(maxRatio, Math.sqrt(4000000 / (viewWidth * innerHeight)), devicePixelRatio);
+    const ratio = Math.min(maxRatio, Math.sqrt(4000000 / area), devicePixelRatio);
     canvas.width = Math.ceil(viewWidth * ratio);
-    canvas.height = Math.ceil(innerHeight * ratio);
-    const pitch = Math.ceil(Math.max(8, Math.sqrt(viewWidth * innerHeight / 30000)) * ratio);
+    canvas.height = Math.ceil(viewHeight * ratio);
+    const pitch = Math.ceil(Math.max(8, Math.sqrt(area / 30000)) * ratio);
     const theme = getComputedStyle(root);
     let painter;
     try {
-      painter = createDotPainter(canvas, layOutDots(canvas.width, canvas.height, ratio, pitch), pitch, {
+      painter = createDotPainter(canvas, layOutDots(canvas, ratio, pitch, viewWidth, viewHeight), pitch, {
         background: theme.getPropertyValue('--accent-soft').trim(),
         accent: theme.getPropertyValue('--accent').trim(),
       });
@@ -188,6 +190,7 @@
       painter.draw(ease(elapsed / COVER_MS), ease(clearing));
       if (elapsed >= COVER_MS) revealPage();
       if (clearing >= .5 && canvas.animate) {
+        root.classList.add('is-clearing');
         fade = canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'ease-out', fill: 'forwards' });
         fade.onfinish = finishOpening;
         fade.oncancel = finishOpening;

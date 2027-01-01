@@ -8,9 +8,9 @@ import initGithubHeatmap from '../github-heatmap.js';
 import initOssRain from '../oss-rain.js';
 import initStickerMotion from '../sticker-motion.js';
 import initDitherShadow from '../dither-shadow.js';
-import initContactDither from '../contact-dither.js';
 import initThemeWave from '../theme-wave.js';
 import initDotFields from '../dot-fields.js';
+import initHeaderReveal from '../header-reveal.js';
 import initMarginDots from '../margin-dots.js';
 import initKeyboardParts from '../keyboard-parts.js';
 import initPortalField from '../portal-field.js';
@@ -33,18 +33,43 @@ function supportsCanvas() {
 
 const canvasAvailable = supportsCanvas();
 const mobile = matchMedia('(pointer: coarse), (max-width: 600px)').matches;
-const startCard = initialize(() => initOpalCard(mobile));
-function startHero() {
-  const entry = startCard && initialize(startCard);
-  if (!canvasAvailable) return;
-  const startDots = () => initialize(() => initDotFields(mobile));
-  if (mobile && entry) entry.finished.then(startDots, startDots);
-  else startDots();
+
+function prepareContactCard() {
+  const stage = document.querySelector('.opal');
+  if (!stage) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const prepare = () => initOpalCard(mobile);
+  if (motion.matches || !('IntersectionObserver' in window)) return prepare();
+
+  let observer;
+  function reveal() {
+    if (!stage.classList.contains('awaits-view')) return;
+    observer.disconnect();
+    motion.removeEventListener('change', reveal);
+    stage.classList.remove('awaits-view');
+    const deal = initialize(prepare);
+    if (deal) initialize(deal);
+  }
+
+  try {
+    observer = new IntersectionObserver(entries => {
+      if (entries.at(-1).isIntersecting) reveal();
+    }, { rootMargin: '0px 0px -48px' });
+    observer.observe(stage);
+    motion.addEventListener('change', reveal);
+    stage.classList.add('awaits-view');
+  } catch {
+    observer?.disconnect();
+    return prepare();
+  }
 }
-if (document.documentElement.classList.contains('is-opening')) {
-  document.addEventListener('portfolio-opened', startHero, { once: true });
-} else {
-  startHero();
+
+initialize(prepareContactCard);
+if (canvasAvailable) {
+  const startDots = () => initialize(() => initDotFields(mobile));
+  if (document.documentElement.classList.contains('is-opening')) {
+    document.addEventListener('portfolio-opened', startDots, { once: true });
+  } else startDots();
 }
 
 if (canvasAvailable) initialize(initLogoMark);
@@ -53,8 +78,8 @@ initialize(() => initGithubHeatmap(canvasAvailable));
 if (canvasAvailable) initialize(initOssRain);
 initialize(initStickerMotion);
 if (canvasAvailable) initialize(initDitherShadow);
-if (canvasAvailable) initialize(initContactDither);
 if (canvasAvailable) initialize(initThemeWave);
+initialize(initHeaderReveal);
 initialize(initMarginDots);
 initialize(initKeyboardParts);
 if (canvasAvailable) initialize(initPortalField);

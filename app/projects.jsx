@@ -74,8 +74,8 @@ function CaseStudy({ project }) {
     </section>
     <div className="case-study">
       <section><h4>The question</h4><p className="project-problem">{project.problem}</p></section>
-      <section><h4>The approach</h4><p className="project-approach">{project.approach}</p></section>
-      <section><h4>A design decision</h4><p className="project-decision">{project.decision}</p></section>
+      <section><h4>What I tried</h4><p className="project-approach">{project.approach}</p></section>
+      <section><h4>The trade-off</h4><p className="project-decision">{project.decision}</p></section>
     </div>
   </>;
 }
@@ -87,7 +87,7 @@ function Entry({ id, label, heading, children, featured, upstream }) {
     <li>
       <h3 className="project-heading">
         <button type="button" className={'project-row ' + rowClass} aria-labelledby={featured ? label + ' ' + action : label}
-          aria-describedby={featured ? id + '-preview' : undefined} aria-controls={id} aria-expanded="false">
+          aria-describedby={id + '-preview'} aria-controls={id} aria-expanded="false">
           {heading}
           {featured ? (
             <span className="project-action" id={action}>
@@ -122,13 +122,13 @@ export function Projects({ placement }) {
         <span className="project-type">{project.type}{stats('eyebrow')}</span>
         <span className="project-name" id={label}>{project.name}</span>
         <span className="project-description" id={panel + '-preview'}>
+          {project.description}
           {benchmark && (
             <span className="project-results">
               <span>Local benchmark</span>
               {benchmark.results.map(result => <strong key={result}>{result}</strong>)}
             </span>
           )}
-          {project.description}
         </span>
       </span>
     </>;
@@ -155,7 +155,17 @@ export function Projects({ placement }) {
 export function OpenSource() {
   return content.openSource.map((project, index) => {
     const label = 'oss-name-' + index;
-    const heading = <span className="project-name oss-name" id={label}>{project.repoTitle}</span>;
+    const counts = ['merged', 'open'].flatMap(state => {
+      const count = project.pulls.filter(pull => pull.state === state).length;
+      return count ? [count + ' ' + state] : [];
+    });
+    const heading = <>
+      <span className="oss-text">
+        <span className="project-name oss-name" id={label}>{project.repoTitle}</span>
+        <span className="project-description" id={'oss-details-' + index + '-preview'}>{project.preview}</span>
+      </span>
+      <span className="oss-counts">{counts.join(' · ')}</span>
+    </>;
     return (
       <Entry key={project.url} id={'oss-details-' + index} label={label} heading={heading} upstream>
         <p className="oss-about">

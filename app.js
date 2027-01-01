@@ -1,3 +1,5 @@
+import initThemeToggle from './theme-toggle.js';
+
 (() => {
   const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,25 +12,7 @@
   }
   syncLocalTime();
 
-  const themeToggle = document.querySelector('.theme-toggle');
-  const commandTheme = document.querySelector('.command-theme');
-  function syncTheme() {
-    const light = root.dataset.theme === 'light';
-    themeToggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-    themeToggle.title = themeToggle.getAttribute('aria-label');
-    commandTheme.textContent = themeToggle.title;
-    document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
-  }
-  function applyNextTheme() {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('portfolio-theme', root.dataset.theme); } catch {}
-    syncTheme();
-  }
-  function toggleTheme() {
-    if (typeof window.playThemeWave === 'function') window.playThemeWave(themeToggle, applyNextTheme);
-    else applyNextTheme();
-  }
-  themeToggle.addEventListener('click', toggleTheme);
+  const toggleTheme = initThemeToggle();
   const compactCount = new Intl.NumberFormat('en', { notation: 'compact' });
   const repoNouns = { stars: ['star', 'stars'], forks: ['fork', 'forks'] };
 
@@ -88,27 +72,26 @@
     window.addEventListener(type, cancelProjectScroll, { passive: true });
   }
 
-  // The scroll runs alongside the panel transitions, chasing the heading as panels above it collapse.
-  function scrollToProjectHeading(button, headingShift, resize, duration) {
+  function scrollToProjectHeading(button, panel, transitions) {
     const from = window.scrollY;
     const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-    const liveTarget = () => {
-      const heading = Math.round(window.scrollY + button.getBoundingClientRect().top - padding);
-      return Math.max(0, Math.min(heading, root.scrollHeight - root.clientHeight));
-    };
-    const finalDistance = liveTarget() - headingShift - from;
-    if (!finalDistance && !headingShift) return;
-
-    let resizing = true;
-    resize.then(() => { resizing = false; });
+    const rowTop = button.getBoundingClientRect().top;
+    const closingAbove = transitions.filter(({ effect: { target } }) =>
+      target.inert && target.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const headingShift = closingAbove.reduce((sum, { effect }) => sum + effect.target.getBoundingClientRect().height, 0);
+    const distance = rowTop - padding - headingShift;
+    if (Math.abs(distance) < 2) return;
+    if (!headingShift && rowTop >= padding && panel.getBoundingClientRect().top + panel.firstElementChild.scrollHeight < innerHeight - 64) return;
+    const transition = closingAbove[0] ?? transitions.find(({ effect }) => effect.target === panel);
+    const duration = transition?.effect.getTiming().duration || 540;
     const start = performance.now();
     function step(time) {
       projectScrollFrame = undefined;
       if (reducedMotion.matches) return;
-      const progress = Math.min(1, Math.max(0, (time - start) / duration));
-      const target = liveTarget();
-      window.scrollTo({ top: from + (target - from) * projectSpring(progress), behavior: 'instant' });
-      if (progress < 1 || resizing) projectScrollFrame = requestAnimationFrame(step);
+      const elapsed = transition?.currentTime ?? (time - start);
+      const progress = Math.min(1, Math.max(0, elapsed / duration));
+      window.scrollTo({ top: from + distance * projectSpring(progress), behavior: 'instant' });
+      if (progress < 1) projectScrollFrame = requestAnimationFrame(step);
     }
     projectScrollFrame = requestAnimationFrame(step);
   }
@@ -118,19 +101,14 @@
     let expanded;
     let pendingResize;
 
-    function settleResize(openedButton) {
+    function settleResize() {
       const transitions = list.getAnimations({ subtree: true })
         .filter(animation => animation.transitionProperty === 'grid-template-rows');
       const resize = Promise.allSettled(transitions.map(transition => transition.finished));
       pendingResize = resize;
 
-      if (openedButton && !reducedMotion.matches) {
-        const headingShift = transitions
-          .map(({ effect }) => effect.target)
-          .filter(panel => panel.inert && panel.compareDocumentPosition(openedButton) & Node.DOCUMENT_POSITION_FOLLOWING)
-          .reduce((total, panel) => total + panel.getBoundingClientRect().height, 0);
-        const panelDuration = Math.max(0, ...transitions.map(({ effect }) => Number(effect.getTiming().duration) || 0));
-        scrollToProjectHeading(openedButton, headingShift, resize, panelDuration || 750);
+      if (expanded && !reducedMotion.matches) {
+        scrollToProjectHeading(expanded.button, expanded.panel, transitions);
       }
 
       resize.then(() => {
@@ -142,20 +120,30 @@
     }
 
     function toggle(button, panel) {
+      const originalTop = reducedMotion.matches && button.getBoundingClientRect().top;
       cancelProjectScroll();
       root.classList.add('projects-resizing');
       const previous = expanded;
       if (previous) {
         previous.button.setAttribute('aria-expanded', 'false');
         previous.panel.inert = true;
+        if (previous.steps) {
+          stepObserver?.unobserve(previous.steps);
+          previous.steps.classList.remove('is-tracing');
+        }
         expanded = null;
       }
       if (previous?.button !== button) {
         button.setAttribute('aria-expanded', 'true');
         panel.inert = false;
-        expanded = { button, panel };
+        const steps = panel.querySelector('.project-steps');
+        if (steps && !reducedMotion.matches) stepObserver?.observe(steps);
+        expanded = { button, panel, steps };
       }
-      settleResize(expanded?.button);
+      settleResize();
+      if (reducedMotion.matches && expanded && previous) {
+        window.scrollBy({ top: button.getBoundingClientRect().top - originalTop, behavior: 'instant' });
+      }
     }
 
     return function bind(button, panel, startOpen = false) {
@@ -165,6 +153,13 @@
       button.addEventListener('click', () => toggle(button, panel));
     };
   }
+  const stepObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, intersectionRatio } of entries) {
+      if (intersectionRatio < .45 || target.closest('[inert]')) continue;
+      stepObserver.unobserve(target);
+      target.classList.add('is-tracing');
+    }
+  }, { threshold: .45, rootMargin: '0px 0px -48px' }) : null;
   const bindProject = createAccordion(projectList);
   const bindContribution = createAccordion(ossList);
 
@@ -187,6 +182,8 @@
   });
 
   const commandDialog = document.querySelector('#command-dialog');
+  const shortcut = document.querySelector('.command-trigger kbd');
+  if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform)) shortcut.textContent = '⌘ K';
   const showCommands = () => {
     if (root.classList.contains('is-loading')) return;
     if (!commandDialog.open) commandDialog.showModal();
@@ -194,7 +191,7 @@
   document.querySelector('.command-trigger').addEventListener('click', showCommands);
   document.querySelector('.command-close').addEventListener('click', () => commandDialog.close());
   document.querySelectorAll('.command-links a').forEach(link => link.addEventListener('click', () => commandDialog.close()));
-  commandTheme.addEventListener('click', () => {
+  document.querySelector('.command-theme').addEventListener('click', () => {
     commandDialog.close();
     toggleTheme();
   });
@@ -211,12 +208,6 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) commandDialog.close();
   });
 
-  window.addEventListener('storage', event => {
-    if (event.key === 'portfolio-theme') {
-      root.dataset.theme = event.newValue === 'light' ? 'light' : 'dark';
-      syncTheme();
-    }
-  });
   const bottomBlur = document.querySelector('.bottom-blur');
   const BOTTOM_BLUR_FADE_DISTANCE = 220;
   let bottomBlurFrame = null;
@@ -270,6 +261,4 @@
     if (notificationQueue.length === 1) showNextAchievement();
   }
   document.addEventListener('cat-achievement', event => unlockAchievement(event.detail));
-
-  syncTheme();
 })();

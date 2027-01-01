@@ -5,7 +5,8 @@ export default {
   repoStatsPlacement: 'art',
   role: 'Systems, software & a feel for design',
   headline: 'Backend · Linux · Web · Design',
-  intro: 'I’m a CS student in Bengaluru. I build backend systems, developer tools and things I wish existed on Linux.',
+  intro: 'I study computer science in Bengaluru. I build backend systems and Linux tools, like the one that syncs my keyboard lights to music.',
+  introLink: 'my keyboard lights',
   location: 'Bengaluru, India',
   email: 'pushkarjdesai@gmail.com',
   socials: [
@@ -14,14 +15,14 @@ export default {
     { label: 'GitHub', handle: 'PushkarDesai-06', url: 'https://github.com/PushkarDesai-06', icon: 'github' }
   ],
   about: [
-    'I’m studying computer science at Scaler School of Technology and BITS Pilani, graduating in 2028. Systems and developer tools are where I’m most at home, but I also enjoy the visual side of making software.',
-    'When my keyboard had no Linux RGB support, I built a controller for it. When I wanted to understand HTTP, I implemented it over TCP sockets. I learn best by taking a problem apart and building something that works.',
-    'I also taught as a MERN Stack teaching assistant at Scaler, reviewing unfamiliar codebases, conducting vivas, and helping students debug their implementations.'
+    'With my keyboard, I wanted to know which bytes made a key light up. With HTTP, I had the opposite question. What arrives at a server before a framework turns it into a request?',
+    'So I wrote a server on top of TCP sockets. There’s a particular satisfaction in seeing an image load in a browser when you’ve just figured out how to send it, byte by byte.',
+    'I study computer science at Scaler School of Technology and BITS Pilani, graduating in 2028. As a teaching assistant at Scaler, I got to take things apart with other people. Debugging a student’s project starts with understanding what they wanted it to do.'
   ],
   aboutStickers: [
-    [['developer tools', 'tools']],
-    [['keyboard', 'kreo'], ['TCP sockets', 'http']],
-    [['helping students', 'learnpath']]
+    [['keyboard', 'kreo']],
+    [['TCP sockets', 'http']],
+    [['teaching assistant', 'learnpath']]
   ],
   education: [
     { name: 'Scaler School of Technology', detail: 'Undergraduate Program in Computer Science', dates: '2024 – present', result: '9.34 CGR' },
@@ -31,10 +32,10 @@ export default {
     title: 'Teaching Assistant, MERN Stack',
     organization: 'Scaler School of Technology',
     dates: 'Sep – Oct 2026',
-    description: 'Reviewed student code, conducted assignment vivas, and resolved implementation doubts across MongoDB, Express, React, and Node.js.'
+    description: 'I reviewed code, led assignment vivas and helped students trace bugs across React, Node.js, Express and MongoDB.'
   },
   highlights: [
-    { title: 'Winner, Hack with Vercel', description: 'Implemented fall detection on an ESP32-S3 watch and worked on the internet-connected emergency-alert pipeline.' },
+    { title: 'Winner, Hack with Vercel', description: 'I built fall detection for an ESP32-S3 watch and helped connect it to an emergency alert system.' },
     { title: 'National Semi-Finalist, Flipkart GRiD 8.0', description: 'July 2026' },
     { title: 'Dean’s List', description: 'Year 1 and Year 2, Scaler School of Technology' }
   ],
@@ -45,21 +46,27 @@ export default {
   ],
   openSource: [
     {
-      repoTitle: 'caelestia-dots/shell', about: 'A fluid, morphing shell for the Linux desktop', url: 'https://github.com/caelestia-dots/shell',
+      repoTitle: 'caelestia-dots/shell',
+      preview: 'Kept the utilities panel on screen when the sidebar is hidden.',
+      about: 'A desktop shell for Linux', url: 'https://github.com/caelestia-dots/shell',
       repo: { slug: 'caelestia-dots/shell', stars: 13728, forks: 1051 },
       pulls: [
         { repo: 'caelestia-dots/shell', number: 2389, state: 'merged', title: 'Kept the utilities panel on screen when the sidebar is turned off' }
       ]
     },
     {
-      repoTitle: 'vicinaehq/vicinae', about: 'A native, fast, extensible desktop launcher', url: 'https://github.com/vicinaehq/vicinae',
+      repoTitle: 'vicinaehq/vicinae',
+      preview: 'Made disabled extensions release their keyboard shortcuts.',
+      about: 'A desktop launcher with support for extensions', url: 'https://github.com/vicinaehq/vicinae',
       repo: { slug: 'vicinaehq/vicinae', stars: 10891, forks: 378 },
       pulls: [
         { repo: 'vicinaehq/vicinae', number: 2270, state: 'merged', title: 'Stopped disabled extensions from keeping their global shortcuts bound' }
       ]
     },
     {
-      repoTitle: 'Crown-OS', about: 'A Linux desktop built for smooth UI, from the compositor up', url: 'https://github.com/Crown-OS',
+      repoTitle: 'Crown-OS',
+      preview: 'Worked on window previews, file navigation and the desktop UI.',
+      about: 'A Linux desktop with its own compositor and UI toolkit', url: 'https://github.com/Crown-OS',
       pulls: [
         { repo: 'Crown-OS/crownpositor', number: 15, state: 'merged', title: 'Drew minimized windows in the SpaceControl overview' },
         { repo: 'Crown-OS/crownui', number: 9, state: 'merged', title: 'Added path bar, inline completion and pick-first search options to the widget kit' },
@@ -71,24 +78,24 @@ export default {
   ],
   projects: [
     {
-      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'I traced USB traffic to control per-key RGB lighting on Linux.', type: 'Systems / open source', sticker: 'kreo', featured: true,
+      id: 'kreo-linux', name: 'Kreo Hive 65', description: 'My keyboard had no RGB controls on Linux. I traced the USB traffic and wrote my own.', type: 'Systems / open source', sticker: 'kreo', featured: true,
       diagram: { title: 'From command to key', steps: [['Linux CLI', 'Set colours and effects'], ['USB HID', 'Send device reports'], ['Kreo Hive 65', 'Apply per-key lighting']] },
       tags: ['Python', 'Linux', 'USB / HID', 'Reverse engineering'], status: 'Sole author · open source',
-      summary: 'A Linux CLI for per-key RGB, gradients, colour sweeps, and audio-reactive lighting on the Kreo Hive 65. Built without pip dependencies, with a udev rule scoped to the keyboard.',
-      problem: 'The Kreo Hive 65 had no Linux lighting support. The task was to understand its HID reports well enough to control it from Linux.',
-      approach: 'Built on an existing SignalRGB plugin for the Portronics Hydra 10, which uses the same SinoWealth MCU. Verified the HID report descriptors with usbmon packet sniffing, then implemented the Linux control path.',
-      decision: 'Reuse the same-MCU protocol work and verify the device behaviour directly. Keep installation small, with per-key addressing and PipeWire/PulseAudio reactive modes.',
+      summary: 'I built a command-line tool for the Kreo Hive 65. It sets individual colours, runs gradients and sweeps, and reacts to audio from PipeWire or PulseAudio.',
+      problem: 'What does the computer actually send over USB to change the colour of one key?',
+      approach: 'The Portronics Hydra 10 uses the same SinoWealth chip. I started with its SignalRGB plugin, then captured USB traffic with usbmon to check the HID reports against my own keyboard.',
+      decision: 'I kept the tool specific to the Hive 65. That let me scope the udev rule to this keyboard and ship a Python CLI with no pip dependencies.',
       repo: { slug: 'PushkarDesai-06/Kreo-Hive65-Rgb-Linux', stars: 40, forks: 4 },
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Kreo-Hive65-Rgb-Linux', language: 'Python' }]
     },
     {
-      id: 'typeahead', name: 'TypeaheadHLD', description: 'Search autocomplete across three Redis shards.', type: 'Backend / distributed systems', sticker: 'typeahead', featured: true,
+      id: 'typeahead', name: 'TypeaheadHLD', description: 'Autocomplete that looks up suggestions across three Redis shards.', type: 'Backend / distributed systems', sticker: 'typeahead', featured: true,
       diagram: { title: 'A prefix lookup', steps: [['Hash ring', 'Route the prefix'], ['Redis shard', 'Read cached top results'], ['Postgres', 'Load durable results on a cache miss']] },
       tags: ['TypeScript', 'Bun', 'PostgreSQL', 'Redis', 'Consistent hashing'], status: 'Sole author · systems project',
-      summary: 'Postgres stores durable query counts. Three Redis shards cache each prefix’s top-K results behind a MurmurHash3 consistent-hash ring with 150 virtual nodes. Cache misses fall back to Postgres and rewarm.',
-      problem: 'Build a low-latency autocomplete path while keeping writes efficient and distributing hot data more evenly across cache shards.',
-      approach: 'Batched the write path, benchmarked through the load balancer, fixed concurrent-flush deadlocks with a global lock order, and replaced FNV-1a with MurmurHash3 to improve shard balance.',
-      decision: 'Keep durable counts in Postgres and cache ranked prefixes in Redis. The load balancer still has no load shedding, a known limit under overload.',
+      summary: 'Every keystroke changes the search. I built a service that ranks suggestions for each prefix and keeps the most popular results in Redis. Postgres holds the query counts.',
+      problem: 'Can I keep suggestions fast while new searches are changing the rankings?',
+      approach: 'I batched writes and tested through the load balancer. Concurrent batches deadlocked, so I made them take locks in the same order. Switching from FNV-1a to MurmurHash3 spread the prefixes more evenly.',
+      decision: 'I used a consistent hash ring with 150 virtual nodes. A cache miss costs a trip to Postgres but also refills Redis for the next lookup. The load balancer still can’t shed excess traffic.',
       benchmark: {
         results: ['10,000 requests/s', 'p95 0.74 ms', 'p99 1.85 ms'],
         method: 'I measured sustained throughput and latency through the load balancer on a single i7-13620H machine. An open-loop generator sent a 70/20/10 mix of prefixes, typos and novel strings. The figures are the median of three runs on 2 Nov 2026.'
@@ -96,44 +103,44 @@ export default {
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/TypeaheadHLD', language: 'TypeScript' }]
     },
     {
-      id: 'learnpath', name: 'LearnPath', description: 'A learning platform that reorders lessons as you master each topic.', type: 'Full-stack / adaptive learning', sticker: 'learnpath', featured: true,
+      id: 'learnpath', name: 'LearnPath', description: 'A course that changes the order of your lessons as you learn.', type: 'Full-stack / adaptive learning', sticker: 'learnpath', featured: true,
       diagram: { title: 'How the path adapts', steps: [['Diagnostic', 'Assess current understanding'], ['Mastery model', 'Track topics to practise'], ['Learning path', 'Reorder what comes next']] },
       tags: ['Next.js', 'TypeScript', 'MongoDB', 'REST APIs', 'JWT'], status: 'Sole author · end-to-end product',
-      summary: 'An adaptive learning platform built end to end, with diagnostic assessments, a mastery model, a Socratic tutor, and deterministically reordered learning paths.',
-      problem: 'A fixed course order does not reflect what a learner already understands or where they need more practice.',
-      approach: 'Connected a Next.js client and MongoDB data layer through REST APIs, added bcrypt/JWT session authentication and a background worker, and used diagnostic results to feed the mastery model.',
-      decision: 'Use the mastery model to reorder the path deterministically, with a Socratic tutor to support learning along the way.',
+      summary: 'LearnPath starts with a diagnostic. It tracks what you know, moves the topics that need practice up the list and offers a tutor that asks questions as you work.',
+      problem: 'Why should two people who know different things start a course with the same lesson?',
+      approach: 'I connected a Next.js client to MongoDB through REST APIs. I added a background worker, used bcrypt for passwords and JWTs for sessions, and fed the diagnostic results into the mastery model.',
+      decision: 'The tutor can ask open-ended questions, but the model follows fixed rules to pick the next topic. The same mastery scores always produce the same order.',
       links: [{ label: 'Open LearnPath', url: 'https://learnpathxyz.vercel.app', logo: 'learnpathMark' }]
     },
     {
-      id: 'http-server', name: 'HTTP, from TCP up', description: 'An HTTP/1.1 server using the standard library', type: 'Networking / concurrency', sticker: 'http',
+      id: 'http-server', name: 'HTTP, from TCP up', description: 'A Python HTTP/1.1 server built directly on TCP sockets.', type: 'Networking / concurrency', sticker: 'http',
       diagram: { title: 'The life of a request', steps: [['TCP socket', 'Accept a connection'], ['Worker pool', 'Parse the HTTP request'], ['HTTP/1.1', 'Frame and stream the response']] },
       tags: ['Python', 'TCP sockets', 'ThreadPoolExecutor', 'HTTP/1.1'], status: 'Sole author · systems fundamentals',
-      summary: 'An HTTP/1.1 server implemented directly on TCP sockets, with a worker pool, persistent connections, a 30-second idle timeout, streamed binary responses, host-header validation, and selected 4xx/5xx responses.',
-      problem: 'Understand what a web framework normally hides: connections, request parsing, concurrency, and response framing.',
-      approach: 'Used the Python standard library and ThreadPoolExecutor. Streamed binary responses with Content-Length, and added lexical path-traversal checks and host-header validation.',
-      decision: 'Keep the implementation small enough to understand. It does not implement chunked transfer encoding, split-read request handling, or pipelining; lexical containment also does not prevent symlink escape.',
+      summary: 'I started with a socket and the Python standard library. The server parses requests, checks the Host header, handles selected 4xx and 5xx errors and keeps connections open until they’ve been idle for 30 seconds.',
+      problem: 'How does a browser know where one response ends if the connection stays open?',
+      approach: 'I sent the size in Content-Length, then streamed the binary data. A ThreadPoolExecutor lets one worker handle a connection while others serve requests.',
+      decision: 'I kept this a learning project. It doesn’t handle chunked encoding, requests split across reads or pipelining. The path checks are lexical, so a symlink can still lead outside the served directory.',
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Multithreaded-HTTP-Server', language: 'Python' }]
     },
     {
-      id: 'traffic-openenv', name: 'Traffic-OpenEnv', description: 'An evaluation environment for agents', type: 'Agent evaluation / co-built', sticker: 'traffic',
+      id: 'traffic-openenv', name: 'Traffic-OpenEnv', description: 'A way to score an agent’s decisions across a traffic simulation.', type: 'Agent evaluation / co-built', sticker: 'traffic',
       diagram: { title: 'An evaluation step', steps: [['Typed action', 'Send through the runner'], ['Environment', 'Step the TrafficEnv session'], ['Reward', 'Give feedback and retain the raw score']] },
       tags: ['OpenEnv', 'Agent evaluation', 'Typed actions', 'Reward design'], status: 'Co-built with Shaikh Suja Rahaman',
-      summary: 'An agent evaluation environment co-built with Shaikh Suja Rahaman. My work focused on the evaluation runner and reward/score design.',
-      problem: 'Keep agent feedback useful without losing the raw reward information needed by the episode-level scoring formula.',
-      approach: 'Moved the runner from stateless HTTP calls to a real TrafficEnv(base_url).sync() session with typed actions. Worked on per-step reward normalization while retaining raw rewards for episode scoring.',
-      decision: 'Separate the feedback scale from the episode score. The normalized reward design was later moved to an open interval after review.',
+      summary: 'Shaikh Suja Rahaman and I built an environment for evaluating agents. I worked on the runner and on how each action contributes to the final score.',
+      problem: 'How do you give an agent useful feedback after each move without losing the raw scores for the whole run?',
+      approach: 'I replaced separate HTTP calls with a TrafficEnv(base_url).sync() session. The runner sends typed actions through the session and records the reward for each step.',
+      decision: 'We kept two values per step. The agent sees a normalised reward and the episode score uses the raw value. After review, the normalised scale changed to an open interval.',
       links: [{ label: 'View on GitHub', url: 'https://github.com/Shaikh-Suja-Rahaman/Traffic-OpenEnv', language: 'Python' }]
     },
     {
-      id: 'portfolio', name: 'This portfolio', description: 'The site you’re on, and why it has a portal in it', type: 'Frontend / interaction design', sticker: 'portfolio',
+      id: 'portfolio', name: 'This portfolio', description: 'A short letter about the keyboard, the cats and the portal.', type: 'Frontend / interaction design', sticker: 'portfolio',
       tags: ['Next.js', 'React', 'JavaScript', 'Canvas', 'SVG', 'CSS 3D'],
       letter: {
         title: 'I had a lot of fun making this one.',
         paragraphs: [
-          'I filled it with things I like. The keyboard further down comes apart into keycaps, switches and a circuit board, because taking things apart is how I learn. The footer has a Nether portal you have to light yourself, because I had a crazy idea and wanted to see if a web page could hold it. The cats don’t have a reason. They’re just cats. 😼',
-          'A lot of the work went into parts you might not notice, like how long this panel takes to open, or how the little card on my commit graph slides from one day to the next. I kept changing them until they felt right to me.',
-          'If you came for the projects, they’re all on this list. If you have a minute, go light the portal.'
+          'The keyboard further down comes apart because that’s how I learn. The Nether portal is here because I wanted to see if I could fit one into the footer of a website. The cats? They’re just cats. 😼',
+          'Try moving across the dots on my GitHub graph. See how the little date card slides along with you? I spent a surprising amount of time getting that movement to feel right. Same goes for the panel you just opened.',
+          'Anyway, if you have a minute, go light the portal.'
         ],
         link: { text: 'go light the portal', url: '#site-footer' },
         signature: '~Pushkar :)'
@@ -141,13 +148,13 @@ export default {
       links: [{ label: 'View on GitHub', url: 'https://github.com/PushkarDesai-06/Portfolio', language: 'JavaScript' }]
     },
     {
-      id: 'browser-agent', name: 'Website Automation Agent', description: 'Natural-language tasks, real browser actions', type: 'AI tooling / browser automation', sticker: 'browser-agent',
+      id: 'browser-agent', name: 'Website Automation Agent', description: 'A browser agent that turns a request into a sequence of Playwright actions.', type: 'AI tooling / browser automation', sticker: 'browser-agent',
       diagram: { title: 'From instruction to action', steps: [['Instruction', 'Take the task and conversation'], ['Model tools', 'Choose the next browser action'], ['Playwright', 'Carry it out in the browser']] },
       tags: ['Playwright', 'OpenAI Agents SDK', 'Tool calling', 'Llama 3.1', 'Qwen'], status: 'Personal project · source not public',
-      summary: 'An AI browser agent that executes multi-step web tasks from natural language, using Playwright and the OpenAI Agents SDK with NVIDIA-hosted Llama 3.1 and Qwen.',
-      problem: 'Translate a conversational instruction into a sequence of actions in a real browser.',
-      approach: 'Combined browser tools, model tool calling, and conversational memory to carry out multi-step tasks.',
-      decision: 'Give the agent explicit browser tools and conversational context. The source is not currently public.',
+      summary: 'I connected Playwright to the OpenAI Agents SDK and tried NVIDIA-hosted Llama 3.1 and Qwen models. The agent takes a request in everyday language and works through it in a browser.',
+      problem: 'How can a model decide what to do next when a task takes several steps?',
+      approach: 'I exposed browser actions as tools. The model picks an action, Playwright runs it and the result becomes part of the conversation for the next step.',
+      decision: 'I chose a defined set of tools. Each action has to fit one of them, so the agent is limited to the browser operations I’ve made available. The source is private.',
       links: []
     }
   ]

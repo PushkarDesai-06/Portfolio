@@ -8,16 +8,17 @@ const source = await readFile(new URL('../loading.js', import.meta.url), 'utf8')
 
 const webgl = new Proxy(() => {}, { get: () => webgl, apply: () => webgl });
 
-async function startOpening(start = 5900, getContext) {
+async function startOpening(start = 5900, getContext, width = 16) {
   const document = new EventTarget();
   const classes = new Set();
+  let viewportReads = 0;
   const element = Object.assign(new EventTarget(), {
-    clientWidth: 16,
-    classList: { add: name => classes.add(name), remove: name => classes.delete(name) },
+    classList: { add: name => classes.add(name), remove: (...names) => names.forEach(name => classes.delete(name)) },
     setAttribute() {}, removeAttribute() {},
     querySelector: () => element,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 8, height: 8 }),
   });
+  Object.defineProperty(element, 'clientWidth', { get() { viewportReads++; return width; } });
   let overlay;
   let fade;
   let readyCount = 0;
@@ -46,7 +47,7 @@ async function startOpening(start = 5900, getContext) {
   let pendingFrame;
   let frameId = 0;
   runInNewContext(source, {
-    document, Event, innerWidth: 16, innerHeight: 16, devicePixelRatio: 1,
+    document, Event, innerWidth: width, get innerHeight() { viewportReads++; return 16; }, devicePixelRatio: 1,
     getComputedStyle: () => ({ getPropertyValue: () => '#eee' }),
     matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
     performance: { now: () => start },
@@ -70,6 +71,7 @@ async function startOpening(start = 5900, getContext) {
   }
 
   return {
+    viewportReads,
     expire: () => timeout(),
     advance,
     isRevealed: () => readyCount === 1,
@@ -92,6 +94,7 @@ async function startOpening(start = 5900, getContext) {
     finishFade() {
       this.assertClearing();
       assert.equal(pendingFrame, undefined);
+      assert.equal(classes.has('is-clearing'), true, 'the introduction starts as the dots fade');
       fade.onfinish();
     },
     cancelFade() {
@@ -102,12 +105,21 @@ async function startOpening(start = 5900, getContext) {
       assert.equal(pendingFrame, undefined);
       assert.equal(timeout, undefined);
       assert.equal(getEventListeners(document, 'visibilitychange').length, 0);
+      assert.equal(classes.has('is-clearing'), false);
       assert.equal(readyCount, 1);
       assert.deepEqual(openings, [{ readyCount: 1, overlay: undefined, opening: false }]);
       assert.equal(element.inert, false);
     },
   };
 }
+
+test('laying out more opening dots does not require extra viewport measurements', async () => {
+  const narrow = await startOpening(100, undefined, 320);
+  const wide = await startOpening(100, undefined, 1440);
+  assert.equal(wide.viewportReads, narrow.viewportReads);
+  narrow.hide();
+  wide.hide();
+});
 
 test('the loading deadline stops a partially drawn dot transition', async () => {
   const opening = await startOpening();

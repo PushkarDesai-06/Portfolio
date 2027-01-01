@@ -4,6 +4,7 @@ export default function initMarginDots() {
   const RADIUS = 136;
   const PITCH = 14;
   const REACH_INTO_FRAME = 24;
+  const hidden = matchMedia('(max-width: 900px), print');
   const dots = document.createElement('div');
   dots.className = 'margin-dots';
   dots.setAttribute('aria-hidden', 'true');
@@ -11,14 +12,22 @@ export default function initMarginDots() {
 
   let pointer = null;
   let pending = 0;
+  let bounds;
+  let lit = false;
 
   // The spotlight follows the cursor while its dots stay pinned to the page, so it reads as light passing over a grid.
   function place() {
     pending = 0;
-    const box = frame.getBoundingClientRect();
-    const isInMargin = pointer !== null && (pointer.x < box.left + REACH_INTO_FRAME || pointer.x > box.right - REACH_INTO_FRAME);
-    dots.classList.toggle('is-lit', isInMargin);
-    if (!pointer) return;
+    let isInMargin = false;
+    if (pointer && !hidden.matches) {
+      bounds ??= frame.getBoundingClientRect();
+      isInMargin = pointer.x < bounds.left + REACH_INTO_FRAME || pointer.x > bounds.right - REACH_INTO_FRAME;
+    }
+    if (lit !== isInMargin) {
+      lit = isInMargin;
+      dots.classList.toggle('is-lit', lit);
+    }
+    if (!lit) return;
     const left = Math.round(pointer.x) - RADIUS;
     const top = Math.round(pointer.y) - RADIUS;
     dots.style.transform = `translate(${left}px, ${top}px)`;
@@ -27,10 +36,15 @@ export default function initMarginDots() {
   const schedule = () => { pending ||= requestAnimationFrame(place); };
 
   addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || hidden.matches) return;
     pointer = { x: event.clientX, y: event.clientY };
     schedule();
   }, { passive: true });
-  for (const change of ['scroll', 'resize']) addEventListener(change, () => { if (pointer) schedule(); }, { passive: true });
+  addEventListener('scroll', () => { if (lit) schedule(); }, { passive: true });
+  addEventListener('resize', () => {
+    bounds = undefined;
+    if (hidden.matches) pointer = null;
+    if (pointer || lit) schedule();
+  });
   document.documentElement.addEventListener('pointerleave', () => { pointer = null; schedule(); });
 }

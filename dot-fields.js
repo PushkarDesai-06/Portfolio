@@ -228,6 +228,7 @@ export default function initDotFields(mobile) {
   }
 
   function animateDotWave(surface, className, depth) {
+    if (!surface) return;
     const canvas = addCanvas(surface, className);
     canvas.hidden = true;
     const context = canvas.getContext('2d');
