@@ -42,6 +42,63 @@ test('the initial HTML includes portfolio content and responds to the stats quer
   assert.match(await other.text(), /data-stats-placement="eyebrow"/);
 });
 
+const plainText = markup => markup.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&')
+  .replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replace(/\s+/g, ' ').trim();
+
+test('the header names Pushkar once, keeps navigation and leaves the flip card in Contact', () => {
+  assert.equal(html.match(/<h1\b/g)?.length, 1);
+  const opening = html.match(/<div class="site-loader".*?<section class="hero".*?<\/section>/s)?.[0];
+  assert.ok(opening);
+  assert.equal(plainText(opening).split('Pushkar').length - 1, 1);
+  const heading = opening.match(/<h1\b([^>]*)>(.*?)<\/h1>/s);
+  assert.equal(plainText(heading[2]), content.name);
+  assert.ok(heading[1].includes('aria-label="' + content.name + '"'), 'split letters keep one readable name');
+  assert.match(opening, /class="[^"]*\btype-flourish\b/);
+  assert.doesNotMatch(opening, /opal-|<img/);
+  const contact = html.match(/<section [^>]*id="contact"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.ok(contact);
+  assert.match(contact, /id="opal-contact"/);
+  assert.equal(html.match(/aria-controls="opal-contact"/g)?.length, 1);
+  assert.equal(html.match(/id="opal-contact"/g)?.length, 1);
+  const toggle = contact.match(/<button [^>]*aria-controls="opal-contact"[^>]*>/)?.[0];
+  const id = toggle?.match(/\bid="([^"]+)"/)?.[1];
+  assert.ok(id);
+  const hint = contact.match(new RegExp('<label [^>]*for="' + id + '"[^>]*>(.*?)</label>', 's'));
+  assert.ok(hint && plainText(hint[1]), 'flip hint labels the card button');
+  const nav = html.match(/<nav class="main-nav".*?<\/nav>/s)?.[0];
+  for (const section of ['work', 'open-source', 'activity', 'about', 'contact']) {
+    assert.ok(nav.includes('href="#' + section + '"') && html.includes('id="' + section + '"'), section);
+  }
+});
+
+test('the retired header designs are gone', async () => {
+  assert.doesNotMatch(html + css, /desk-scene|hero-question|data-header/);
+  const response = await fetch(origin + '/?header=modern');
+  assert.doesNotMatch(await response.text(), /desk-scene/);
+});
+
+test('content waits for its entrance only after the script asks it to', () => {
+  assert.doesNotMatch(html, /awaits-(?:view|arrival)/);
+});
+
+test('closed open source rows describe the work and count the listed pull requests', () => {
+  const rows = [...html.matchAll(/<button [^>]*aria-controls="oss-details-\d+"[^>]*>(.*?)<\/button>/gs)];
+  assert.equal(rows.length, content.openSource.length);
+  for (const [i, project] of content.openSource.entries()) {
+    const row = rows[i][0];
+    const description = row.match(/aria-describedby="([^"]+)"/)?.[1];
+    assert.ok(description);
+    const preview = row.match(new RegExp('<span [^>]*id="' + description + '"[^>]*>(.*?)</span>', 's'));
+    assert.ok(preview && project.preview);
+    assert.equal(plainText(preview[1]), project.preview);
+    const counts = ['merged', 'open'].flatMap(state => {
+      const count = project.pulls.filter(pull => pull.state === state).length;
+      return count ? [count + ' ' + state] : [];
+    });
+    assert.deepEqual(plainText(row).match(/\d+ (?:merged|open)/g), counts, project.repoTitle);
+  }
+});
+
 test('the project index leads with three featured case studies and starts fully collapsed', () => {
   const rows = [...html.matchAll(/<button ([^>]*aria-controls="project-details-([^"]+)"[^>]*)>(.*?)<\/button>/gs)];
   assert.deepEqual(rows.map(([, , id]) => id), content.projects.map(project => project.id));
@@ -82,24 +139,26 @@ test('Behind the pixels pairs the taking-things-apart heading with the keyboard'
   assert.match(about, /id="keyboard-parts"/);
 });
 
-test('the Opal hero renders the name and contact links before hydration', () => {
+test('the introduction renders the name and contact links before hydration', () => {
   const hero = html.match(/<section class="hero"[^>]*>(.*?)<\/section>/s)?.[1];
   assert.ok(hero);
   assert.match(hero, /<h1 [^>]*id="hero-title"/);
-  assert.ok(hero.includes(content.name));
+  assert.ok(plainText(hero).includes(content.name));
+  assert.ok(plainText(hero).includes(content.intro));
+  assert.ok(hero.includes('<a href="#work">' + content.introLink + '</a>'));
   assert.ok(hero.includes('mailto:' + content.email));
   for (const profile of content.socials.filter(item => item.icon !== 'x')) {
     assert.ok(hero.includes(profile.url));
   }
-  assert.match(hero, /aria-controls="opal-contact"/);
+  assert.doesNotMatch(hero, /aria-controls="opal-contact"/);
   assert.doesNotMatch(hero, /keyboard-purple|desk-shortcuts/);
 });
 
 test('Opal keeps the foil on the card without external edge effects', () => {
-  const hero = html.match(/<section class="hero"[^>]*>(.*?)<\/section>/s)?.[1];
-  assert.match(hero, /class="opal-sheet"/);
-  assert.equal(hero.match(/<canvas/g)?.length, 1);
-  assert.doesNotMatch(hero, /opal-options|opal-laser|opal-edge|data-edge=/);
+  const contact = html.match(/<section class="contact-section"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.match(contact, /class="opal-sheet"/);
+  assert.equal(contact.match(/<canvas/g)?.length, 1);
+  assert.doesNotMatch(contact, /opal-options|opal-laser|opal-edge|data-edge=/);
 });
 
 test('production serves all sticker images referenced by the HTML and CSS', async () => {

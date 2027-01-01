@@ -34,7 +34,7 @@ export default function OpalCard() {
               </svg>
             </div>
           </div>
-          <h1 className="opal-front" id="hero-title" aria-label={content.name}>
+          <div className="opal-front" aria-hidden="true">
             <svg viewBox="0 0 900 500" aria-hidden="true">
               <text x="52" y="68" fontSize="21" fontWeight="650" letterSpacing="3">✳　 SOFTWARE DEVELOPER</text>
               <text x="43" y="227" className="opal-first" textLength="446" lengthAdjust="spacingAndGlyphs">{first}</text>
@@ -42,8 +42,8 @@ export default function OpalCard() {
               <text x="54" y="449" fontSize="24">Backend　·　Linux　·　Design</text>
               <text x="834" y="447" fontSize="19" letterSpacing="2" textAnchor="end">BLR, IN</text>
             </svg>
-          </h1>
-          <button type="button" className="opal-toggle" aria-label="Show contact details" aria-expanded="false" aria-controls="opal-contact" hidden />
+          </div>
+          <button type="button" className="opal-toggle" id="flip-card" aria-label="Flip for contact details" aria-expanded="false" aria-controls="opal-contact" hidden />
           <div className="opal-back" id="opal-contact" inert>
             <strong>Say hello.</strong>
             <a href={`mailto:${content.email}`}>{content.email}<span aria-hidden="true">↗</span></a>
@@ -53,6 +53,14 @@ export default function OpalCard() {
           </div>
         </div>
       </div>
+      <label className="opal-hint" htmlFor="flip-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6c3 1.3 5 3.4 5 6 0 4.3-5 7-11 7S1 16.3 1 12s5-7 11-7h2m-3-3 3 3-3 3" />
+          <path d="M8 10v4m4-3v4m4-5v4" />
+        </svg>
+        <span>Flip for contact details</span>
+        <span>Show card front</span>
+      </label>
     </div>
   );
 }

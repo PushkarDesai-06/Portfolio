@@ -32,7 +32,12 @@ export default function initGithubHeatmap(canvasAvailable) {
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
   const isAwaitingEntrance = () => scroller.classList.contains('awaits-view');
-  const endEntrance = () => scroller.classList.remove('awaits-view');
+  function endEntrance() {
+    if (!isAwaitingEntrance()) return;
+    scroller.classList.remove('awaits-view');
+    scroller.querySelector('.contrib-burst')?.remove();
+    reducedMotion.removeEventListener('change', endEntrance);
+  }
 
   function inspect(days, dayAt, latestDay) {
     const ring = chart.querySelector('.contrib-ring');
@@ -203,8 +208,11 @@ export default function initGithubHeatmap(canvasAvailable) {
       else if (current) hide(70);
     };
 
-    chart.addEventListener('pointermove', event => event.pointerType === 'mouse' && follow(event));
-    chart.addEventListener('pointerdown', follow);
+    chart.addEventListener('pointermove', event => event.pointerType === 'mouse' && !isAwaitingEntrance() && follow(event));
+    chart.addEventListener('pointerdown', event => {
+      endEntrance();
+      follow(event);
+    });
     chart.addEventListener('pointerleave', event => event.pointerType === 'mouse' && hide(70));
     chart.addEventListener('pointercancel', () => hide(0));
     document.addEventListener('pointerdown', event => !chart.contains(event.target) && current && hide(0));
@@ -338,11 +346,7 @@ export default function initGithubHeatmap(canvasAvailable) {
     requestAnimationFrame(function step(time) {
       start ??= time;
       const elapsed = time - start;
-      if (elapsed >= landed || !isAwaitingEntrance()) {
-        canvas.remove();
-        endEntrance();
-        return;
-      }
+      if (elapsed >= landed || !isAwaitingEntrance()) return endEntrance();
       context.clearRect(0, 0, viewBoxWidth, viewBoxHeight);
       drawDays(elapsed);
       drawSeed(elapsed);
@@ -403,6 +407,7 @@ export default function initGithubHeatmap(canvasAvailable) {
     addEventListener('resize', syncEdgeFades);
     if (!canvasAvailable || reducedMotion.matches || !window.whenFirstSeen) return;
     scroller.classList.add('awaits-view');
+    reducedMotion.addEventListener('change', endEntrance);
     window.whenFirstSeen(scroller, ENTRANCE.visibleShare, () => { if (isAwaitingEntrance()) burstFromCentre(days, dots); });
   }
 

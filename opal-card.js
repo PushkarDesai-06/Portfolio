@@ -101,7 +101,7 @@ export default function initOpalCard(mobile) {
     turnTo(angle);
     contact.inert = !open;
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Show card front' : 'Show contact details');
+    button.setAttribute('aria-label', open ? 'Show card front' : 'Flip for contact details');
   }
 
   button.hidden = false;
@@ -270,7 +270,7 @@ export default function initOpalCard(mobile) {
     const tilt = stage.querySelector('.opal-tilt');
     if (motion.matches || document.hidden || !tilt.animate || stage.getBoundingClientRect().bottom <= 0) return;
     openSlots(0);
-    const duration = mobile ? 1080 : 1280;
+    const duration = mobile ? 880 : 1040;
     const path = mobile ? [
       { transform: 'translate3d(-112%, 16%, -60px) rotateZ(-16deg) rotateY(-17deg) rotateX(49deg) scale(.91)', easing: 'cubic-bezier(.22,.54,.25,1)' },
       { offset: .68, transform: 'translate3d(.5%, -1%, 15px) rotateZ(-1.6deg) rotateY(2deg) rotateX(-3deg) scale(1.006)', easing: 'ease-in-out' },
@@ -296,7 +296,7 @@ export default function initOpalCard(mobile) {
       { transform: 'translateX(-75%)', opacity: 0 },
       { offset: .5, transform: 'translateX(0%)', opacity: .85 },
       { transform: 'translateX(75%)', opacity: 0 }
-    ], { duration: 810, easing: 'ease-in-out' });
+    ], { duration: 690, easing: 'ease-in-out' });
 
     function finishDeal() {
       entrance.onfinish = null;
