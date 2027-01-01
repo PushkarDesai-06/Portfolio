@@ -114,6 +114,15 @@ test('with drafts on, the homepage and index list posts newest first', async () 
   assert.equal(index.meta('og:description'), index.meta('description'));
 });
 
+test('the index ends with a note that more is coming, after every post', async () => {
+  const { page } = await read(preview, '/blog');
+  const notes = [...page.matchAll(/<p class="blog-thought">(.*?)<\/p>/gs)];
+  assert.equal(notes.length, 1);
+  assert.match(plainText(notes[0][1]), /^Thinking of more/);
+  assert.ok(notes[0].index > page.lastIndexOf('class="post-row"'));
+  for (const path of ['/', '/blog/' + posts[0].slug]) assert.doesNotMatch((await read(preview, path)).page, /class="blog-thought"/, path);
+});
+
 test('each post is complete in the server HTML and describes itself to search and link previews', async () => {
   for (const { slug, title, description, date, draft, headings } of posts) {
     const post = await read(preview, '/blog/' + slug);

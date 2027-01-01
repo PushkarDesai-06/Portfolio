@@ -25,6 +25,42 @@
 }
 .blog-index .blog-title { padding: 0 var(--gutter) .75rem; }
 
+.blog-page main:has(> .blog-index) { display: flex; padding-bottom: 0; }
+.blog-index { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.blog-more { position: relative; width: 10rem; margin: auto auto 0; padding-top: 8.5rem; }
+.blog-more img { display: block; width: 100%; height: auto; margin-bottom: -3px; pointer-events: none; }
+.blog-thought {
+  --step: 4px;
+  --pixel-corners: polygon(
+    0 calc(var(--step) * 2), var(--step) calc(var(--step) * 2), var(--step) var(--step), calc(var(--step) * 2) var(--step), calc(var(--step) * 2) 0,
+    calc(100% - var(--step) * 2) 0, calc(100% - var(--step) * 2) var(--step), calc(100% - var(--step)) var(--step), calc(100% - var(--step)) calc(var(--step) * 2), 100% calc(var(--step) * 2),
+    100% calc(100% - var(--step) * 2), calc(100% - var(--step)) calc(100% - var(--step) * 2), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step) * 2) calc(100% - var(--step)), calc(100% - var(--step) * 2) 100%,
+    calc(var(--step) * 2) 100%, calc(var(--step) * 2) calc(100% - var(--step)), var(--step) calc(100% - var(--step)), var(--step) calc(100% - var(--step) * 2), 0 calc(100% - var(--step) * 2)
+  );
+  position: absolute;
+  top: 3rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .8rem 1.25rem;
+  translate: -50%;
+  isolation: isolate;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.blog-thought::before, .blog-thought::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--accent); clip-path: var(--pixel-corners); }
+.blog-thought::after { inset: 2px; background: var(--surface); }
+.blog-thought-dots { display: flex; gap: 4px; }
+.blog-thought-dots i { width: 5px; height: 5px; background: var(--accent); }
+.blog-more::before, .blog-more::after { content: ''; position: absolute; border: 2px solid var(--accent); background: var(--surface); }
+.blog-more::before { top: 6.6rem; left: 2.1rem; width: 12px; height: 12px; }
+.blog-more::after { top: 7.7rem; left: 1.5rem; width: 8px; height: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .blog-thought-dots { animation: think 2.4s steps(4, jump-none) infinite; }
+}
+@keyframes think { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
 .post-header { padding-inline: var(--gutter); }
 .post-header .blog-title { margin-block: .6rem .9rem; }
 .post-description { max-width: 34rem; color: var(--muted); font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
