@@ -1,0 +1,111 @@
+import {
+  BlockedCall, Coordination, OutsideAddress, HolePunch, Envelope, RelayThenDirect, NormalNat, StrictNat
+} from '../app/blog/tailscale-diagrams';
+
+export const metadata = {
+  title: 'How Tailscale works',
+  description: 'A step by step look at how Tailscale connects two machines, and why some connections go direct while others use a relay.',
+  date: '2026-12-30'
+};
+
+Tailscale mostly acts as a matchmaker. It helps two machines find each other, then, when it can, it lets them talk directly over the normal internet. The addresses on this page are examples.
+
+## 1. The problem: neither machine can be called directly
+
+Both machines sit behind a router and only have private addresses. A private address means nothing outside its own network. Routers let traffic out, but they drop anything from outside that nobody asked for.
+
+<BlockedCall />
+
+## 2. Both machines sign in to Tailscale
+
+Each machine makes a pair of keys. The private key never leaves the machine. The public key goes to Tailscale's coordination server, which works like a phone book: it gives each machine its own 100.x address and tells it about the other one.
+
+Your files and SSH sessions do not pass through this server.
+
+<Coordination />
+
+## 3. Each machine finds out how it looks from outside
+
+Each one sends a small message to a Tailscale helper server and asks, "What address did this come from?" The answer is its router's public address plus a port number, which is like a numbered door on that router. The two machines then swap these through Tailscale's servers.
+
+In this example the remote learns that it looks like **203.0.113.10:41641**. The address belongs to its router, and door 41641 leads to the remote.
+
+<OutsideAddress />
+
+## 4. Both sides call out at the same moment
+
+This is the clever part, called hole punching. A router blocks strangers, but it allows replies from someone you just contacted. So both machines send to each other. Each router now thinks the incoming traffic is a reply and lets it in.
+
+<HolePunch />
+
+## 5. Your SSH traffic travels inside a locked envelope
+
+When you run **ssh you\@100.64.0.2**, your PC hands the traffic to Tailscale. Tailscale locks it so only the remote can open it, then writes the router's real public address on the outside. On the other end, Tailscale unlocks it and passes it to SSH as if both machines were on the same network.
+
+<Envelope />
+
+## 6. A relay fills in until the direct path works
+
+Every connection starts through one of Tailscale's relay servers, so it works right away. Meanwhile, Tailscale tries step 4 in the background and switches to the direct path if it works.
+
+Some networks make step 4 fail. Then the relay keeps passing the locked envelopes along. It cannot read them, but the detour is usually slower.
+
+<RelayThenDirect />
+
+## 7. Why step 4 sometimes fails: normal and strict NAT
+
+Many devices share one public address, so the router swaps each device's private address for the public one plus a door number. That job is called **NAT**. The router keeps a list so replies get back to the right device.
+
+The difference is what happens when your PC talks to more than one place:
+
+- A **normal** NAT uses the same door for everyone. It is also called easy NAT.
+- A **strict** NAT picks a new door for each destination. It is also called hard NAT or symmetric NAT.
+
+<NormalNat />
+
+<StrictNat />
+
+Step 3 asks the helper server which door you are using. With a strict NAT, that answer is only true for the helper server. The remote would knock on door 50000 while your router expects it at 61234.
+
+Replies come back fine through both kinds. Strict NAT is not a fault either. It is common in office networks and on mobile data, where the NAT may belong to the internet provider and not to your own router.
+
+## 8. Why two people get different results with the same machine
+
+Two people can connect to the same remote, and one gets a direct path while the other stays on the relay. That happens because both ends of a connection matter, not just the remote.
+
+| One side | Other side | What to expect |
+| --- | --- | --- |
+| Normal | Normal | Direct |
+| Normal | Strict | Usually the relay, sometimes direct |
+| Strict | Strict | Almost always the relay |
+| Blocks UDP | Anything | Relay |
+
+The second row is the interesting one. The strict side can knock first, because it knows the normal side's door. Whether that works depends on the normal side's router. If it accepts a knock from a door it did not expect, the two can connect. If it is picky, and most are, they stay on the relay. A fixed door on either side also gets around this, as step 10 explains.
+
+The last row is about UDP, the simple way of sending packets that the direct path needs. Some networks block it. The relay still works there because it uses HTTPS, like ordinary websites.
+
+## 9. Check your own connection
+
+```bash
+tailscale ping 100.64.0.2
+tailscale netcheck
+```
+
+- `tailscale ping` shows the path. An ordinary address after `via` means direct. `via DERP` means the relay. The first few replies often use the relay before it switches.
+- `MappingVariesByDestIP: true` in `netcheck` means your NAT is strict. If `PortMapping` lists UPnP, NAT-PMP or PCP, a direct path may still work.
+- `UDP: false` means your network blocks the traffic the direct path needs.
+
+Run `netcheck` on both machines, since either side can be the cause. It prints your public address, so hide that before you share it.
+
+## 10. How to get off the relay
+
+- **Give one side a fixed door.** On its router, forward UDP port 41641 to the same port on that machine. That is Tailscale's usual port, but check it, because it can be changed. The other side can then usually connect even through a strict NAT, as long as its network allows UDP.
+- **Let Tailscale ask for a door itself.** Turn on UPnP or NAT-PMP if it is your own router.
+- **Try a different network.** Home internet is often easier than an office network or mobile data.
+- **Use your own relay.** Another device in your Tailscale network can act as a peer relay, which is usually faster than the shared ones.
+
+## What this means in practice
+
+- **Little added delay on the direct path.** Traffic takes the ordinary internet route. Tailscale mainly adds the locking and unlocking at each end.
+- **It cannot beat your internet speed.** The locked packets still leave through your normal connection.
+- **There are two separate locks.** Tailscale locks everything between the two machines, and SSH locks its own session inside that. Tailscale decides whether you can reach the machine, and SSH decides whether you can log in.

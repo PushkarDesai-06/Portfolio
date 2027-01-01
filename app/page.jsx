@@ -1,14 +1,24 @@
 import content from '../content';
 import { Projects, OpenSource } from './projects';
-import { Contacts, Profile, Stack, Highlights, StickerText } from './profile';
+import { ContactText, Profile, Stack, Highlights, StickerText } from './profile';
 import { Header, Intro } from './intro';
 import OpalCard from './opal-card';
+import { visiblePosts } from './blog/posts';
+import PostList from './blog/post-list';
+import { pageMetadata } from './page-metadata';
 import Interactions from './interactions';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = pageMetadata({
+  title: 'Pushkar Desai / Systems, software & design',
+  description: 'Pushkar Desai builds backend systems, Linux developer tools, and thoughtful interfaces. Projects, experiments, and a little curiosity from Bengaluru.',
+  path: '/'
+});
+
 export default async function Portfolio({ searchParams }) {
   const params = await searchParams;
+  const posts = visiblePosts();
   const source = content.projects.find(project => project.id === 'portfolio')?.links[0];
   const placement = ['art', 'eyebrow', 'status', 'tile'].includes(params.stats) ? params.stats : content.repoStatsPlacement;
   const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(new Date());
@@ -22,7 +32,7 @@ export default async function Portfolio({ searchParams }) {
       <a className="skip-link" href="#main">Skip to content</a>
       <div id="portfolio">
         <div className="site-frame" id="top">
-          <Header />
+          <Header hasBlog={posts.length > 0} />
           <main id="main">
             <Intro />
             <section className="section" id="work" aria-labelledby="work-title">
@@ -85,6 +95,13 @@ export default async function Portfolio({ searchParams }) {
                 <section className="profile-group"><h3 className="profile-heading">Highlights</h3><div className="highlights" id="highlights"><Highlights /></div></section>
               </div>
             </section>
+            {posts.length > 0 && (
+              <section className="section" id="blog" aria-labelledby="blog-title">
+                <div className="section-heading"><h2 id="blog-title">Blog</h2></div>
+                <PostList posts={posts.slice(0, 3)} />
+                <a className="work-source" href="/blog">All posts</a>
+              </section>
+            )}
             <details className="section" id="problem">
               <summary className="section-heading">
                 <h2 id="problem-title">Have a problem?</h2>
@@ -102,10 +119,8 @@ export default async function Portfolio({ searchParams }) {
             <section className="contact-section" id="contact" aria-labelledby="contact-title">
               <h2 id="contact-title">Get in touch</h2>
               <p className="contact-intro">What have you built to make your own day a little easier? I’d love to see it.</p>
-              <div className="contact-layout">
-                <div className="contact-grid" id="contact-grid"><Contacts /></div>
-                <OpalCard />
-              </div>
+              <OpalCard />
+              <ContactText />
               <button className="cat-sleep" type="button" aria-label="Pet the sleeping cat">
                 <img className="cat-sticker" src="/assets/stickers/voxel-cat/sleep.webp" data-dither-shadow="0.018,0.982,0.969" width="384" height="192" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" />
                 <img className="cat-eyes" src="/assets/stickers/voxel-cat/eyes.webp" width="384" height="192" alt="" loading="lazy" decoding="async" draggable="false" />
@@ -137,7 +152,7 @@ export default async function Portfolio({ searchParams }) {
       <dialog className="command-dialog" id="command-dialog" aria-labelledby="command-heading">
         <div className="command-top art-surface"><h2 id="command-heading">Quick navigation</h2><button className="icon-button command-close" type="button" aria-label="Close quick navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
         <nav className="command-links" aria-label="Portfolio sections">
-          <a href="#work">Selected work</a><a href="#open-source">Open source</a><a href="#activity">GitHub activity</a><a href="#about">Behind the pixels</a><a href="#problem">Have a problem?</a><a href="#contact">Get in touch</a>
+          <a href="#work">Selected work</a><a href="#open-source">Open source</a><a href="#activity">GitHub activity</a><a href="#about">Behind the pixels</a>{posts.length > 0 && <a href="#blog">Blog</a>}<a href="#problem">Have a problem?</a><a href="#contact">Get in touch</a>
         </nav>
         <div className="command-footer"><button type="button" className="command-theme">Switch to dark mode</button><kbd>Esc to close</kbd></div>
       </dialog>

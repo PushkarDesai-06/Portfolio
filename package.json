@@ -6,16 +6,22 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 4173",
     "build": "next build",
-    "check": "node --check app.js && node --check opal-card.js && node --check entrances.js && node --check footer-portal.js && node --check github-heatmap.js && node --check oss-rain.js && node --check loading.js && node --check sticker-motion.js && node --check dither-shadow.js && node --check logo-mark.js && node --check contact-dither.js && node --check theme-wave.js && node --check margin-dots.js && node --check keyboard-parts.js && node --check dot-fields.js && node --check content.js && node --check problem-form.js && node --check portal-field.js && node --check app/api/problem/route.js && node --check server/problem.js && node --check scripts/contributions.mjs && node --check scripts/site-url.mjs && node --check scripts/rate-limit.live.mjs",
-    "test": "next build && node --test scripts/*.test.mjs",
+    "check": "node --check app.js && node --check opal-card.js && node --check entrances.js && node --check footer-portal.js && node --check github-heatmap.js && node --check oss-rain.js && node --check loading.js && node --check sticker-motion.js && node --check dither-shadow.js && node --check logo-mark.js && node --check theme-wave.js && node --check margin-dots.js && node --check keyboard-parts.js && node --check dot-fields.js && node --check content.js && node --check problem-form.js && node --check portal-field.js && node --check theme-toggle.js && node --check header-reveal.js && node --check app/blog/effects.js && node --check app/page-metadata.js && node --check server/posts.js && node --check scripts/start-server.mjs && node --check app/api/problem/route.js && node --check server/problem.js && node --check scripts/contributions.mjs && node --check scripts/site-url.mjs && node --check scripts/rate-limit.live.mjs",
+    "test": "next build && BLOG_DRAFTS=1 NEXT_DIST_DIR=.next/drafts next build && node --test scripts/*.test.mjs",
     "test:rate-limit": "node --test --test-concurrency=1 --test-reporter=spec scripts/rate-limit.live.mjs",
     "contributions": "node scripts/contributions.mjs",
     "start": "next start",
     "prebuild": "node scripts/contributions.mjs --deploy"
   },
   "dependencies": {
+    "@mdx-js/loader": "^3.2.0",
+    "@mdx-js/react": "^3.2.0",
+    "@next/mdx": "^16.5.3",
+    "@shikijs/rehype": "^4.8.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1"
   }
 }

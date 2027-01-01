@@ -1,9 +1,10 @@
 import content from '../content';
+import { Icon } from './icons';
 
 const slots = Array.from({ length: 24 }, (_, i) => `rotate(${i * 15} 710 250) rotate(19 710 170)`);
 export default function OpalCard() {
   const [first, last] = content.name.split(' ');
-  const profiles = content.socials.filter(item => ['github', 'linkedin'].includes(item.icon)).reverse();
+  const profiles = [...content.socials].reverse();
   return (
     <div className="opal">
       <div className="opal-tilt">
@@ -45,10 +46,11 @@ export default function OpalCard() {
           </div>
           <button type="button" className="opal-toggle" id="flip-card" aria-label="Flip for contact details" aria-expanded="false" aria-controls="opal-contact" hidden />
           <div className="opal-back" id="opal-contact" inert>
-            <strong>Say hello.</strong>
-            <a href={`mailto:${content.email}`}>{content.email}<span aria-hidden="true">↗</span></a>
-            {profiles.map(({ label, url }) => (
-              <a href={url} key={url} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true">↗</span></a>
+            <a href={`mailto:${content.email}`}><Icon name="email" />Email<span aria-hidden="true">↗</span></a>
+            {profiles.map(({ label, handle, url, icon }) => (
+              <a href={url} key={url} aria-label={`${label}: ${handle}`} target="_blank" rel="noopener noreferrer">
+                <Icon name={icon === 'github' ? 'githubMark' : icon} />{handle}<span aria-hidden="true">↗</span>
+              </a>
             ))}
           </div>
         </div>

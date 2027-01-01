@@ -1,10 +1,8 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
 import { LIMITS } from '../server/problem.js';
 import content from '../content.js';
+import { startServer } from './start-server.mjs';
 
 let server;
 let origin;
@@ -12,17 +10,8 @@ let html;
 let css;
 
 before(async () => {
-  const cli = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
-  server = spawn(process.execPath, [cli, 'start', '--hostname', '127.0.0.1', '--port', '0'], {
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', GOOGLE_SERVICE_ACCOUNT_EMAIL: '', GOOGLE_PRIVATE_KEY: '', SHEET_ID: '' },
-    stdio: ['ignore', 'pipe', 'inherit']
-  });
-  for await (const line of createInterface({ input: server.stdout })) {
-    const address = line.match(/http:\/\/127\.0\.0\.1:\d+/);
-    if (address) origin = address[0];
-    if (origin && line.includes('Ready')) break;
-  }
-  assert.ok(origin, 'Next.js production server started');
+  server = await startServer();
+  origin = server.origin;
   const response = await fetch(origin);
   assert.equal(response.status, 200);
   html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -30,7 +19,7 @@ before(async () => {
   css = (await Promise.all(styles.map(async ([, href]) => (await fetch(new URL(href, origin))).text()))).join(' ');
 }, { timeout: 15000 });
 
-after(() => server?.kill());
+after(() => server?.stop());
 
 test('the initial HTML includes portfolio content and responds to the stats query', async () => {
   for (const item of [...content.projects, ...content.openSource]) {
@@ -152,6 +141,32 @@ test('the introduction renders the name and contact links before hydration', () 
   }
   assert.doesNotMatch(hero, /aria-controls="opal-contact"/);
   assert.doesNotMatch(hero, /keyboard-purple|desk-shortcuts/);
+});
+
+test('Get in touch shows only the card, with every contact as plain text one click below', () => {
+  const contact = html.match(/<section class="contact-section"[^>]*>(.*?)<\/section>/s)?.[1];
+  const [details] = contact.match(/<details class="contact-text">.*?<\/details>/s) ?? [];
+  assert.ok(details, 'the text version starts closed');
+  assert.ok(contact.indexOf(details) > contact.indexOf('class="opal-hint"'), 'it sits below the card');
+  const text = plainText(details);
+  assert.ok(details.includes('href="mailto:' + content.email + '"') && text.includes(content.email));
+  for (const { label, url } of content.socials) {
+    assert.ok(details.includes('href="' + url + '"') && text.includes(label), label);
+    assert.ok(text.includes(url.replace(/^https:\/\/|\/$/g, '')), url);
+  }
+  const card = contact.match(/<div class="opal-back".*?<\/div>/s)[0];
+  assert.doesNotMatch(contact.replace(details, '').replace(card, ''), /<a /);
+  const cardLinks = [...card.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(cardLinks.sort(), ['mailto:' + content.email, ...content.socials.map(({ url }) => url)].sort());
+  assert.doesNotMatch(card, /Say hello/i);
+  const rows = [...card.matchAll(/<a [^>]*>.*?<\/a>/gs)].map(match => match[0]);
+  assert.ok(rows.every(row => /<svg|<img/.test(row)), 'every row has an icon');
+  assert.match(plainText(rows[0]), /^Email/, 'the address stays off the card');
+  for (const { label, handle, url } of content.socials) {
+    const row = rows.find(row => row.includes(url));
+    assert.ok(plainText(row).startsWith(handle), handle);
+    assert.ok(row.includes('aria-label="' + label + ': ' + handle + '"'), 'the platform is still announced');
+  }
 });
 
 test('Opal keeps the foil on the card without external edge effects', () => {

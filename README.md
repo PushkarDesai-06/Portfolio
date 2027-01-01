@@ -19,13 +19,32 @@ Run `npm run build` and `npm start` to serve the production build locally on por
 
 ## Content
 
-The introduction sets the name in type, with the first name in DM Serif Display and the last name in Instrument Serif Italic. The flip card is in Contact.
+The introduction sets the name in type, with the first name in DM Serif Display and the last name in Instrument Serif Italic. The flip card is in Get in touch, with a closed “Contact details as text” line under it that lists every address as plain, selectable text.
 
 The introduction leads into a ruled project index featuring Kreo Hive 65, TypeaheadHLD and LearnPath. All projects start collapsed. TypeaheadHLD shows local benchmark results beneath its title and the measurement method inside its case study. A keyboard that comes apart into keycaps, switches, controller and case sits beside the Behind the pixels biography.
 
 Edit `content.js` for identity, introduction, location, biography, education, experience, skills, highlights, projects, open source contributions, and public contact links. The Open source section summarises contributions to Caelestia, Vicinae and CrownOS. Each row shows the number of merged and open pull requests. Star counts refresh from the GitHub API. Content is curated from the supplied candidate profile. The site includes email, X, LinkedIn, and GitHub. Phone numbers and private application notes are not imported. The Have a problem? form is the only thing that collects data; its answers go to a Google Sheet.
 
 Each project supports a title, description, discipline, a diagram with labelled steps, tags, summary, question, approach, decision, public links, and optional benchmark context. A project can have a `letter` (title, paragraphs, one linked phrase, signature) in place of the diagram and case study, as this portfolio does. Six case studies cover the Linux keyboard controller, typeahead service, LearnPath, HTTP server, Traffic-OpenEnv, and browser agent. Source attribution, benchmark conditions, and implementation limits are preserved.
+
+## Blog
+
+Each post is one MDX file in `posts/`. The file name becomes the address, so `posts/how-tailscale-works.mdx` is served at `/blog/how-tailscale-works`. Start the file with its details:
+
+```mdx
+export const metadata = {
+  title: 'Post title',
+  description: 'One line for the post list, search results and link previews.',
+  date: '2026-12-31',
+  draft: true
+};
+```
+
+Write the rest in Markdown. Tables, task lists and highlighted code blocks work. To put something interactive in a post, import a React component at the top of the file and use it as a tag. `posts/how-tailscale-works.mdx` does this for its diagrams.
+
+Drafts show in `npm run dev`. The live site leaves them out until you remove `draft: true`. Set `BLOG_DRAFTS=1` to include them in a build, for example on Vercel Preview; they are marked `noindex` and stay out of the sitemap. While nothing is published, the blog section and its links are hidden and `/blog` returns 404. A missing title or a malformed date stops the build and names the file.
+
+`npm test` builds the site twice, with and without drafts, to check both. The second build goes to `.next/drafts`.
 
 ## Problem form
 
@@ -51,8 +70,9 @@ A field of dots reveals the page. Reduced motion skips the transition. A timed f
 - `Command K` or `Ctrl K` opens quick navigation. Escape dismisses it.
 - Click a project row or activate it with Enter or Space to expand or collapse its case study. Opening another project closes the current one.
 - The introduction starts as the opening dots clear. The first name rises letter by letter, the last name is written in, and the dot of its “i” drops and sets off the underline. A band of colour then runs through “my keyboard lights”.
-- Section headings, project rows and contact links arrive once as they scroll into view (`entrances.js`). Anything reached by scrolling back up appears without moving.
+- Section headings, project rows and the contact text arrive once as they scroll into view (`entrances.js`). Anything reached by scrolling back up appears without moving.
 - Activity: a dot heatmap of the last year of public GitHub contributions, followed by 30 fainter days that are still to come, read from `public/assets/github-contributions.json`. On Vercel, `npm run build` refreshes that file from the public contributions page and keeps the saved copy if GitHub is unreachable. Run `npm run contributions` to update the saved copy. Point to or tap a dot to read its date and count; the year scrolls sideways without a visible scrollbar and opens on the latest weeks.
+- The top bar (`header-reveal.js`) slides away on the way down the page and returns on the way up. It stays put at the top of the page, comes back for keyboard focus, and keeps clear when opening a project moves the page.
 - Semantic navigation, skip link, visible focus, responsive layout, and reduced-motion styles.
 - Section entrances play once in view. A dot lands in the heatmap and the days spring out, the keyboard beside the biography comes apart and the cat peeks over the work divider. Each project diagram traces its steps in order when it comes into view. The contact card slides in when the visitor reaches it.
 - Page margins (`margin-dots.js`): empty until the mouse enters the space beside the content, then a soft circle of dots shows around the cursor. It never runs on touch and is hidden under 900 px, where there is no margin to fill.

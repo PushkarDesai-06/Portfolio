@@ -1,5 +1,4 @@
 import content from '../content';
-import { Icon } from './icons';
 
 export function StickerText({ text, placements = [] }) {
   const parts = [];
@@ -23,18 +22,21 @@ export function StickerText({ text, placements = [] }) {
   return [...parts, text.slice(cursor)];
 }
 
-export function Contacts() {
-  const email = { label: 'Email', handle: content.email, url: 'mailto:' + content.email, icon: 'email' };
-  return [email, ...content.socials].map(contact => (
-    <a key={contact.url} className="contact-card" href={contact.url}
-       target={contact === email ? undefined : '_blank'} rel="noopener noreferrer">
-      <span className="contact-icon" aria-hidden="true"><Icon name={contact.icon} /></span>
-      <span className="contact-card-copy">
-        <span className="contact-card-label">{contact.label}</span>
-        <span className="contact-handle">{contact.handle}</span>
-      </span>
-    </a>
-  ));
+export function ContactText() {
+  const email = { label: 'Email', url: 'mailto:' + content.email };
+  return (
+    <details className="contact-text">
+      <summary>Contact details as text</summary>
+      <dl>
+        {[email, ...content.socials].map(({ label, url }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd><a href={url} target={url === email.url ? undefined : '_blank'} rel="noopener noreferrer">{url.replace(/^mailto:|^https:\/\/|\/$/g, '')}</a></dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
 }
 
 export function Profile() {

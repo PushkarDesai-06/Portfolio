@@ -1,0 +1,172 @@
+.diagram {
+  --blocked: #f0837c;
+  container-type: inline-size;
+  margin: 1.75rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--soft-border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: .9375rem;
+  line-height: 1.3;
+}
+[data-theme=light] .diagram { --blocked: #c23b33; }
+.diagram b { font-weight: 600; }
+.diagram small { color: var(--muted); font-size: .8125rem; }
+.diagram-stage > p { margin-bottom: .9rem; color: var(--muted); font-weight: 600; text-align: center; }
+.diagram-stages { display: grid; gap: 2rem; }
+
+.diagram-node {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .15rem;
+  min-height: 3.4rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--paper);
+  text-align: center;
+  text-wrap: balance;
+}
+.diagram-middle {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 9%, var(--paper));
+}
+
+.diagram-chain, .diagram-row { display: flex; align-items: center; }
+.diagram-chain > .diagram-node { max-width: 7.25rem; }
+.diagram-chain > .diagram-node:has(small) { max-width: 12rem; }
+.diagram-wire, .diagram-pair { position: relative; flex: 1; min-width: 1.75rem; margin-inline: .35rem; }
+.diagram-wire.is-blocked, .diagram-chain > .diagram-pair:has(small) { flex-grow: 4; }
+.diagram-pair { display: grid; gap: .5rem; }
+.diagram-pair > .diagram-wire { margin: 0; }
+.diagram-wire > small { position: absolute; inset-inline: -.25rem; text-align: center; text-wrap: balance; }
+.diagram-wire span { white-space: nowrap; }
+.diagram-above { bottom: calc(100% + .3rem); }
+.diagram-below { top: calc(100% + .3rem); }
+
+.diagram-line {
+  --head: .6rem;
+  position: relative;
+  display: block;
+  height: .75rem;
+  background: linear-gradient(90deg, currentColor 6px, transparent 0) left center / 10px 2px repeat-x content-box;
+}
+.is-attempt { color: var(--muted); }
+.is-server, .is-direct { color: var(--accent); }
+.is-direct > .diagram-line { background: linear-gradient(currentColor, currentColor) center / 100% 3px no-repeat content-box; }
+.is-nothing > .diagram-line { background: none; }
+.has-start, .has-both { padding-inline-start: var(--head); }
+.has-end, .has-both { padding-inline-end: var(--head); }
+.has-start::before, .has-both::before, .has-end::after, .has-both::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: var(--head);
+  background: currentColor;
+}
+.has-start::before, .has-both::before { left: 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.has-end::after, .has-both::after { right: 0; clip-path: polygon(0 0, 0 100%, 100% 50%); }
+.is-blocked > .diagram-line { margin-inline-end: 1.4rem; }
+.is-blocked > .diagram-line::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + .2rem);
+  top: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  translate: 0 -50%;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--blocked) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--blocked) 43% 57%, transparent 57%);
+}
+
+.diagram-envelope, .diagram-locked {
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: center;
+}
+.diagram-envelope {
+  max-width: 32rem;
+  margin-inline: auto;
+  background: var(--paper);
+}
+.diagram-locked { width: 100%; margin-top: .75rem; border: 2px solid var(--accent); background: var(--accent-soft); }
+.diagram-locked .diagram-node { margin-top: .6rem; min-height: 2.75rem; }
+
+.diagram-relay { --side: 6.5rem; max-width: 34rem; margin-inline: auto; padding-bottom: 1rem; }
+.diagram-relay .diagram-row .diagram-node { width: var(--side); }
+.diagram-detour { display: flex; justify-content: center; }
+.diagram-detour > .diagram-node { margin-bottom: 1.75rem; }
+.diagram-detour > i {
+  --corner: left;
+  --away: 90deg;
+  position: relative;
+  flex: 1;
+  margin-block: 1.55rem .6rem;
+  color: var(--accent);
+  background:
+    linear-gradient(var(--away), currentColor 6px, transparent 0) var(--corner) top / 10px 2px repeat-x,
+    linear-gradient(currentColor 6px, transparent 0) var(--corner) top / 2px 10px repeat-y;
+}
+.diagram-detour > i:first-child { margin-inline: calc(var(--side) / 2) .35rem; }
+.diagram-detour > i:last-child { --corner: right; --away: -90deg; margin-inline: .35rem calc(var(--side) / 2); }
+.diagram-detour > i::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(1px - .375rem);
+  width: .75rem;
+  height: .6rem;
+  margin-top: -.15rem;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.diagram-detour > i:last-child::after { left: auto; right: calc(1px - .375rem); }
+
+.diagram-nat { display: flex; align-items: center; }
+.diagram-nat > .diagram-middle { align-self: stretch; }
+.diagram-doors { display: grid; flex: 3; grid-template-columns: minmax(3.5rem, 1fr) auto; align-items: center; gap: .9rem 0; }
+.diagram-doors .diagram-wire { margin-inline: .35rem; }
+
+@container (max-width: 34rem) {
+  .diagram-chain, .diagram-nat { flex-direction: column; }
+  .diagram-chain > .diagram-node { min-width: 7.25rem; max-width: none; }
+  .diagram-stages { grid-template-columns: 1fr 1fr; align-items: start; gap: .75rem; }
+  .diagram-stages p { display: grid; align-content: end; min-height: 3.9em; text-wrap: balance; }
+  :is(.diagram-chain, .diagram-nat) :is(.diagram-wire, .diagram-pair) { flex: none; min-width: 0; margin: .3rem 0; }
+  :is(.diagram-chain, .diagram-nat) .diagram-pair { display: flex; gap: .5rem; }
+  :is(.diagram-chain, .diagram-nat) .diagram-pair > .diagram-wire { margin: 0; }
+  :is(.diagram-chain, .diagram-nat) .diagram-line {
+    width: .75rem;
+    height: 2.25rem;
+    padding: 0;
+    background: linear-gradient(currentColor 6px, transparent 0) center top / 2px 10px repeat-y content-box;
+  }
+  :is(.diagram-chain, .diagram-nat) .diagram-wire:has(small) > .diagram-line, :is(.diagram-chain, .diagram-nat) .diagram-pair:has(small) .diagram-line { height: 3.25rem; }
+  :is(.diagram-chain, .diagram-nat) .is-nothing > .diagram-line { background: none; }
+  :is(.diagram-chain, .diagram-nat) .is-direct > .diagram-line { background: linear-gradient(currentColor, currentColor) center / 3px 100% no-repeat content-box; }
+  :is(.diagram-chain, .diagram-nat) :is(.has-start, .has-both) { padding-block-start: var(--head); }
+  :is(.diagram-chain, .diagram-nat) :is(.has-end, .has-both) { padding-block-end: var(--head); }
+  :is(.diagram-chain, .diagram-nat) .diagram-line:is(.has-start, .has-both)::before,
+  :is(.diagram-chain, .diagram-nat) .diagram-line:is(.has-end, .has-both)::after { inset: auto 0; width: auto; height: var(--head); }
+  :is(.diagram-chain, .diagram-nat) .diagram-line:is(.has-start, .has-both)::before { top: 0; clip-path: polygon(0 100%, 100% 100%, 50% 0); }
+  :is(.diagram-chain, .diagram-nat) .diagram-line:is(.has-end, .has-both)::after { bottom: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  :is(.diagram-chain, .diagram-nat) .is-blocked > .diagram-line { margin: 0 0 1.4rem; }
+  :is(.diagram-chain, .diagram-nat) .is-blocked > .diagram-line::after { left: 50%; top: calc(100% + .2rem); translate: -50% 0; }
+  :is(.diagram-chain, .diagram-nat) .diagram-wire > small { inset: auto; top: 50%; left: calc(100% + .5rem); width: 7.25rem; translate: 0 -50%; text-align: start; }
+  :is(.diagram-chain, .diagram-nat) .diagram-pair > .diagram-wire:first-child > small { left: auto; right: calc(100% + .5rem); text-align: end; }
+  .diagram-nat > .diagram-node { min-width: 7.25rem; }
+  .diagram-doors { flex: none; width: 100%; grid-template-columns: 1fr 1fr; justify-items: center; gap: 0 .75rem; }
+  .diagram-doors > .diagram-node { order: 1; width: 100%; }
+  .diagram-nat .diagram-doors small { width: 3.25rem; }
+}
+@container (max-width: 24rem) {
+  .diagram-relay { --side: 5rem; }
+  .diagram-relay .diagram-row .diagram-node { padding-inline: .35rem; white-space: nowrap; }
+}
+@media (max-width: 480px) { .diagram { padding: 1.25rem .75rem; } }

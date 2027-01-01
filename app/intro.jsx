@@ -2,23 +2,27 @@ import { Fragment } from 'react';
 import content from '../content';
 import { Icon } from './icons';
 
-export function Header() {
+export function Header({ hasBlog, isHome = true }) {
+  const home = isHome ? '' : '/';
   return (
     <header className="header">
-      <a className="wordmark" href="#top" aria-label="Back to top">
+      <a className="wordmark" href={isHome ? '#top' : '/'} aria-label={isHome ? 'Back to top' : 'Pushkar Desai, home'}>
         <canvas className="wordmark-mark" data-stamp data-stamp-size="32" width="32" height="32" aria-hidden="true" />
       </a>
       <nav className="main-nav" aria-label="Main navigation">
-        <a href="#work">Work</a>
-        <a className="nav-open-source" href="#open-source">Open source</a>
-        <a className="nav-activity" href="#activity">Activity</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <a href={home + '#work'}>Work</a>
+        <a className="nav-open-source" href={home + '#open-source'}>Open source</a>
+        <a className="nav-activity" href={home + '#activity'}>Activity</a>
+        <a href={home + '#about'}>About</a>
+        {hasBlog && <a href="/blog">Blog</a>}
+        <a href={home + '#contact'}>Contact</a>
       </nav>
       <div className="header-actions">
-        <button className="command-trigger icon-button" type="button" aria-label="Open quick navigation" aria-keyshortcuts="Control+k Meta+k" title="Quick navigation (Ctrl or Command K)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-        </button>
+        {isHome && (
+          <button className="command-trigger icon-button" type="button" aria-label="Open quick navigation" aria-keyshortcuts="Control+k Meta+k" title="Quick navigation (Ctrl or Command K)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          </button>
+        )}
         <button className="theme-toggle icon-button" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
           <span className="theme-icon">
             <svg className="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><g className="rays"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g></svg>

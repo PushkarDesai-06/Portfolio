@@ -34,7 +34,7 @@
   const ARRIVALS = [
     '.section-heading h2', '.section-copy', '.project-list > li', '.work-source',
     '.about-copy > h3', '#about-paragraphs > p', '.education-item', '.experience-item', '.profile-group',
-    '.contact-section > h2', '.contact-intro', '.contact-card',
+    '.contact-section > h2', '.contact-intro', '.contact-text',
   ].join();
   const STAGGER_MS = 65;
   const AFTER_INTRODUCTION_MS = 700;

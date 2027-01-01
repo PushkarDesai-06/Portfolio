@@ -1,3 +1,5 @@
+import initThemeToggle from './theme-toggle.js';
+
 (() => {
   const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,25 +12,7 @@
   }
   syncLocalTime();
 
-  const themeToggle = document.querySelector('.theme-toggle');
-  const commandTheme = document.querySelector('.command-theme');
-  function syncTheme() {
-    const light = root.dataset.theme === 'light';
-    themeToggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-    themeToggle.title = themeToggle.getAttribute('aria-label');
-    commandTheme.textContent = themeToggle.title;
-    document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7f5' : '#08090b';
-  }
-  function applyNextTheme() {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('portfolio-theme', root.dataset.theme); } catch {}
-    syncTheme();
-  }
-  function toggleTheme() {
-    if (typeof window.playThemeWave === 'function') window.playThemeWave(themeToggle, applyNextTheme);
-    else applyNextTheme();
-  }
-  themeToggle.addEventListener('click', toggleTheme);
+  const toggleTheme = initThemeToggle();
   const compactCount = new Intl.NumberFormat('en', { notation: 'compact' });
   const repoNouns = { stars: ['star', 'stars'], forks: ['fork', 'forks'] };
 
@@ -207,7 +191,7 @@
   document.querySelector('.command-trigger').addEventListener('click', showCommands);
   document.querySelector('.command-close').addEventListener('click', () => commandDialog.close());
   document.querySelectorAll('.command-links a').forEach(link => link.addEventListener('click', () => commandDialog.close()));
-  commandTheme.addEventListener('click', () => {
+  document.querySelector('.command-theme').addEventListener('click', () => {
     commandDialog.close();
     toggleTheme();
   });
@@ -224,12 +208,6 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) commandDialog.close();
   });
 
-  window.addEventListener('storage', event => {
-    if (event.key === 'portfolio-theme') {
-      root.dataset.theme = event.newValue === 'light' ? 'light' : 'dark';
-      syncTheme();
-    }
-  });
   const bottomBlur = document.querySelector('.bottom-blur');
   const BOTTOM_BLUR_FADE_DISTANCE = 220;
   let bottomBlurFrame = null;
@@ -283,6 +261,4 @@
     if (notificationQueue.length === 1) showNextAchievement();
   }
   document.addEventListener('cat-achievement', event => unlockAchievement(event.detail));
-
-  syncTheme();
 })();
